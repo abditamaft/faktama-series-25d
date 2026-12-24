@@ -59,6 +59,14 @@ VALID_FRAMING_PRESETS = {
 }
 
 VALID_FACE_SHAPES = {"oval_taper_female", "soft_taper_male"}
+
+# Known procedural SFX recipes, imported from scripts/build_sfx.py so the
+# validator and generator can never drift apart.
+try:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from build_sfx import RECIPE_NAMES as VALID_SFX_RECIPES  # type: ignore
+except Exception:  # pragma: no cover - build_sfx.py missing/broken
+    VALID_SFX_RECIPES = []
 VALID_EYE_LAYOUTS = {"tight_centered", "balanced"}
 
 
@@ -184,10 +192,44 @@ def validate_episode(data: dict[str, Any], allow_empty: bool = False) -> tuple[l
     audio = data.get("audio")
     if isinstance(audio, dict):
         for sfx in audio.get("sfx", []) or []:
+            if not isinstance(sfx, dict):
+                errors.append(f"audio.sfx item must be an object, got {sfx!r}.")
+                continue
             sf = sfx.get("frame")
             if not isinstance(sf, int) or sf < 0 or (total_frames and sf >= total_frames):
                 errors.append(
                     f"audio.sfx '{sfx.get('id', '?')}' frame {sf!r} outside [0, {total_frames})."
+                )
+            recipe = sfx.get("recipe")
+            if recipe is not None:
+                if not isinstance(recipe, str) or recipe not in VALID_SFX_RECIPES:
+                    errors.append(
+                        f"audio.sfx '{sfx.get('id', '?')}' recipe {recipe!r} tidak dikenal "
+                        f"di scripts/build_sfx.py. Tambahkan fungsi resep baru '{recipe}' "
+                        f"ke scripts/build_sfx.py lalu commit sekalian, atau pakai salah "
+                        f"satu resep yang ada: {sorted(VALID_SFX_RECIPES)}."
+                    )
+                src = str(sfx.get("src", ""))
+                if src and not src.lower().endswith(".wav"):
+                    warnings.append(
+                        f"audio.sfx '{sfx.get('id', '?')}' memakai recipe '{recipe}' tetapi "
+                        f"src '{src}' bukan .wav; build_sfx.py akan men-generate file .wav, "
+                        f"samakan src-nya agar AudioTrackLayer memutar file yang benar."
+                    )
+            duration_sec = sfx.get("durationSec")
+            if duration_sec is not None and (
+                not isinstance(duration_sec, (int, float))
+                or isinstance(duration_sec, bool)
+                or duration_sec <= 0
+            ):
+                errors.append(
+                    f"audio.sfx '{sfx.get('id', '?')}' durationSec {duration_sec!r} "
+                    f"harus angka positif (detik)."
+                )
+            params = sfx.get("params")
+            if params is not None and not isinstance(params, dict):
+                errors.append(
+                    f"audio.sfx '{sfx.get('id', '?')}' params harus object, got {params!r}."
                 )
 
     return errors, warnings

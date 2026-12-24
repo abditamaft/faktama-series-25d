@@ -167,6 +167,17 @@ export interface AudioSfxEvent {
   volume?: number;
   /** Optional clip length in frames */
   durationFrames?: number;
+  /**
+   * Optional procedural recipe name in scripts/build_sfx.py
+   * (e.g. "rain_ambience", "radio_static"). When set, running
+   * `python scripts/build_sfx.py <scenes.json>` generates the .wav at `src`.
+   * Metadata only at render time; AudioTrackLayer ignores it.
+   */
+  recipe?: string;
+  /** Optional generated clip length in seconds (build_sfx.py) */
+  durationSec?: number;
+  /** Optional recipe parameters: intensity, pitch, seed, surface, pace, ... */
+  params?: Record<string, string | number | boolean>;
 }
 
 export interface EpisodeAudioConfig {

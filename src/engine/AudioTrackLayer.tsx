@@ -29,6 +29,10 @@ export interface AudioTrackLayerProps {
  * - Renders `null` cleanly whenever audio is disabled, ungenerated (`audioAvailable: false`),
  *   or clip `src` strings are empty — zero Studio/render errors without dummy files.
  * - Supports VO track, BGM with smooth auto-ducking curve around VO, and frame-locked SFX cues.
+ * - SFX cues may carry procedural metadata (recipe/durationSec/params, see
+ *   AudioSfxEvent) used by scripts/build_sfx.py to generate the .wav locally;
+ *   this layer only plays `src` and ignores that metadata. BGM is always a
+ *   manually supplied external .mp3, never generated.
  */
 export const AudioTrackLayer: React.FC<AudioTrackLayerProps> = ({
   audio,

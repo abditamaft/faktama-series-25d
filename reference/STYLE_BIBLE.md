@@ -197,3 +197,26 @@ Terpasang pada `src/VideoComposition.tsx` dengan *safe-guard* `enabled` & `audio
 - Render video final (`npm run render`) dilakukan di PC lokal pemilik proyek, bukan di sisi agen/Muse.
 - Jangan menambahkan/commit file media berat (`.mp4`, `.wav`, `.mp3`), `node_modules/`, atau referensi lokal ke Git.
 - Setiap selesai mengubah `scenes.json` atau kode TypeScript, wajib lolos `scripts/validate_scenes.py` (bila menyentuh episode) dan `npx tsc --noEmit` dengan 0 error.
+
+---
+
+## 10. Skill Otomasi SFX & Ambience Berbasis Naskah (Auto-SFX)
+
+Sistem reusable agar setiap episode baru (Eps 1, 2, 3, dst.) SFX aksi dan suara suasana (*ambience*) otomatis dirancang dari `naskah.txt`, tanpa pencarian manual. Mesinnya adalah `scripts/build_sfx.py` (Python stdlib murni, tanpa `pip install`) yang men-generate `.wav` 44.1kHz mono 16-bit ke `public/audio/sfx/` dari cue `audio.sfx` di `scenes.json`.
+
+### SOP Wajib Agen (setiap episode baru)
+1. **Ekstrak dari naskah**: setiap menerima `naskah.txt` episode baru, ekstrak objek, aksi, cuaca, dan latar suasana yang relevan. Pasang seperlunya sebagai penegas emosi/adegan — **jangan menumpuk ambience ramai di setiap detik** agar vokal (VO) tetap bersih.
+2. **Petakan ke `audio.sfx`**: tiap cue ditulis lengkap dengan `id`, `src` (`audio/sfx/<nama>.wav`), `frame` sinkron timestamp VO, `volume`, `recipe`, `durationSec`, dan `params` (mis. `intensity`, `pitch`, `seed`, `surface`, `pace`).
+3. **Resep baru wajib dibuat**: jika naskah menyebut objek/suara yang **belum** punya resep di `scripts/build_sfx.py`, wajib tambahkan fungsi resep barunya ke `scripts/build_sfx.py` lalu commit sekalian. `scripts/validate_scenes.py` akan menolak `recipe` yang tidak dikenal dengan pesan yang jelas.
+4. **BGM tidak pernah di-generate agen**: BGM (musik piano/instrumental) selalu disediakan manual oleh pemilik proyek sebagai file `.mp3` dari luar di `public/audio/bgm/`. Agen cukup menulis target `audio.bgm.src` di `scenes.json` beserta rekomendasi mood, tempo, dan durasi minimal. **Jangan** membuat fallback BGM, resep pad ambience untuk BGM, atau flag sejenisnya.
+5. **Serah terima lokal**: setelah push, selalu beri pemilik proyek 2 perintah lokal siap salin: `git pull` dan `python scripts/build_sfx.py <path-scenes.json>`.
+
+### Pustaka Resep (`python scripts/build_sfx.py --list-recipes`)
+- **Ambience** (loopable bila diperlukan): `rain_ambience` (`intensity`: `light`/`medium`/`heavy`), `wind_night`, `thunder_rumble`.
+- **SFX aksi & properti**: `radio_static`, `glass_crack`, `door_slam`, `door_knock`, `footsteps` (`surface`: `wet_pavement`/`wood`/`gravel`, `pace`: `walk`/`run`), `teacup_clink`, `pour_liquid`, `clock_tick`, `fireworks`, `station_bell`, `chime`, `phone_vibrate`, `notification`, `page_flip`, `heartbeat`, `sub_impact`, `tension_riser`.
+- Semua resep menerima `durationSec` dan `params` (`intensity`, `pitch`, `seed`, dll.) dan deterministik per `seed`.
+
+### Kontrak & Larangan
+- Contoh cue: `{"id": "rain_loop", "src": "audio/sfx/rain_loop.wav", "frame": 0, "volume": 0.35, "recipe": "rain_ambience", "durationSec": 12, "params": {"intensity": "medium", "seed": 7}}`
+- Generator bersifat **idempoten**: file yang sudah ada dilewati kecuali `--force`. Uji semua resep tanpa mengotori `public/`: `python scripts/build_sfx.py --self-test`.
+- **JANGAN commit file `.wav`/`.mp3` apa pun ke Git** (file hasil generate adalah artefak lokal), dan **JANGAN jalankan render final** (`npm run render`) di sisi agen — render selalu di PC lokal pemilik proyek.
