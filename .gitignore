@@ -1,0 +1,32 @@
+# Dependencies & build output
+node_modules/
+out/
+dist/
+.remotion/
+tmp_vo/
+episodes/*/renders/
+
+# Python & OS temporary files
+__pycache__/
+*.py[cod]
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Local environment secrets
+.env
+.env.*
+
+# Rendered & temporary media
+*.mp4
+*.mov
+*.mkv
+*.avi
+*.wav
+*.flac
+/*.mp3
+public/vo/**/*.mp3
+public/audio/**/*.mp3
+
+# Local visual references (kept outside git)
+reference/frames/*

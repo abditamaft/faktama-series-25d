@@ -1,0 +1,18 @@
+# Episode 1 — Hujan di Dua Tahun (Placeholder Struktur Awal)
+# Tahap 2A: belum membangun timeline penuh 2 menit.
+# Tulis naskah final per adegan di bawah sebelum menjalankan scripts/align_subtitles.py.
+
+[BABAK 1 — HOOK KONTRAS (2023 -> 2026)]
+# Kedai teh bukit (golden_hour) -> hard-cut kamar malam / hujan kota (midnight_teal)
+
+[BABAK 2 — RADIO TUA DI KAMAR RAKA (2026)]
+# Kamar Raka, suara statik radio tua, kilatan memori tentang kedai teh di bukit
+
+[BABAK 3 — MALAM DI DEPAN MINIMARKET (2026)]
+# Minimarket 24 jam, aspal basah reflektif, payung terlipat, pesan terakhir
+
+[BABAK 4 — KILAS BALIK KEDAI NAYA (2023)]
+# Teras kedai teh kayu golden_hour, cangkir teh hangat, janji bertemu di Jalur 3
+
+[BABAK 5 — CLIFFHANGER JEMBATAN STASIUN JALUR 3 (2023 -> 2026)]
+# Peron Jalur 3 utuh hangat (2023) -> hard-cut hujan deras berkarat & redup (2026)

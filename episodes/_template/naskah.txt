@@ -1,0 +1,2 @@
+# Placeholder naskah episode Faktama Series 2.5D
+# Salin folder episodes/_template/ menjadi episodes/<slug-episode>/ lalu tulis naskah di sini.

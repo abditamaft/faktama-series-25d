@@ -1,0 +1,200 @@
+{
+  "title": "Hujan di Dua Tahun — Demo Engine",
+  "series": "Faktama Series 2.5D",
+  "fps": 30,
+  "width": 1080,
+  "height": 1920,
+  "durationInFrames": 300,
+  "showWatermark": true,
+  "audio": {
+    "enabled": false,
+    "audioAvailable": false
+  },
+  "hookTitle": {
+    "kicker": "dua tahun lalu",
+    "mainLead": "hujan di",
+    "mainHighlight": "bukit",
+    "subKicker": "tapi malam ini",
+    "subLead": "kota terasa",
+    "subHighlight": "retak",
+    "startFrame": 0,
+    "subRevealFrame": 150,
+    "endFrame": 300
+  },
+  "shots": [
+    {
+      "id": "shot_01_golden_hook",
+      "startFrame": 0,
+      "durationInFrames": 150,
+      "mood": "golden_hour",
+      "setId": "golden_field",
+      "camera": {
+        "preset": "eye_level",
+        "from": [0, 1.48, 5.45],
+        "lookAt": [0, 1.24, 0],
+        "dollyPercent": 10,
+        "fov": 38,
+        "otsBlur": false
+      },
+      "characters": [
+        {
+          "id": "naya",
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "scale": 1.0,
+          "facing": "front",
+          "expression": "senyum",
+          "heldProp": "teacup",
+          "faceShape": "oval_taper_female",
+          "eyeLayout": "tight_centered",
+          "swayDeg": 1.8,
+          "reflect": false,
+          "phaseOffset": 0.4,
+          "expressionKeyframes": [
+            { "frame": 82, "expression": "tertawa" }
+          ]
+        }
+      ],
+      "atmosphere": [
+        { "type": "petals", "intensity": 1.0 },
+        { "type": "dust_motes", "intensity": 0.85 },
+        { "type": "steam", "intensity": 0.85, "origin": [0, 0.56, 0] }
+      ],
+      "subtitles": [
+        {
+          "startFrame": 12,
+          "endFrame": 60,
+          "text": "Di kedai kecil",
+          "highlightWords": ["kecil"]
+        },
+        {
+          "startFrame": 60,
+          "endFrame": 106,
+          "text": "senyummu paling",
+          "highlightWords": ["paling"]
+        },
+        {
+          "startFrame": 106,
+          "endFrame": 148,
+          "text": "hangat dulu",
+          "highlightWords": ["hangat"]
+        }
+      ]
+    },
+    {
+      "id": "shot_02_midnight_side",
+      "startFrame": 150,
+      "durationInFrames": 60,
+      "mood": "midnight_teal",
+      "setId": "midnight_void",
+      "camera": {
+        "preset": "eye_level",
+        "from": [0, 1.26, 5.25],
+        "lookAt": [0, 1.06, 0],
+        "dollyPercent": 8,
+        "fov": 39,
+        "otsBlur": false
+      },
+      "setOptions": {
+        "crackCenter": [0, 0],
+        "crackSize": 6.8,
+        "crackStartFrame": 30,
+        "crackInitialProgress": 0,
+        "crackExpandFrames": 90,
+        "showAmberAccent": true
+      },
+      "characters": [
+        {
+          "id": "raka",
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "scale": 1.0,
+          "facing": "right",
+          "expression": "sedih",
+          "prop": "none",
+          "faceShape": "soft_taper_male",
+          "eyeLayout": "tight_centered",
+          "swayDeg": 1.8,
+          "reflect": true,
+          "phaseOffset": 0.9
+        }
+      ],
+      "atmosphere": [
+        { "type": "dust_motes", "intensity": 0.95 },
+        { "type": "rain", "intensity": 0.4 }
+      ],
+      "subtitles": [
+        {
+          "startFrame": 0,
+          "endFrame": 60,
+          "text": "Tapi kota",
+          "highlightWords": ["kota"]
+        }
+      ]
+    },
+    {
+      "id": "shot_03_midnight_front",
+      "startFrame": 210,
+      "durationInFrames": 90,
+      "mood": "midnight_teal",
+      "setId": "midnight_void",
+      "camera": {
+        "preset": "low_angle",
+        "from": [0, 0.92, 4.95],
+        "lookAt": [0, 1.18, 0],
+        "dollyPercent": 10,
+        "fov": 40,
+        "otsBlur": false
+      },
+      "setOptions": {
+        "crackCenter": [0, 0],
+        "crackSize": 6.8,
+        "crackStartFrame": 0,
+        "crackInitialProgress": 0.73,
+        "crackExpandFrames": 60,
+        "showAmberAccent": true
+      },
+      "characters": [
+        {
+          "id": "raka",
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "scale": 1.0,
+          "facing": "front",
+          "expression": "sedih",
+          "prop": "none",
+          "faceShape": "soft_taper_male",
+          "eyeLayout": "tight_centered",
+          "swayDeg": 2.0,
+          "reflect": true,
+          "phaseOffset": 1.2,
+          "expressionKeyframes": [
+            { "frame": 30, "expression": "merem_tenang" },
+            { "frame": 45, "expression": "kaget" }
+          ]
+        }
+      ],
+      "atmosphere": [
+        { "type": "dust_motes", "intensity": 1.05 },
+        { "type": "rain", "intensity": 0.55 }
+      ],
+      "subtitles": [
+        {
+          "startFrame": 0,
+          "endFrame": 45,
+          "text": "mengubah langkah",
+          "highlightWords": ["langkah"]
+        },
+        {
+          "startFrame": 45,
+          "endFrame": 90,
+          "text": "menjadi retak",
+          "highlightWords": ["retak"]
+        }
+      ]
+    }
+  ]
+}

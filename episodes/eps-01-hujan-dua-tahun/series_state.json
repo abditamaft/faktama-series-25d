@@ -1,0 +1,50 @@
+{
+  "series": "Faktama Series 2.5D",
+  "storyArc": "Hujan di Dua Tahun",
+  "episode": 1,
+  "slug": "eps-01-hujan-dua-tahun",
+  "status": "stage_2a_scaffold",
+  "eras": {
+    "2023": {
+      "mood": "golden_hour",
+      "description": "Masa lalu hangat: kedai teh bukit Naya masih buka dan peron kayu Jalur 3 utuh diterangi lampu gantung kuning."
+    },
+    "2026": {
+      "mood": "midnight_teal",
+      "description": "Masa kini dingin & hujan: kota terasa sunyi, radio tua di kamar Raka menyala amber di malam hari, dan Jalur 3 telah tua berkarat."
+    }
+  },
+  "characters": {
+    "raka": {
+      "displayName": "Raka",
+      "role": "Pekerja kota",
+      "faceShape": "soft_taper_male",
+      "eyeLayout": "tight_centered",
+      "eyeStyle": "male_calm",
+      "signatureProps": ["radio", "umbrella"]
+    },
+    "naya": {
+      "displayName": "Naya",
+      "role": "Penjaga kedai teh bukit",
+      "faceShape": "oval_taper_female",
+      "eyeLayout": "tight_centered",
+      "eyeStyle": "female_almond",
+      "signatureProps": ["teacup", "sketchbook"]
+    }
+  },
+  "coreSets": [
+    "kamar_raka",
+    "minimarket",
+    "kedai_naya",
+    "jembatan_stasiun"
+  ],
+  "continuityMotifs": [
+    "Radio tua bercahaya amber di meja kayu kamar Raka",
+    "Cangkir teh hangat ber-uap tipis di teras kedai Naya",
+    "Papan peron JALUR 3 dengan kontras era 2023 (utuh hangat) vs 2026 (berkarat hujan)"
+  ],
+  "episode2Hooks": [
+    "Mengungkap siapa yang sebenarnya menyalakan siaran radio tua di frekuensi malam hujan",
+    "Menindaklanjuti cliffhanger peron Jalur 3 era 2026 dan isi buku sketsa (sketchbook) Naya"
+  ]
+}
