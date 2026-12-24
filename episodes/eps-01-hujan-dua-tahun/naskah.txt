@@ -1,18 +1,37 @@
-# Episode 1 — Hujan di Dua Tahun (Placeholder Struktur Awal)
-# Tahap 2A: belum membangun timeline penuh 2 menit.
-# Tulis naskah final per adegan di bawah sebelum menjalankan scripts/align_subtitles.py.
+Episode 1 — Hujan di Dua Tahun
+Faktama Series 2.5D
 
-[BABAK 1 — HOOK KONTRAS (2023 -> 2026)]
-# Kedai teh bukit (golden_hour) -> hard-cut kamar malam / hujan kota (midnight_teal)
+Naskah final 11 klip. Timing VO 30fps, total 4296 frame (143.2 detik).
 
-[BABAK 2 — RADIO TUA DI KAMAR RAKA (2026)]
-# Kamar Raka, suara statik radio tua, kilatan memori tentang kedai teh di bukit
+Klip 01_raka_hook (frame 0–373)
+Dua tahun lalu, hujan turun di bukit. Ada kedai teh kecil, dan satu suara yang paling kutunggu. Malam ini, radio tua itu menyala lagi. Padahal… harusnya sudah mati lama.
 
-[BABAK 3 — MALAM DI DEPAN MINIMARKET (2026)]
-# Minimarket 24 jam, aspal basah reflektif, payung terlipat, pesan terakhir
+Klip 02_raka_kota (frame 384–1106)
+Pulang kerja selalu sama. Hujan turun. Lampu minimarket memantul di aspal basah. Tidak ada yang menunggu. Cuma kopi dingin, lalu kamar sempit. Di meja kayu, radio tua itu masih diam. Kubeli waktu hujan dua tahun lalu. Tombolnya rusak. Tapi lewat jam sepuluh malam… selalu ada suara.
 
-[BABAK 4 — KILAS BALIK KEDAI NAYA (2023)]
-# Teras kedai teh kayu golden_hour, cangkir teh hangat, janji bertemu di Jalur 3
+Klip 03_naya_sapa (frame 1117–1345)
+Halo? Masih ada yang dengar? Hujannya baru reda di bukit… tehnya masih hangat.
 
-[BABAK 5 — CLIFFHANGER JEMBATAN STASIUN JALUR 3 (2023 -> 2026)]
-# Peron Jalur 3 utuh hangat (2023) -> hard-cut hujan deras berkarat & redup (2026)
+Klip 04_raka_kaget (frame 1355–1635)
+Tanganku berhenti. Suara itu nyata. Cara tertawanya sama. Perempuan kedai teh itu… Naya.
+
+Klip 05_naya_tanya (frame 1646–1895)
+Katamu lampu kota biru semua, ya? Di sini langit masih jingga. Kenapa suaramu terdengar capek banget?
+
+Klip 06_raka_sedih (frame 1906–2227)
+Aku tidak berani jujur. Kalau kuceritakan betapa sunyinya malamku… takut suaranya ikut pecah.
+
+Klip 07_naya_janji (frame 2238–2438)
+Kalau hujan berhenti, ketemu di Jembatan Stasiun Jalur Tiga, ya. Kubawakan dua cangkir teh hangat.
+
+Klip 08_raka_lari (frame 2448–2657)
+Dadaku sesak. Sudah lama tidak ada yang menunggu. Kuambil payung, lalu berlari menembus hujan menuju jembatan.
+
+Klip 09_raka_beku (frame 2667–3265)
+Begitu sampai di atas tangga… langkahku membeku. Lampunya padam. Pagarnya berkarat. Tidak ada kedai. Tidak ada siapa-siapa. Cuma papan tua bertuliskan: Jalur Tiga ditutup permanen sejak 2023.
+
+Klip 10_naya_panggil (frame 3295–3671)
+Raka… sudah sampai? Aku di dekat lampu gantungnya. Tanggal 24 Desember 2023 ini dingin banget… kamu pakai jaket, kan?
+
+Klip 11_raka_ending (frame 3681–4240)
+Aku menatap layar ponselku. 24 Desember 2026. Jika malam ini Jalur Tiga sudah mati tiga tahun… lalu siapa yang menungguku di sana?

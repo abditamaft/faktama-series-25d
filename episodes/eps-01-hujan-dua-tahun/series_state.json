@@ -3,7 +3,7 @@
   "storyArc": "Hujan di Dua Tahun",
   "episode": 1,
   "slug": "eps-01-hujan-dua-tahun",
-  "status": "stage_2a_scaffold",
+  "status": "eps01_ready_for_preview",
   "eras": {
     "2023": {
       "mood": "golden_hour",
@@ -21,7 +21,10 @@
       "faceShape": "soft_taper_male",
       "eyeLayout": "tight_centered",
       "eyeStyle": "male_calm",
-      "signatureProps": ["radio", "umbrella"]
+      "signatureProps": [
+        "radio",
+        "umbrella"
+      ]
     },
     "naya": {
       "displayName": "Naya",
@@ -29,7 +32,10 @@
       "faceShape": "oval_taper_female",
       "eyeLayout": "tight_centered",
       "eyeStyle": "female_almond",
-      "signatureProps": ["teacup", "sketchbook"]
+      "signatureProps": [
+        "teacup",
+        "sketchbook"
+      ]
     }
   },
   "coreSets": [
@@ -45,6 +51,42 @@
   ],
   "episode2Hooks": [
     "Mengungkap siapa yang sebenarnya menyalakan siaran radio tua di frekuensi malam hujan",
-    "Menindaklanjuti cliffhanger peron Jalur 3 era 2026 dan isi buku sketsa (sketchbook) Naya"
-  ]
+    "Raka menguji batas koneksi radio: bisakah ia memperingatkan Naya tentang penutupan Jalur 3?",
+    "Menindaklanjuti isi buku sketsa (sketchbook) Naya dan nasib kedai teh bukit antara 2023-2026"
+  ],
+  "production": {
+    "compositionId": "Eps01HujanDuaTahun",
+    "fps": 30,
+    "width": 1080,
+    "height": 1920,
+    "durationInFrames": 4296,
+    "durationSec": 143.2,
+    "shots": 34,
+    "subtitleSegments": 82,
+    "scenes": "episodes/eps-01-hujan-dua-tahun/scenes.json",
+    "vo": {
+      "src": "vo/narasi.mp3",
+      "durationSec": 143.13,
+      "note": "File lokal pemilik proyek, tidak di-commit."
+    },
+    "bgm": {
+      "src": "audio/bgm/piano_hujan_ambient.mp3",
+      "durationSec": 245.97,
+      "baseVolume": 0.24,
+      "duckVolume": 0.12,
+      "note": "BGM manual dari luar (piano solo lembut), tidak di-generate agen, tidak di-commit."
+    },
+    "sfx": {
+      "cues": 21,
+      "generator": "scripts/build_sfx.py",
+      "note": "Jalankan python scripts/build_sfx.py episodes/eps-01-hujan-dua-tahun/scenes.json di PC lokal sebelum studio/render; .wav hasil generate tidak di-commit."
+    },
+    "watermark": "FAKTAMA",
+    "render": "Preview/render final di PC lokal pemilik proyek (npm run studio), bukan di sisi agen."
+  },
+  "storyState": {
+    "raka2026": "Berlari ke Jembatan Stasiun Jalur 3 pada 24 Desember 2026 dan mendapati jalur ditutup permanen sejak 2023.",
+    "naya2023": "Menunggu di dekat lampu gantung Jalur 3 pada 24 Desember 2023, membawa janji dua cangkir teh hangat.",
+    "cliffhanger": "Radio tua menghubungkan Raka 2026 dengan Naya 2023; pertanyaan penutup: siapa yang menunggunya di sana?"
+  }
 }
