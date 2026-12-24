@@ -124,7 +124,7 @@ export type VideoCompositionProps = {
  * - Mounts only the active shot via <Sequence> to keep GPU VRAM flat (RTX 3050 4GB)
  * - Persistent episode-level HookTitleCard synchronized across hard-cuts
  * - Safe-guarded modular AudioTrackLayer (VO / auto-ducked BGM / SFX cues)
- * - Top-left `SUGOINIME` watermark overlay
+ * - Top-left `FAKTAMA` watermark overlay
  */
 export const VideoComposition: React.FC<VideoCompositionProps> = ({
   episode,

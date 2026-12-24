@@ -130,14 +130,14 @@ Seluruh set ringan untuk **RTX 3050 4GB**, ber-outline tipis, dan *mood-switchab
 
 ---
 
-## 6. Tipografi: Watermark `SUGOINIME`, Subtitle & Persistent Hook Card
+## 6. Tipografi: Watermark `FAKTAMA`, Subtitle & Persistent Hook Card
 
 ### Font Resmi (`@remotion/google-fonts`)
 - Sans-serif utama: `Plus Jakarta Sans` (`600`, `700`, `800`) + fallback `Inter`.
 - Serif Italic aksen: `Playfair Display` (`italic`, `700`).
 
 ### Watermark (`src/engine/WatermarkFaktama.tsx`)
-- Teks wajib: **`SUGOINIME`** — **semua huruf kapital, TANPA tanda titik `.` maupun dot warna emas**.
+- Teks wajib: **`FAKTAMA`** — **semua huruf kapital, TANPA tanda titik `.` maupun dot warna emas**.
 - Gaya: sans-serif bersih `fontWeight: 600`, `fontSize: 24px`, `letterSpacing: "0.14em"`, `color: "rgba(255,255,255,0.55)"`, shadow tipis lembut.
 - Posisi: pojok kiri atas (`top: 64px`, `left: 42px`).
 
@@ -186,3 +186,14 @@ Terpasang pada `src/VideoComposition.tsx` dengan *safe-guard* `enabled` & `audio
 - `episodes/<slug>/naskah.txt` — naskah narasi per adegan (dilacak git).
 - `episodes/<slug>/scenes.json` — skema shot mengikuti `src/types/scene.ts` (dilacak git).
 - `episodes/<slug>/series_state.json` — pelacak kontinuitas karakter, era (`2023` vs `2026`), set inti, dan *hook* episode berikutnya.
+
+---
+
+## 9. Aturan Kerja Tetap (Semua Episode)
+
+- Dokumen ini (`reference/STYLE_BIBLE.md`) adalah acuan wajib setiap membuat episode, set, atau karakter baru. Jangan mengkloning referensi visual; pertahankan identitas orisinal series.
+- Watermark wajib **`FAKTAMA`** — semua huruf kapital, **tanpa titik `.`** dan **tanpa dot warna emas** — dengan gaya dan posisi pada Bagian 6.
+- Selalu variasikan *framing* kamera per *shot* (mis. `hero_waist_up` tanpa kaki, `slow_push_in_crop`, `close_up_chest`, dan `full_body_establish`), jangan memaksa semua adegan *full body*.
+- Render video final (`npm run render`) dilakukan di PC lokal pemilik proyek, bukan di sisi agen/Muse.
+- Jangan menambahkan/commit file media berat (`.mp4`, `.wav`, `.mp3`), `node_modules/`, atau referensi lokal ke Git.
+- Setiap selesai mengubah `scenes.json` atau kode TypeScript, wajib lolos `scripts/validate_scenes.py` (bila menyentuh episode) dan `npx tsc --noEmit` dengan 0 error.

@@ -3,7 +3,7 @@ import { FONT_SANS } from "./fonts";
 
 /**
  * Non-intrusive brand watermark in top-left safe area:
- * ALL CAPS `SUGOINIME` with NO dot/period and clean subtle shadow.
+ * ALL CAPS `FAKTAMA` with NO dot/period and clean subtle shadow.
  */
 export const WatermarkFaktama: React.FC = () => {
   return (
@@ -22,9 +22,8 @@ export const WatermarkFaktama: React.FC = () => {
         textShadow: "0 2px 8px rgba(0, 0, 0, 0.55)",
       }}
     >
-      SUGOINIME
+      FAKTAMA
     </div>
   );
 };
 
-export const WatermarkSugoinime = WatermarkFaktama;
