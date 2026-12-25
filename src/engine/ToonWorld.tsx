@@ -129,6 +129,9 @@ export interface ToonWorldProps {
   mood: MoodPreset;
   children: React.ReactNode;
   overlay?: React.ReactNode;
+  /** Optional viewport dimensions for lightweight split-screen panes */
+  widthOverride?: number;
+  heightOverride?: number;
 }
 
 /**
@@ -142,8 +145,12 @@ export const ToonWorld: React.FC<ToonWorldProps> = ({
   mood: moodId,
   children,
   overlay,
+  widthOverride,
+  heightOverride,
 }) => {
-  const { width, height } = useVideoConfig();
+  const video = useVideoConfig();
+  const width = widthOverride ?? video.width;
+  const height = heightOverride ?? video.height;
   const mood = MOOD_THEMES[moodId];
 
   return (

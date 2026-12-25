@@ -2,17 +2,46 @@ import React, { useLayoutEffect } from "react";
 import { useThree } from "@react-three/fiber";
 import { Easing, interpolate, useCurrentFrame } from "remotion";
 import * as THREE from "three";
-import type { CameraConfig, CameraPreset } from "../types/scene";
+import type { CameraConfig, CameraPreset, FramingPreset } from "../types/scene";
 
-const PRESET_VECTORS: Record<
-  CameraPreset,
-  { from: [number, number, number]; lookAt: [number, number, number]; fov: number }
-> = {
+interface CameraVector {
+  from: [number, number, number];
+  lookAt: [number, number, number];
+  fov: number;
+  dollyPercent?: number;
+  rollDeg?: number;
+}
+
+const PRESET_VECTORS: Record<CameraPreset, CameraVector> = {
   eye_level: { from: [0, 1.48, 5.4], lookAt: [0, 1.24, 0], fov: 38 },
   low_angle: { from: [0, 0.88, 4.95], lookAt: [0, 1.32, 0], fov: 40 },
   high_angle: { from: [0.3, 2.75, 4.85], lookAt: [0, 1.05, 0], fov: 40 },
   ots_left: { from: [-1.15, 1.42, 4.55], lookAt: [0.22, 1.28, 0], fov: 39 },
   ots_right: { from: [1.15, 1.42, 4.55], lookAt: [-0.22, 1.28, 0], fov: 39 },
+};
+
+/**
+ * 16 canonical POV & framing presets (+ backward-compat `thigh_up_opening` alias).
+ * Explicit shot `camera.from` / `lookAt` / `fov` / `dollyPercent` / `rollDeg` always win.
+ */
+const FRAMING_VECTORS: Record<FramingPreset, CameraVector> = {
+  hero_waist_up: { from: [0, 1.46, 4.15], lookAt: [0, 1.48, 0], fov: 36, dollyPercent: 7 },
+  thigh_up_opening: { from: [0, 1.46, 4.15], lookAt: [0, 1.48, 0], fov: 36, dollyPercent: 7 },
+  slow_push_in_crop: { from: [0, 1.42, 4.6], lookAt: [0, 1.44, 0], fov: 37, dollyPercent: 11 },
+  close_up_chest: { from: [0, 1.56, 3.05], lookAt: [0, 1.56, 0], fov: 34, dollyPercent: 6 },
+  full_body_establish: { from: [0, 1.35, 6.2], lookAt: [0, 1.15, 0], fov: 40, dollyPercent: 5 },
+  back_view: { from: [0, 1.44, 4.35], lookAt: [0, 1.38, -0.5], fov: 38, dollyPercent: 7 },
+  ots_left: { from: [-1.1, 1.46, 4.05], lookAt: [0.24, 1.44, 0], fov: 37, dollyPercent: 6 },
+  ots_right: { from: [1.1, 1.46, 4.05], lookAt: [-0.24, 1.44, 0], fov: 37, dollyPercent: 6 },
+  frame_in_frame: { from: [0, 1.42, 5.2], lookAt: [0, 1.32, 0], fov: 35, dollyPercent: 6 },
+  prop_insert_macro: { from: [0.18, 1.12, 2.35], lookAt: [0.02, 1.05, 0], fov: 32, dollyPercent: 5 },
+  mirror_reflection: { from: [0.2, 0.72, 4.9], lookAt: [0, 0.42, 0], fov: 42, dollyPercent: 5 },
+  split_screen_era: { from: [0, 1.42, 4.45], lookAt: [0, 1.36, 0], fov: 38, dollyPercent: 6 },
+  dutch_empty: { from: [-0.55, 1.38, 5.35], lookAt: [0.42, 1.18, 0], fov: 41, dollyPercent: 4, rollDeg: -4.8 },
+  low_angle_power: { from: [0, 0.72, 4.45], lookAt: [0, 1.42, 0], fov: 42, dollyPercent: 8 },
+  off_center_left: { from: [0.42, 1.45, 4.45], lookAt: [0.32, 1.36, 0], fov: 38, dollyPercent: 7 },
+  off_center_right: { from: [-0.42, 1.45, 4.45], lookAt: [-0.32, 1.36, 0], fov: 38, dollyPercent: 7 },
+  high_angle_top: { from: [0.28, 3.05, 4.4], lookAt: [0, 0.92, 0], fov: 42, dollyPercent: 5 },
 };
 
 export interface CameraRigProps {
@@ -22,9 +51,8 @@ export interface CameraRigProps {
 
 /**
  * Deterministic Remotion-driven 3D camera rig:
- * - Clearly felt smooth dolly push-in or pull-back (default +9%)
- * - Subtle gentle breathing drift on Y for alive cinematic framing
- * - Zero drift randomness so every frame is reproducible
+ * - Supports all 16 POV & framing presets plus explicit shot overrides
+ * - Smooth dolly push-in/pull-back + subtle breathing float + Dutch tilt rollDeg
  */
 export const CameraRig: React.FC<CameraRigProps> = ({
   config,
@@ -33,11 +61,16 @@ export const CameraRig: React.FC<CameraRigProps> = ({
   const frame = useCurrentFrame();
   const { camera } = useThree();
 
-  const preset = PRESET_VECTORS[config?.preset ?? "eye_level"];
-  const startPos = config?.from ?? preset.from;
-  const target = config?.lookAt ?? preset.lookAt;
-  const baseFov = config?.fov ?? preset.fov;
-  const dollyPct = config?.dollyPercent ?? 9;
+  const framingVec = config?.framingPreset
+    ? FRAMING_VECTORS[config.framingPreset]
+    : undefined;
+  const presetVec = PRESET_VECTORS[config?.preset ?? "eye_level"];
+
+  const startPos = config?.from ?? framingVec?.from ?? presetVec.from;
+  const target = config?.lookAt ?? framingVec?.lookAt ?? presetVec.lookAt;
+  const baseFov = config?.fov ?? framingVec?.fov ?? presetVec.fov;
+  const dollyPct = config?.dollyPercent ?? framingVec?.dollyPercent ?? 8;
+  const rollDeg = config?.rollDeg ?? framingVec?.rollDeg ?? 0;
 
   useLayoutEffect(() => {
     const progress = interpolate(
@@ -55,17 +88,20 @@ export const CameraRig: React.FC<CameraRigProps> = ({
     const targetVec = new THREE.Vector3(...target);
     const toTarget = targetVec.clone().sub(startVec);
 
-    // Move camera along sightline + gentle vertical breathing float
     const dollyOffset = toTarget.multiplyScalar((dollyPct / 100) * progress);
     const currentPos = startVec.add(dollyOffset);
-    currentPos.y += Math.sin((frame / 30) * 1.1) * 0.02;
+    currentPos.y += Math.sin((frame / 30) * 1.1) * 0.018;
 
-    // Slight complementary FOV pull for unmistakably smooth cinematic push-in
-    const fovDelta = dollyPct > 0 ? -progress * 2.2 : dollyPct < 0 ? progress * 1.8 : 0;
+    const fovDelta =
+      dollyPct > 0 ? -progress * 2.1 : dollyPct < 0 ? progress * 1.7 : 0;
     const effectiveFov = baseFov + fovDelta;
 
     camera.position.copy(currentPos);
     camera.lookAt(targetVec);
+
+    if (Math.abs(rollDeg) > 0.01) {
+      camera.rotateZ((rollDeg * Math.PI) / 180);
+    }
 
     if (camera instanceof THREE.PerspectiveCamera) {
       if (Math.abs(camera.fov - effectiveFov) > 0.01) {
@@ -73,7 +109,7 @@ export const CameraRig: React.FC<CameraRigProps> = ({
         camera.updateProjectionMatrix();
       }
     }
-  }, [frame, durationInFrames, camera, startPos, target, baseFov, dollyPct]);
+  }, [frame, durationInFrames, camera, startPos, target, baseFov, dollyPct, rollDeg]);
 
   return null;
 };

@@ -1,0 +1,169 @@
+{
+  "title": "Sets & Cast Preview V2",
+  "series": "Faktama Series 2.5D",
+  "fps": 30,
+  "width": 1080,
+  "height": 1920,
+  "durationInFrames": 300,
+  "showWatermark": true,
+  "storySlug": "hujan_dua_tahun",
+  "audio": {
+    "enabled": false,
+    "audioAvailable": false
+  },
+  "shots": [
+    {
+      "id": "prev_01_naya_cafe_front",
+      "startFrame": 0,
+      "durationInFrames": 35,
+      "mood": "golden_hour",
+      "setId": "kedai_naya",
+      "camera": { "framingPreset": "hero_waist_up" },
+      "characters": [
+        { "id": "naya", "x": 0, "z": 0, "facing": "front", "outfit": "cafe_2023", "expression": "senyum", "heldProp": "teacup" }
+      ],
+      "npcs": [],
+      "atmosphere": [{ "type": "petals", "intensity": 0.9 }, { "type": "dust_motes", "intensity": 0.7 }],
+      "subtitles": [{ "startFrame": 0, "endFrame": 35, "text": "Naya cafe_2023", "highlightWords": ["cafe_2023"] }]
+    },
+    {
+      "id": "prev_02_naya_winter_back",
+      "startFrame": 35,
+      "durationInFrames": 30,
+      "mood": "golden_hour",
+      "setId": "kedai_naya",
+      "camera": { "framingPreset": "back_view" },
+      "characters": [
+        { "id": "naya", "x": -0.2, "z": 0, "facing": "back", "outfit": "winter_2023", "expression": "senyum", "heldProp": "none" }
+      ],
+      "npcs": [],
+      "subtitles": [{ "startFrame": 0, "endFrame": 30, "text": "Naya winter back", "highlightWords": ["winter"] }]
+    },
+    {
+      "id": "prev_03_raka_kamar_crack",
+      "startFrame": 65,
+      "durationInFrames": 35,
+      "mood": "midnight_teal",
+      "setId": "kamar_raka",
+      "setOptions": { "radioOn": true, "crackStartFrame": 12, "crackExpandFrames": 20 },
+      "camera": { "framingPreset": "full_body_establish", "from": [0, 1.48, 5.8], "lookAt": [0, 1.15, -0.5] },
+      "characters": [
+        { "id": "raka", "x": 0.25, "z": 0, "facing": "front", "outfit": "home_night", "expression": "sedih", "reflect": true, "motionStyle": "tremble" }
+      ],
+      "npcs": [],
+      "subtitles": [{ "startFrame": 0, "endFrame": 35, "text": "Kamar Raka retak", "highlightWords": ["retak"] }]
+    },
+    {
+      "id": "prev_04_raka_commute_back",
+      "startFrame": 100,
+      "durationInFrames": 30,
+      "mood": "midnight_teal",
+      "setId": "kamar_raka",
+      "setOptions": { "radioOn": true },
+      "camera": { "framingPreset": "back_view" },
+      "characters": [
+        { "id": "raka", "x": -0.1, "z": 0.1, "facing": "back", "outfit": "commute_2026", "expression": "datar" }
+      ],
+      "npcs": [],
+      "subtitles": [{ "startFrame": 0, "endFrame": 30, "text": "Raka commute back", "highlightWords": ["commute"] }]
+    },
+    {
+      "id": "prev_05_minimarket_npcs",
+      "startFrame": 130,
+      "durationInFrames": 35,
+      "mood": "midnight_teal",
+      "setId": "minimarket",
+      "camera": { "framingPreset": "full_body_establish", "from": [0, 1.42, 6.1], "lookAt": [0, 1.25, -0.5] },
+      "characters": [
+        { "id": "raka", "x": -0.45, "z": 0.2, "facing": "right", "outfit": "flashback_2023", "expression": "datar", "heldProp": "cold_coffee", "reflect": true }
+      ],
+      "npcs": [
+        { "id": "kasir_01", "archetype": "cashier", "gender": "female", "hairOrHat": "hijab_simple", "outfitColor": "#28648a", "position": [1.3, 0.16, -2.05], "facing": "front", "action": "idle", "layer": "behind_glass", "seed": 11 },
+        { "id": "pejalan_01", "archetype": "commuter", "gender": "male", "hairOrHat": "short", "outfitColor": "#4c5460", "position": [-2.2, 0, -0.6], "facing": "right", "action": "walk_across", "walkSpeed": 1.1, "heldProp": "umbrella", "layer": "background", "blurPx": 2, "seed": 23 }
+      ],
+      "atmosphere": [{ "type": "rain", "intensity": 0.9 }],
+      "subtitles": [{ "startFrame": 0, "endFrame": 35, "text": "Minimarket dan NPC", "highlightWords": ["NPC"] }]
+    },
+    {
+      "id": "prev_06_jembatan_2023",
+      "startFrame": 165,
+      "durationInFrames": 30,
+      "mood": "golden_hour",
+      "setId": "jembatan_stasiun",
+      "setOptions": { "era": "2023" },
+      "camera": { "framingPreset": "full_body_establish", "from": [0, 1.4, 5.8], "lookAt": [0, 1.35, -0.8] },
+      "characters": [
+        { "id": "naya", "x": 0, "z": -0.2, "facing": "front", "outfit": "winter_2023", "expression": "senyum", "heldProp": "teacup" }
+      ],
+      "npcs": [],
+      "subtitles": [{ "startFrame": 0, "endFrame": 30, "text": "Jembatan 2023", "highlightWords": ["2023"] }]
+    },
+    {
+      "id": "prev_07_jembatan_2026",
+      "startFrame": 195,
+      "durationInFrames": 30,
+      "mood": "midnight_teal",
+      "setId": "jembatan_stasiun",
+      "setOptions": { "era": "2026", "foregroundFence": true },
+      "camera": { "framingPreset": "frame_in_frame", "from": [0, 1.38, 5.5], "lookAt": [0, 1.35, -0.8] },
+      "characters": [
+        { "id": "raka", "x": 0, "z": -0.4, "facing": "front", "outfit": "commute_2026", "expression": "kaget", "reflect": true }
+      ],
+      "npcs": [],
+      "atmosphere": [{ "type": "rain", "intensity": 1.3 }],
+      "subtitles": [{ "startFrame": 0, "endFrame": 30, "text": "Jalur 3 2026", "highlightWords": ["2026"] }]
+    },
+    {
+      "id": "prev_08_insert_radio",
+      "startFrame": 225,
+      "durationInFrames": 19,
+      "mood": "midnight_teal",
+      "setId": "diegetic_insert",
+      "setOptions": { "insertType": "radio_closeup" },
+      "camera": { "framingPreset": "prop_insert_macro", "from": [0, 1.15, 2.75], "lookAt": [0, 1.05, 0], "dollyPercent": 5 },
+      "characters": [],
+      "npcs": [],
+      "atmosphere": [{ "type": "dust_motes", "intensity": 0.9 }],
+      "subtitles": [{ "startFrame": 0, "endFrame": 19, "text": "Insert radio", "highlightWords": ["radio"] }]
+    },
+    {
+      "id": "prev_09_insert_sign",
+      "startFrame": 244,
+      "durationInFrames": 19,
+      "mood": "midnight_teal",
+      "setId": "diegetic_insert",
+      "setOptions": { "insertType": "sign_jalur3" },
+      "camera": { "framingPreset": "prop_insert_macro", "from": [0, 1.08, 3.15], "lookAt": [0, 1.05, 0], "dollyPercent": 5 },
+      "characters": [],
+      "npcs": [],
+      "atmosphere": [{ "type": "rain", "intensity": 1.1 }],
+      "subtitles": [{ "startFrame": 0, "endFrame": 19, "text": "Insert Jalur 3", "highlightWords": ["Jalur"] }]
+    },
+    {
+      "id": "prev_10_insert_phone",
+      "startFrame": 263,
+      "durationInFrames": 19,
+      "mood": "midnight_teal",
+      "setId": "diegetic_insert",
+      "setOptions": { "insertType": "phone_2026" },
+      "camera": { "framingPreset": "prop_insert_macro", "from": [0, 1.08, 3.05], "lookAt": [0, 1.05, 0], "dollyPercent": 5 },
+      "characters": [],
+      "npcs": [],
+      "atmosphere": [{ "type": "rain", "intensity": 0.7 }],
+      "subtitles": [{ "startFrame": 0, "endFrame": 19, "text": "Insert ponsel", "highlightWords": ["ponsel"] }]
+    },
+    {
+      "id": "prev_11_insert_teacup",
+      "startFrame": 282,
+      "durationInFrames": 18,
+      "mood": "golden_hour",
+      "setId": "diegetic_insert",
+      "setOptions": { "insertType": "teacup_steam" },
+      "camera": { "framingPreset": "prop_insert_macro", "from": [0, 1.38, 2.55], "lookAt": [0, 0.92, 0], "dollyPercent": 5 },
+      "characters": [],
+      "npcs": [],
+      "atmosphere": [{ "type": "dust_motes", "intensity": 0.8 }],
+      "subtitles": [{ "startFrame": 0, "endFrame": 18, "text": "Insert cangkir", "highlightWords": ["cangkir"] }]
+    }
+  ]
+}

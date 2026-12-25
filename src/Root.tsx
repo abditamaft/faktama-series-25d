@@ -1,12 +1,29 @@
 import React from "react";
 import { Composition } from "remotion";
+import type { CharacterDefinition } from "./characters/types";
 import demoDataRaw from "./data/demo_scenes.json";
+import setsPreviewRaw from "./data/sets_preview_v2.json";
+import eps01CastRaw from "../episodes/eps-01-hujan-dua-tahun/cast.json";
 import eps01DataRaw from "../episodes/eps-01-hujan-dua-tahun/scenes.json";
 import type { EpisodeData } from "./types/scene";
 import { VideoComposition } from "./VideoComposition";
 
-const demoEpisode = demoDataRaw as EpisodeData;
-const eps01Episode = eps01DataRaw as unknown as EpisodeData;
+const eps01Cast = eps01CastRaw as unknown as Record<string, CharacterDefinition>;
+const demoEpisode: EpisodeData = {
+  ...(demoDataRaw as EpisodeData),
+  storySlug: "hujan_dua_tahun",
+  cast: eps01Cast,
+};
+const eps01Episode: EpisodeData = {
+  ...(eps01DataRaw as unknown as EpisodeData),
+  storySlug: "hujan_dua_tahun",
+  cast: eps01Cast,
+};
+const setsPreviewV2: EpisodeData = {
+  ...(setsPreviewRaw as unknown as EpisodeData),
+  storySlug: "hujan_dua_tahun",
+  cast: eps01Cast,
+};
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -20,6 +37,19 @@ export const RemotionRoot: React.FC = () => {
         height={demoEpisode.height}
         defaultProps={{
           episode: demoEpisode,
+          cast: eps01Cast,
+        }}
+      />
+      <Composition
+        id="SetsPreviewV2"
+        component={VideoComposition}
+        durationInFrames={setsPreviewV2.durationInFrames}
+        fps={setsPreviewV2.fps}
+        width={setsPreviewV2.width}
+        height={setsPreviewV2.height}
+        defaultProps={{
+          episode: setsPreviewV2,
+          cast: eps01Cast,
         }}
       />
       <Composition
@@ -31,6 +61,7 @@ export const RemotionRoot: React.FC = () => {
         height={eps01Episode.height}
         defaultProps={{
           episode: eps01Episode,
+          cast: eps01Cast,
         }}
       />
     </>

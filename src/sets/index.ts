@@ -1,5 +1,6 @@
 import type React from "react";
 import type { SetId } from "../types/scene";
+import { DiegeticInsertSet } from "./DiegeticInsertSet";
 import { GoldenFieldSet } from "./GoldenFieldSet";
 import { JembatanStasiunSet } from "./JembatanStasiunSet";
 import { KamarRakaSet } from "./KamarRakaSet";
@@ -15,4 +16,5 @@ export const SET_REGISTRY: Record<SetId, React.FC<SetProps>> = {
   minimarket: MinimarketSet,
   kedai_naya: KedaiNayaSet,
   jembatan_stasiun: JembatanStasiunSet,
+  diegetic_insert: DiegeticInsertSet,
 };

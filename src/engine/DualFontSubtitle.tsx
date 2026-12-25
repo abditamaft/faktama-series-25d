@@ -33,12 +33,8 @@ export const DualFontSubtitle: React.FC<DualFontSubtitleProps> = ({
   );
   if (!active) return null;
 
-  const fadeIn = interpolate(
-    frame,
-    [active.startFrame, active.startFrame + 4],
-    [0, 1],
-    { extrapolateLeft: "clamp", extrapolateRight: "clamp" }
-  );
+  // Instant cut-in on active segment startFrame (no delayed fade-in!)
+  const fadeIn = 1;
 
   const highlightSet = new Set(
     (active.highlightWords ?? []).map((w) => normalizeWord(w))

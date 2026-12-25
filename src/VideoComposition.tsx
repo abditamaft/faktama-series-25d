@@ -1,29 +1,42 @@
 import React from "react";
-import { AbsoluteFill, Sequence, useCurrentFrame } from "remotion";
-import { getCharacter } from "./characters/registry";
+import { AbsoluteFill, interpolate, Sequence, useCurrentFrame, useVideoConfig } from "remotion";
+import { NpcFigure } from "./characters/NpcFigure";
+import { resolveCharacter, resolveCharacterOutfit } from "./characters/registry";
 import type {
-  ChibiExpression,
-  ChibiHeldProp,
-  ChibiProp,
+  CharacterDefinition,
+  CharacterExpression,
+  HeldProp,
+  LegacyProp,
+  NpcPlacement,
 } from "./characters/types";
 import { AtmosphereFX } from "./engine/AtmosphereFX";
 import { AudioTrackLayer } from "./engine/AudioTrackLayer";
 import { CameraRig, OtsForegroundBlur } from "./engine/CameraRig";
 import { CutoutCharacter25D } from "./engine/CutoutCharacter25D";
 import { DualFontSubtitle, HookTitleCard } from "./engine/DualFontSubtitle";
+import { FONT_SANS } from "./engine/fonts";
 import { MOOD_THEMES } from "./engine/mood";
 import { ToonWorld } from "./engine/ToonWorld";
 import { WatermarkFaktama } from "./engine/WatermarkFaktama";
 import { SET_REGISTRY } from "./sets";
-import type { CharacterPlacement, EpisodeData, ShotConfig } from "./types/scene";
+import type {
+  AtmosphereConfig,
+  CameraConfig,
+  CharacterPlacement,
+  EpisodeData,
+  LightingDimOutConfig,
+  MoodPreset,
+  SetId,
+  ShotConfig,
+} from "./types/scene";
 
 function resolveExpressionAndProp(
   placement: CharacterPlacement,
   localFrame: number
 ): {
-  expression: ChibiExpression;
-  heldProp: ChibiHeldProp | undefined;
-  prop: ChibiProp | undefined;
+  expression: CharacterExpression;
+  heldProp: HeldProp | undefined;
+  prop: LegacyProp | undefined;
 } {
   let expression = placement.expression;
   let heldProp = placement.heldProp;
@@ -44,70 +57,153 @@ function resolveExpressionAndProp(
   return { expression, heldProp, prop };
 }
 
-const ShotRenderer: React.FC<{ shot: ShotConfig }> = ({ shot }) => {
+const LightingDimOutOverlay: React.FC<{ config?: LightingDimOutConfig }> = ({
+  config,
+}) => {
+  const frame = useCurrentFrame();
+  if (!config) return null;
+
+  const duration = Math.max(1, config.durationFrames ?? 30);
+  const targetOpacity = Math.max(0, Math.min(1, config.targetOpacity ?? 0.72));
+  const opacity = interpolate(
+    frame,
+    [config.startFrame, config.startFrame + duration],
+    [0, targetOpacity],
+    { extrapolateLeft: "clamp", extrapolateRight: "clamp" }
+  );
+  if (opacity <= 0.002) return null;
+
+  return (
+    <div
+      style={{
+        position: "absolute",
+        inset: 0,
+        pointerEvents: "none",
+        backgroundColor: config.color ?? "#020510",
+        opacity,
+      }}
+    />
+  );
+};
+
+interface ScenePaneProps {
+  moodId: MoodPreset;
+  setId: SetId;
+  durationInFrames: number;
+  characters: CharacterPlacement[];
+  npcs?: NpcPlacement[];
+  camera?: CameraConfig;
+  atmosphere?: AtmosphereConfig[];
+  setOptions?: Record<string, unknown>;
+  episodeCast?: Record<string, CharacterDefinition>;
+  storySlug?: string;
+  widthOverride?: number;
+  heightOverride?: number;
+  overlayExtra?: React.ReactNode;
+}
+
+const ScenePane: React.FC<ScenePaneProps> = ({
+  moodId,
+  setId,
+  durationInFrames,
+  characters,
+  npcs,
+  camera,
+  atmosphere,
+  setOptions,
+  episodeCast,
+  storySlug,
+  widthOverride,
+  heightOverride,
+  overlayExtra,
+}) => {
   const localFrame = useCurrentFrame();
-  const mood = MOOD_THEMES[shot.mood];
-  const SetComponent = SET_REGISTRY[shot.setId];
+  const mood = MOOD_THEMES[moodId];
+  const SetComponent = SET_REGISTRY[setId];
 
   return (
     <ToonWorld
-      mood={shot.mood}
+      mood={moodId}
+      widthOverride={widthOverride}
+      heightOverride={heightOverride}
       overlay={
         <>
-          <AtmosphereFX effects={shot.atmosphere} mood={shot.mood} />
+          <AtmosphereFX effects={atmosphere} mood={moodId} />
           <OtsForegroundBlur
-            enabled={Boolean(shot.camera?.otsBlur)}
-            side={shot.camera?.otsBlurSide ?? "left"}
+            enabled={Boolean(camera?.otsBlur)}
+            side={camera?.otsBlurSide ?? "left"}
           />
-          <HookTitleCard
-            config={shot.hookTitle}
-            durationInFrames={shot.durationInFrames}
-          />
-          <DualFontSubtitle segments={shot.subtitles} />
+          {overlayExtra}
         </>
       }
     >
-      <CameraRig
-        config={shot.camera}
-        durationInFrames={shot.durationInFrames}
-      />
+      <CameraRig config={camera} durationInFrames={durationInFrames} />
       <SetComponent
         mood={mood}
-        durationInFrames={shot.durationInFrames}
-        options={shot.setOptions}
+        durationInFrames={durationInFrames}
+        options={setOptions}
       />
-      {shot.characters.map((placement, idx) => {
-        const baseProfile = getCharacter(placement.id);
+
+      {npcs &&
+        npcs.map((npc, idx) => (
+          <NpcFigure key={`${npc.id}-${npc.seed}-${idx}`} npc={npc} mood={mood} />
+        ))}
+
+      {characters.map((placement, idx) => {
+        const baseDef = resolveCharacter(placement.id, episodeCast, storySlug);
         const profile =
-          placement.faceShape || placement.eyeLayout
+          placement.faceShape || placement.eyeStyle || placement.eyeLayout
             ? {
-                ...baseProfile,
+                ...baseDef,
                 ...(placement.faceShape
                   ? { faceShape: placement.faceShape }
                   : {}),
+                ...(placement.eyeStyle ? { eyeStyle: placement.eyeStyle } : {}),
                 ...(placement.eyeLayout
-                  ? { eyeLayout: placement.eyeLayout }
+                  ? {
+                      eyeLayout:
+                        placement.eyeLayout === "balanced"
+                          ? baseDef.eyeLayout
+                          : placement.eyeLayout,
+                    }
                   : {}),
               }
-            : baseProfile;
+            : baseDef;
+
+        const outfit = resolveCharacterOutfit(
+          profile,
+          placement.outfit,
+          placement.outfitOverride
+        );
+
         const { expression, heldProp, prop } = resolveExpressionAndProp(
           placement,
           localFrame
         );
+
         return (
           <CutoutCharacter25D
             key={`${placement.id}-${idx}`}
             profile={profile}
+            outfit={outfit}
             expression={expression}
             facing={placement.facing ?? "front"}
             heldProp={heldProp}
             prop={prop}
+            armPose={placement.armPose}
+            tintColor={placement.tintColor}
             mood={mood}
             position={[placement.x, placement.y ?? 0, placement.z]}
             scale={placement.scale ?? 1}
-            swayDeg={placement.swayDeg ?? 1.8}
+            swayDeg={placement.swayDeg ?? 1.3}
+            autoBlink={placement.autoBlink ?? true}
+            motionStyle={placement.motionStyle ?? "calm"}
+            motionTriggerFrame={placement.motionTriggerFrame}
+            opacity={placement.opacity ?? 1}
+            blurPx={placement.blurPx ?? 0}
+            rimSide={placement.rimSide}
             phaseOffset={placement.phaseOffset ?? idx * 1.1}
-            reflect={placement.reflect ?? shot.mood === "midnight_teal"}
+            reflect={placement.reflect ?? moodId === "midnight_teal"}
           />
         );
       })}
@@ -115,20 +211,200 @@ const ShotRenderer: React.FC<{ shot: ShotConfig }> = ({ shot }) => {
   );
 };
 
+const EraLabelBadge: React.FC<{ label?: string; color?: string; align: "left" | "right" }> = ({
+  label,
+  color,
+  align,
+}) => {
+  if (!label) return null;
+  return (
+    <div
+      style={{
+        position: "absolute",
+        top: 138,
+        [align]: 28,
+        pointerEvents: "none",
+        fontFamily: FONT_SANS,
+        fontWeight: 700,
+        fontSize: 28,
+        letterSpacing: "0.08em",
+        color: color ?? "#ffffff",
+        textShadow: "0 2px 12px rgba(0,0,0,0.85)",
+      }}
+    >
+      {label}
+    </div>
+  );
+};
+
+const ShotRenderer: React.FC<{
+  shot: ShotConfig;
+  episodeCast?: Record<string, CharacterDefinition>;
+  storySlug?: string;
+}> = ({ shot, episodeCast, storySlug }) => {
+  const { width, height } = useVideoConfig();
+
+  if (shot.splitScreen) {
+    const split = shot.splitScreen;
+    const isHorizontal = split.orientation === "horizontal";
+    const ratio = Math.max(0.25, Math.min(0.75, split.splitRatio ?? 0.5));
+    const dividerW = split.dividerWidthPx ?? 4;
+    const dividerColor = split.dividerColor ?? "#f8cf4e";
+
+    const w1 = isHorizontal ? width : Math.round(width * ratio);
+    const h1 = isHorizontal ? Math.round(height * ratio) : height;
+    const w2 = isHorizontal ? width : width - w1;
+    const h2 = isHorizontal ? height - h1 : height;
+
+    return (
+      <AbsoluteFill>
+        <div
+          style={{
+            position: "absolute",
+            left: 0,
+            top: 0,
+            width: w1,
+            height: h1,
+            overflow: "hidden",
+          }}
+        >
+          <ScenePane
+            moodId={split.left.mood}
+            setId={split.left.setId}
+            durationInFrames={shot.durationInFrames}
+            characters={split.left.characters}
+            npcs={split.left.npcs}
+            camera={split.left.camera}
+            atmosphere={split.left.atmosphere}
+            setOptions={split.left.setOptions}
+            episodeCast={episodeCast}
+            storySlug={storySlug}
+            widthOverride={w1}
+            heightOverride={h1}
+            overlayExtra={
+              <EraLabelBadge
+                label={split.left.label}
+                color={split.left.labelColor}
+                align="left"
+              />
+            }
+          />
+        </div>
+        <div
+          style={{
+            position: "absolute",
+            left: isHorizontal ? 0 : w1,
+            top: isHorizontal ? h1 : 0,
+            width: w2,
+            height: h2,
+            overflow: "hidden",
+          }}
+        >
+          <ScenePane
+            moodId={split.right.mood}
+            setId={split.right.setId}
+            durationInFrames={shot.durationInFrames}
+            characters={split.right.characters}
+            npcs={split.right.npcs}
+            camera={split.right.camera}
+            atmosphere={split.right.atmosphere}
+            setOptions={split.right.setOptions}
+            episodeCast={episodeCast}
+            storySlug={storySlug}
+            widthOverride={w2}
+            heightOverride={h2}
+            overlayExtra={
+              <EraLabelBadge
+                label={split.right.label}
+                color={split.right.labelColor}
+                align="right"
+              />
+            }
+          />
+        </div>
+        {/* Crisp divider line */}
+        <div
+          style={{
+            position: "absolute",
+            left: isHorizontal ? 0 : w1 - dividerW / 2,
+            top: isHorizontal ? h1 - dividerW / 2 : 0,
+            width: isHorizontal ? width : dividerW,
+            height: isHorizontal ? dividerW : height,
+            backgroundColor: dividerColor,
+            boxShadow: "0 0 10px rgba(0,0,0,0.65)",
+            pointerEvents: "none",
+          }}
+        />
+        <LightingDimOutOverlay config={shot.lightingDimOut} />
+        <HookTitleCard
+          config={shot.hookTitle}
+          durationInFrames={shot.durationInFrames}
+        />
+        <DualFontSubtitle segments={shot.subtitles} />
+      </AbsoluteFill>
+    );
+  }
+
+  return (
+    <AbsoluteFill>
+      <ScenePane
+        moodId={shot.mood}
+        setId={shot.setId}
+        durationInFrames={shot.durationInFrames}
+        characters={shot.characters}
+        npcs={shot.npcs}
+        camera={shot.camera}
+        atmosphere={shot.atmosphere}
+        setOptions={shot.setOptions}
+        episodeCast={episodeCast}
+        storySlug={storySlug}
+      />
+      <LightingDimOutOverlay config={shot.lightingDimOut} />
+      <HookTitleCard
+        config={shot.hookTitle}
+        durationInFrames={shot.durationInFrames}
+      />
+      <DualFontSubtitle segments={shot.subtitles} />
+    </AbsoluteFill>
+  );
+};
+
 export type VideoCompositionProps = {
   episode: EpisodeData;
+  /** Optional explicit cast override passed from Root.tsx */
+  cast?: Record<string, CharacterDefinition>;
 };
 
 /**
  * Primary reusable composition for Faktama Series 2.5D:
- * - Mounts only the active shot via <Sequence> to keep GPU VRAM flat (RTX 3050 4GB)
- * - Persistent episode-level HookTitleCard synchronized across hard-cuts
- * - Safe-guarded modular AudioTrackLayer (VO / auto-ducked BGM / SFX cues)
- * - Top-left `FAKTAMA` watermark overlay
+ * - Supports parametric `episode.cast` / `cast.json` injection
+ * - Mounts only the active shot via <Sequence> (RTX 3050 4GB safe)
+ * - Dynamic data-driven `shot.npcs[]`, `splitScreen`, `lightingDimOut`
+ * - Safe-guarded AudioTrackLayer & top-left `FAKTAMA` watermark
  */
+const EpisodeHookCard: React.FC<{ episode: EpisodeData }> = ({ episode }) => {
+  const globalFrame = useCurrentFrame();
+  if (!episode.hookTitle) return null;
+  const activeShot = episode.shots.find(
+    (s) =>
+      globalFrame >= s.startFrame &&
+      globalFrame < s.startFrame + s.durationInFrames
+  );
+  if (activeShot?.hideHookTitle) return null;
+  return (
+    <HookTitleCard
+      config={episode.hookTitle}
+      durationInFrames={episode.durationInFrames}
+    />
+  );
+};
+
 export const VideoComposition: React.FC<VideoCompositionProps> = ({
   episode,
+  cast,
 }) => {
+  const effectiveCast = cast ?? episode.cast;
+
   return (
     <AbsoluteFill style={{ backgroundColor: "#040818" }}>
       {episode.shots.map((shot) => (
@@ -137,13 +413,14 @@ export const VideoComposition: React.FC<VideoCompositionProps> = ({
           from={shot.startFrame}
           durationInFrames={shot.durationInFrames}
         >
-          <ShotRenderer shot={shot} />
+          <ShotRenderer
+            shot={shot}
+            episodeCast={effectiveCast}
+            storySlug={episode.storySlug}
+          />
         </Sequence>
       ))}
-      <HookTitleCard
-        config={episode.hookTitle}
-        durationInFrames={episode.durationInFrames}
-      />
+      <EpisodeHookCard episode={episode} />
       <AudioTrackLayer
         audio={episode.audio}
         totalFrames={episode.durationInFrames}

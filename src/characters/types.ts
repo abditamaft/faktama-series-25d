@@ -1,4 +1,4 @@
-export type ChibiExpression =
+export type CharacterExpression =
   | "senyum"
   | "merem_tenang"
   | "tertawa"
@@ -11,115 +11,212 @@ export type ChibiExpression =
   | "menangis"
   | "berkacak_pinggang";
 
-export type ChibiFacing = "front" | "left" | "right";
+export type CharacterFacing = "front" | "left" | "right" | "back";
 
-export type ChibiHairStyle =
-  | "comma_messy"
-  | "curly_short"
-  | "straight_bob"
+export type TopStyle =
+  | "blouse_collar"
+  | "crewneck_tee"
+  | "shirt_button"
+  | "sweater_knit"
+  | "hoodie"
+  | "kurta";
+
+export type OuterStyle =
+  | "none"
+  | "cardigan"
+  | "field_jacket"
+  | "coat_long"
+  | "flannel_open"
+  | "denim_jacket"
+  | "blazer"
+  | "apron";
+
+export type BottomStyle = "pleated_skirt" | "trousers" | "jeans" | "shorts";
+
+export type ShoeStyle = "sneakers" | "loafers" | "boots";
+
+export interface OutfitDefinition {
+  topStyle: TopStyle;
+  topColor: string;
+  outerStyle: OuterStyle;
+  outerColor: string;
+  scarfColor?: string | null;
+  bottomStyle: BottomStyle;
+  bottomColor: string;
+  shoeStyle: ShoeStyle;
+  shoeColor: string;
+  bagStrapColor?: string | null;
+  /** Optional trim/apron/drawstring/sole accent color */
+  accentColor?: string | null;
+}
+
+export type FaceShape = "oval_taper_female" | "soft_taper_male" | "round_soft";
+
+export type EyeStyle =
+  | "female_almond"
+  | "male_calm"
+  | "sharp_cool"
+  | "cheerful_round";
+
+export type EyeLayout = "tight_centered" | "balanced";
+
+export type HairStyle =
+  | "bob_layered"
+  | "ponytail"
+  | "long_straight"
+  | "wolf_cut"
+  | "comma"
+  | "short_textured"
+  | "bun"
   | "hijab_layered"
-  | "hijab_draped"
-  | "spiky_short"
-  | "bun";
+  | "hijab_simple";
 
-export type ChibiGlassesStyle = "none" | "square_dark" | "round_thin";
+export type HairAccessory =
+  | "none"
+  | "ribbon_clip"
+  | "hairpin"
+  | "glasses_round"
+  | "glasses_rect"
+  | "cap"
+  | "peci"
+  | "headband";
 
-export type ChibiEyeStyle = "female_almond" | "male_calm";
+export interface CharacterHair {
+  style: HairStyle;
+  color: string;
+  highlightColor?: string;
+  shadowColor?: string;
+  accessory?: HairAccessory;
+  accessoryColor?: string;
+}
 
-export type ChibiFaceShape = "oval_taper_female" | "soft_taper_male";
+export interface CharacterEyeColors {
+  upper: string;
+  lower: string;
+}
 
-export type ChibiEyeLayout = "tight_centered" | "balanced";
-
-export type ChibiOutfitStyle =
-  | "hoodie_jacket"
-  | "tea_apron"
-  | "shirt_jacket"
-  | "cardigan_skirt"
-  | "koko_sarong"
-  | "office_shirt";
-
-export type ChibiHeldProp =
+export type HeldProp =
   | "none"
   | "teacup"
   | "radio"
   | "sketchbook"
-  | "umbrella";
+  | "umbrella"
+  | "phone"
+  | "cold_coffee";
 
-export type ChibiProp =
-  | ChibiHeldProp
+export type LegacyProp =
+  | HeldProp
   | "tea_cup"
   | "coffee_cup"
-  | "flower_bouquet"
-  | "phone";
+  | "flower_bouquet";
 
-export type ChibiAccessory =
-  | "lanyard_id"
-  | "pocket"
-  | "buttons"
-  | "mole"
-  | "collar"
-  | "sarong_grid"
-  | "ear_studs"
-  | "hijab_pin"
-  | "drawstrings";
-
-export interface ChibiOutfitPalette {
-  /** Inner shirt / blouse / tee */
-  top: string;
-  /** Hoodie / jacket / cardigan / outer layer */
-  outer: string;
-  /** Pants / skirt / sarong / apron skirt base */
-  bottom: string;
-  /** Shoes / sneakers / flats */
-  shoes: string;
-  /** Secondary trim / apron / sole / strings / buttons */
-  accent: string;
-}
-
-export interface ChibiCharacterProfile {
+export interface CharacterDefinition {
   id: string;
   displayName: string;
-  role?: string;
+  storySlug?: string;
+  gender: "male" | "female";
   skinTone: string;
-  /** Slightly darker warm tone for subtle chin/neck cel shadow */
-  skinShadow: string;
-  blushColor: string;
-  eyeColor: string;
-  outlineColor: string;
-  /** Optional die-cut sticker border color (unused when dieCutBorder is false) */
+  skinShadow?: string;
+  blushColor?: string;
+  outlineColor?: string;
   stickerBorderColor?: string;
-  hairStyle: ChibiHairStyle;
-  hairColor: string;
-  /** Highlight ribbon color on hair, or inner cream cap accent on hijab */
-  hairHighlight: string;
-  /** Deep cel shade color for hair/hijab folds */
-  hairShadow: string;
-  glasses: ChibiGlassesStyle;
-  glassesColor?: string;
-  /** Eye anatomy preset (female soft almond with wing flick vs male calm half-lidded) */
-  eyeStyle?: ChibiEyeStyle;
-  /** Face contour geometry (inverted-egg taper for hijabi female vs soft tapered jaw for male) */
-  faceShape?: ChibiFaceShape;
-  /** Horizontal eye spacing layout (default: tight_centered = 1.0–1.2x eye width gap) */
-  eyeLayout?: ChibiEyeLayout;
-  outfitStyle: ChibiOutfitStyle;
-  outfit: ChibiOutfitPalette;
-  accessories?: ChibiAccessory[];
-  /** Preferred modular hand-held prop */
-  heldProp?: ChibiHeldProp;
-  /** Legacy prop alias (kept for backwards compatibility) */
-  defaultProp?: ChibiProp;
+  faceShape: FaceShape;
+  eyeStyle: EyeStyle;
+  eyeLayout: "tight_centered";
+  eyeColors: CharacterEyeColors;
+  /** Optional subtle under-eye fatigue lines rendered on sad/flat expressions */
+  tiredLines?: boolean;
+  /** Optional tiny beauty mark (default false) */
+  mole?: boolean;
+  hair: CharacterHair;
+  defaultOutfit: OutfitDefinition;
+  outfits?: Record<string, OutfitDefinition>;
+  defaultHeldProp?: HeldProp;
 }
 
-export interface ChibiRenderOptions {
-  expression: ChibiExpression;
-  facing?: ChibiFacing;
-  /** Preferred modular hand-held prop */
-  heldProp?: ChibiHeldProp;
+export type MotionStyle =
+  | "calm"
+  | "walk_bob"
+  | "run_bob"
+  | "tremble"
+  | "impact_pop";
+
+export type RimSide = "left" | "right" | "top" | "both";
+
+export type ArmPose =
+  | "default_calm"
+  | "hold_prop"
+  | "hands_down"
+  | "hands_chest"
+  | "hand_reach"
+  | "run_swing"
+  | "crossed";
+
+export type NpcArchetype =
+  | "casual"
+  | "cashier"
+  | "office_worker"
+  | "student"
+  | "vendor"
+  | "neighbor_elder"
+  | "commuter";
+
+export type NpcHairOrHat =
+  | "short"
+  | "bob"
+  | "ponytail"
+  | "cap"
+  | "peci"
+  | "hijab_simple";
+
+export type NpcAction = "idle" | "idle_talk" | "walk_across" | "seated_wait";
+
+export type NpcLayer = "behind_glass" | "midground" | "background";
+
+export interface NpcPlacement {
+  id: string;
+  archetype: NpcArchetype;
+  gender: "male" | "female";
+  hairOrHat: NpcHairOrHat;
+  outfitColor: string;
+  position: [number, number, number];
+  facing: CharacterFacing;
+  action: NpcAction;
+  walkSpeed?: number;
+  heldProp?: HeldProp;
+  layer?: NpcLayer;
+  blurPx?: number;
+  opacity?: number;
+  scale?: number;
+  seed: number;
+}
+
+export interface CharacterRenderOptions {
+  expression: CharacterExpression;
+  facing?: CharacterFacing;
+  outfit?: OutfitDefinition;
+  heldProp?: HeldProp;
   /** Legacy prop override alias */
-  prop?: ChibiProp;
-  /** Include optional thick white die-cut sticker rim (default FALSE — thin 2.5D mood rim instead!) */
+  prop?: LegacyProp;
+  /** Optional arm posture override */
+  armPose?: ArmPose;
+  /** Deterministic closed-eyelid blink while keeping mouth/brows unchanged */
+  blink?: boolean;
+  /** Optional cached Gaussian blur in canvas px (for OTS foreground / distant NPCs) */
+  blurPx?: number;
+  /** Include optional thick white die-cut sticker rim (default FALSE) */
   dieCutBorder?: boolean;
   /** Die-cut border thickness in canvas px when dieCutBorder is true */
   borderWidthPx?: number;
 }
+
+// Backward-compatibility type aliases
+export type ChibiExpression = CharacterExpression;
+export type ChibiFacing = CharacterFacing;
+export type ChibiEyeStyle = EyeStyle;
+export type ChibiFaceShape = FaceShape;
+export type ChibiEyeLayout = EyeLayout;
+export type ChibiHeldProp = HeldProp;
+export type ChibiProp = LegacyProp;
+export type ChibiCharacterProfile = CharacterDefinition;
+export type ChibiRenderOptions = CharacterRenderOptions;

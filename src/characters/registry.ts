@@ -1,90 +1,244 @@
-import type { ChibiCharacterProfile } from "./types";
+import type { CharacterDefinition, OutfitDefinition } from "./types";
 
 /**
- * Original character roster for "Hujan di Dua Tahun" (Faktama Series 2.5D).
- * Redesigned for 100% original silhouettes distinct from reference screenshots:
- * - Raka: dark brown-black messy comma hair, NO glasses, slate-navy hoodie jacket, clean rounded sneakers
- * - Naya: cream-sage layered asymmetrical hijab, NO mole, warm tea-shop apron cardigan, warm teacup prop
+ * Parametric story-pack presets (decoupled from engine defaults).
+ * New stories MUST define their own `episodes/<slug>/cast.json` instead of
+ * reusing Naya/Raka.
  */
-export const RAKA: ChibiCharacterProfile = {
-  id: "raka",
-  displayName: "Raka",
-  role: "Pekerja kota",
-  skinTone: "#ecc4a7",
-  skinShadow: "#cfa184",
-  blushColor: "#ee8e86",
-  eyeColor: "#3c2820",
-  outlineColor: "#1b161e",
-  hairStyle: "comma_messy",
-  hairColor: "#281e1c", // deep dark espresso-black
-  hairHighlight: "#5e4942",
-  hairShadow: "#140e0d",
-  glasses: "none",
-  eyeStyle: "male_calm",
-  faceShape: "soft_taper_male",
-  eyeLayout: "tight_centered",
-  outfitStyle: "hoodie_jacket",
-  outfit: {
-    top: "#c4cdd8", // muted heather gray inner tee
-    outer: "#35465e", // slate-navy hoodie jacket
-    bottom: "#232c3a", // charcoal tapered pants
-    shoes: "#2a323f", // slate sneaker upper
-    accent: "#ece6dc", // drawstrings & cream sneaker sole
+export const HUJAN_DUA_TAHUN_CAST: Record<string, CharacterDefinition> = {
+  naya: {
+    id: "naya",
+    displayName: "Naya",
+    storySlug: "hujan_dua_tahun",
+    gender: "female",
+    skinTone: "#f7dcc7",
+    skinShadow: "#dbb79c",
+    blushColor: "#f09488",
+    outlineColor: "#231719",
+    faceShape: "oval_taper_female",
+    eyeStyle: "female_almond",
+    eyeLayout: "tight_centered",
+    eyeColors: {
+      upper: "#1d100c",
+      lower: "#c9884a",
+    },
+    hair: {
+      style: "bob_layered",
+      color: "#2b1b17",
+      highlightColor: "#66463b",
+      shadowColor: "#170d0b",
+      accessory: "ribbon_clip",
+      accessoryColor: "#c86d4d",
+    },
+    defaultOutfit: {
+      topStyle: "blouse_collar",
+      topColor: "#fbf6ef",
+      outerStyle: "cardigan",
+      outerColor: "#bda087",
+      scarfColor: null,
+      bottomStyle: "pleated_skirt",
+      bottomColor: "#b86b64",
+      shoeStyle: "loafers",
+      shoeColor: "#3d2822",
+      bagStrapColor: null,
+      accentColor: "#e6d6c3",
+    },
+    outfits: {
+      cafe_2023: {
+        topStyle: "blouse_collar",
+        topColor: "#fbf6ef",
+        outerStyle: "cardigan",
+        outerColor: "#bda087",
+        scarfColor: null,
+        bottomStyle: "pleated_skirt",
+        bottomColor: "#b86b64",
+        shoeStyle: "loafers",
+        shoeColor: "#3d2822",
+        bagStrapColor: null,
+        accentColor: "#e6d6c3",
+      },
+      winter_2023: {
+        topStyle: "sweater_knit",
+        topColor: "#efe4d8",
+        outerStyle: "coat_long",
+        outerColor: "#c2a280",
+        scarfColor: "#702634",
+        bottomStyle: "pleated_skirt",
+        bottomColor: "#4a3230",
+        shoeStyle: "boots",
+        shoeColor: "#2f1e1a",
+        bagStrapColor: null,
+        accentColor: "#d9c2a8",
+      },
+    },
+    defaultHeldProp: "teacup",
   },
-  accessories: ["drawstrings", "pocket"],
-  heldProp: "none",
-  defaultProp: "none",
+  raka: {
+    id: "raka",
+    displayName: "Raka",
+    storySlug: "hujan_dua_tahun",
+    gender: "male",
+    skinTone: "#ecc4a7",
+    skinShadow: "#cfa184",
+    blushColor: "#ee8e86",
+    outlineColor: "#1b161e",
+    faceShape: "soft_taper_male",
+    eyeStyle: "male_calm",
+    eyeLayout: "tight_centered",
+    eyeColors: {
+      upper: "#18141c",
+      lower: "#8d6342",
+    },
+    tiredLines: true,
+    hair: {
+      style: "wolf_cut",
+      color: "#171c26",
+      highlightColor: "#3c4b66",
+      shadowColor: "#0c1017",
+      accessory: "none",
+    },
+    defaultOutfit: {
+      topStyle: "crewneck_tee",
+      topColor: "#1d2028",
+      outerStyle: "field_jacket",
+      outerColor: "#3f473e",
+      scarfColor: null,
+      bottomStyle: "trousers",
+      bottomColor: "#222730",
+      shoeStyle: "sneakers",
+      shoeColor: "#2c313b",
+      bagStrapColor: "#171a20",
+      accentColor: "#d7d0c4",
+    },
+    outfits: {
+      commute_2026: {
+        topStyle: "crewneck_tee",
+        topColor: "#1d2028",
+        outerStyle: "field_jacket",
+        outerColor: "#3f473e",
+        scarfColor: null,
+        bottomStyle: "trousers",
+        bottomColor: "#222730",
+        shoeStyle: "sneakers",
+        shoeColor: "#2c313b",
+        bagStrapColor: "#171a20",
+        accentColor: "#d7d0c4",
+      },
+      home_night: {
+        topStyle: "crewneck_tee",
+        topColor: "#f3f0ea",
+        outerStyle: "flannel_open",
+        outerColor: "#5e2733",
+        scarfColor: null,
+        bottomStyle: "trousers",
+        bottomColor: "#232a36",
+        shoeStyle: "sneakers",
+        shoeColor: "#363b45",
+        bagStrapColor: null,
+        accentColor: "#252933",
+      },
+      flashback_2023: {
+        topStyle: "crewneck_tee",
+        topColor: "#f0e3ce",
+        outerStyle: "denim_jacket",
+        outerColor: "#5a7a9a",
+        scarfColor: null,
+        bottomStyle: "jeans",
+        bottomColor: "#3c5470",
+        shoeStyle: "sneakers",
+        shoeColor: "#3b322e",
+        bagStrapColor: "#6e4e35",
+        accentColor: "#ebe2d2",
+      },
+    },
+    defaultHeldProp: "none",
+  },
 };
 
-export const NAYA: ChibiCharacterProfile = {
-  id: "naya",
-  displayName: "Naya",
-  role: "Penjaga kedai teh bukit",
-  skinTone: "#f7dcc7",
-  skinShadow: "#dbb79c",
-  blushColor: "#f09488",
-  eyeColor: "#573220",
-  outlineColor: "#231719",
-  hairStyle: "hijab_layered",
-  hairColor: "#8ea393", // calm dusty sage hijab
-  hairHighlight: "#f3eadb", // warm cream-oat inner cap & highlight
-  hairShadow: "#5e7464", // soft cel fold shadow
-  glasses: "none",
-  eyeStyle: "female_almond",
-  faceShape: "oval_taper_female",
-  eyeLayout: "tight_centered",
-  outfitStyle: "tea_apron",
-  outfit: {
-    top: "#f6ece0", // cream knit sleeve/blouse
-    outer: "#c48c62", // warm caramel cardigan
-    bottom: "#6d5244", // warm cocoa-linen skirt
-    shoes: "#3d2822",
-    accent: "#e2cfb8", // tea-shop apron linen + tiny pin
-  },
-  accessories: ["hijab_pin", "buttons"],
-  heldProp: "teacup",
-  defaultProp: "teacup",
+export const STORY_PACKS: Record<string, Record<string, CharacterDefinition>> = {
+  hujan_dua_tahun: HUJAN_DUA_TAHUN_CAST,
 };
 
-const characterMap = new Map<string, ChibiCharacterProfile>([
-  [RAKA.id, RAKA],
-  [NAYA.id, NAYA],
-]);
+const characterMap = new Map<string, CharacterDefinition>();
 
-export function registerCharacter(profile: ChibiCharacterProfile): void {
-  characterMap.set(profile.id, profile);
+export function registerCharacter(def: CharacterDefinition): void {
+  characterMap.set(def.id, def);
 }
 
-export function getCharacter(id: string): ChibiCharacterProfile {
-  const found = characterMap.get(id);
-  if (!found) {
-    throw new Error(
-      `Unknown character id "${id}". Registered: ${Array.from(characterMap.keys()).join(", ")}`
-    );
+export function registerCastPack(cast: Record<string, CharacterDefinition>): void {
+  for (const def of Object.values(cast)) {
+    characterMap.set(def.id, def);
   }
-  return found;
 }
 
-export function listCharacters(): ChibiCharacterProfile[] {
-  return Array.from(characterMap.values());
+export function resolveCharacter(
+  id: string,
+  episodeCast?: Record<string, CharacterDefinition>,
+  storyPackId?: string
+): CharacterDefinition {
+  if (episodeCast && episodeCast[id]) {
+    return episodeCast[id];
+  }
+  const registered = characterMap.get(id);
+  if (registered) {
+    return registered;
+  }
+  if (storyPackId && STORY_PACKS[storyPackId]?.[id]) {
+    return STORY_PACKS[storyPackId][id];
+  }
+  // Fallback lookup across story packs only for backwards-compatible demos (e.g. demo_scenes.json)
+  for (const pack of Object.values(STORY_PACKS)) {
+    if (pack[id]) {
+      return pack[id];
+    }
+  }
+  const known = Array.from(
+    new Set([
+      ...Object.keys(episodeCast ?? {}),
+      ...characterMap.keys(),
+      ...Object.values(STORY_PACKS).flatMap((p) => Object.keys(p)),
+    ])
+  );
+  throw new Error(
+    `Unknown character id "${id}". Provide it in EpisodeData.cast / cast.json or register it. Known: ${known.join(", ")}`
+  );
+}
+
+export function getCharacter(id: string): CharacterDefinition {
+  return resolveCharacter(id);
+}
+
+export function resolveCharacterOutfit(
+  def: CharacterDefinition,
+  outfitKey?: string,
+  outfitOverride?: Partial<OutfitDefinition>
+): OutfitDefinition {
+  const base: OutfitDefinition =
+    outfitKey && outfitKey !== "default" && def.outfits?.[outfitKey]
+      ? def.outfits[outfitKey]
+      : def.defaultOutfit;
+
+  if (!outfitOverride) return base;
+
+  const merged: OutfitDefinition = { ...base };
+  (Object.keys(outfitOverride) as Array<keyof OutfitDefinition>).forEach(
+    (key) => {
+      const val = outfitOverride[key];
+      if (val !== undefined) {
+        (merged as unknown as Record<string, unknown>)[key] = val;
+      }
+    }
+  );
+  return merged;
+}
+
+export function listCharacters(
+  episodeCast?: Record<string, CharacterDefinition>
+): CharacterDefinition[] {
+  const map = new Map<string, CharacterDefinition>();
+  for (const [k, v] of characterMap.entries()) map.set(k, v);
+  if (episodeCast) {
+    for (const [k, v] of Object.entries(episodeCast)) map.set(k, v);
+  }
+  return Array.from(map.values());
 }

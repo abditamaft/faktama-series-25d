@@ -1,25 +1,36 @@
 # AGENTS.md — Faktama Series 2.5D
 
-Instruksi wajib untuk agen AI (Muse / kontributor) di repo ini. Baca file ini dan `reference/STYLE_BIBLE.md` sebelum bekerja.
+Index wajib untuk agen AI (Muse / kontributor). **Baca ketujuh file di `reference/rules/` sebelum membuat/mengubah episode, karakter, set, atau kode engine.**
 
-## Aturan Dasar
-- `reference/STYLE_BIBLE.md` adalah acuan kanonis wajib untuk episode, set, dan karakter baru. Jangan mengkloning referensi visual; pertahankan identitas orisinal series.
-- Watermark wajib **`FAKTAMA`** — semua huruf kapital, tanpa titik, tanpa dot warna emas (lihat STYLE_BIBLE Bagian 6).
-- Selalu variasikan framing kamera per shot (`hero_waist_up` tanpa kaki, `slow_push_in_crop`, `close_up_chest`, `full_body_establish`).
-- **JANGAN jalankan render final** (`npm run render`) di sisi agen — render selalu di PC lokal pemilik proyek.
-- **JANGAN commit** file media (`.mp4`, `.wav`, `.mp3`), `node_modules/`, atau referensi lokal ke Git.
-- Setelah mengubah `scenes.json` atau kode TypeScript: wajib lolos `python scripts/validate_scenes.py <scenes.json>` (bila menyentuh episode) dan `npx tsc --noEmit` (0 error).
-- Ambil file dari GitHub satu per satu (jangan paralel) agar tidak kena HTTP 429.
+## Peta Aturan Wajib (`reference/STYLE_BIBLE.md`)
+1. `reference/rules/01_characters_and_wardrobe.md` — Karakter & outfit parametrik (`cast.json`), anti-terkunci, SOP lanjutan vs cerita baru, dan `shot.npcs[]`.
+2. `reference/rules/02_camera_pov_and_framing.md` — 16 preset POV/framing, ritme cut 2.5–4s, `otsBlur`, `split_screen_era`.
+3. `reference/rules/03_sets_props_and_density.md` — 3-layer depth & minimal 8–12 micro-props akrab lokal Indonesia per set.
+4. `reference/rules/04_lighting_and_atmosphere.md` — Dual-tone warm-vs-cool, gobo lattice, door spill, `rimSide`, `lightingDimOut`, lantai reflektif, retakan `#d8efff`.
+5. `reference/rules/05_typography_and_diegetic_ui.md` — Watermark `FAKTAMA`, `DualFontSubtitle`, `HookTitleCard`, diegetic UI, alur `transcribe_vo.py -> align_subtitles.py --timings`.
+6. `reference/rules/06_audio_and_autosfx.md` — VO, BGM manual `.mp3`, dan SOP `scripts/build_sfx.py`.
+7. `reference/rules/07_cartoon_diorama_style.md` — Gaya wajib **3D Cartoon Diorama** (ink outline `#1b161e`, `cartoonPrimitives.tsx`, `cartoonTextures.ts`, tanpa latar PNG anime detail).
 
-## Skill Otomasi SFX & Ambience Berbasis Naskah (SOP Wajib)
-Mesin: `scripts/build_sfx.py` (Python stdlib murni) men-generate `.wav` 44.1kHz mono 16-bit ke `public/audio/sfx/` dari cue `audio.sfx` di `scenes.json`. Detail lengkap: STYLE_BIBLE Bagian 10.
+## Larangan & Standar Keras
+- Jangan mengkloning karakter referensi; jaga identitas orisinal tiap cerita.
+- **Episode lanjutan:** jaga `faceShape`/`eyeColors`/`skinTone`/`hair`, **wajib ubah outfit** sesuai waktu/cuaca/lokasi.
+- **Cerita baru:** **JANGAN paksa Naya/Raka** — buat tokoh utama baru di `episodes/<slug>/cast.json` (+ preset parametrik di `spriteBuilder.tsx` bila belum ada).
+- **NPC tiap episode baru:** sepi/kosong → `npcs: []`; toko malam/lorong → `1–2`; tempat ramai → `3–6` (berbeda atribut & `seed`). Jangan tanam NPC mati di set.
+- Watermark wajib **`FAKTAMA`** — kapital semua, tanpa titik, tanpa dot warna emas.
+- Variasikan framing & posisi (jangan semua karakter di tengah / *full body*).
+- **JANGAN jalankan `npm install` atau `npm run render`** di sisi agen — render final hanya di PC lokal pemilik proyek.
+- **JANGAN commit** `.mp4`, `.wav`, `.mp3`, `node_modules/`, atau referensi lokal ke Git.
+- Tetap ringan untuk **RTX 3050 4GB VRAM** (`--gl=angle`, 100% deterministik `useCurrentFrame()`).
+- Ambil file dari GitHub satu per satu (jangan paralel) agar terhindar dari HTTP 429.
 
-1. Setiap menerima `naskah.txt` episode baru, ekstrak objek, aksi, cuaca, dan latar suasana yang relevan. Pasang seperlunya sebagai penegas emosi/adegan — jangan menumpuk ambience ramai di setiap detik agar vokal tetap bersih.
-2. Petakan tiap cue ke `audio.sfx` di `scenes.json` lengkap dengan `id`, `src` (`audio/sfx/<nama>.wav`), `frame` sinkron timestamp VO, `volume`, `recipe`, `durationSec`, dan `params`.
-3. Jika naskah menyebut objek/suara yang BELUM punya resep di `scripts/build_sfx.py`, wajib tambahkan fungsi resep barunya ke `scripts/build_sfx.py` lalu commit sekalian. (`validate_scenes.py` menolak recipe tak dikenal.)
-4. BGM TIDAK di-generate agen — BGM selalu disediakan manual pemilik proyek sebagai `.mp3` dari luar di `public/audio/bgm/`. Agen cukup menulis target `audio.bgm.src` di `scenes.json` beserta rekomendasi mood, tempo, dan durasi minimal. Jangan buat fallback BGM / resep pad / flag sejenis.
-5. Setelah push, selalu beri pemilik proyek 2 perintah lokal siap salin:
-   - `git pull`
-   - `python scripts/build_sfx.py <path-scenes.json>`
+## Validasi Wajib Sebelum Selesai
+- `python scripts/validate_scenes.py <scenes.json>` (bila menyentuh episode; mendukung `--cast` / `cast.json` otomatis).
+- `python -m py_compile scripts/validate_scenes.py` (bila mengubah validator).
+- `npx tsc --noEmit` (wajib 0 error).
 
-Resep tersedia (`python scripts/build_sfx.py --list-recipes`): ambience `rain_ambience`, `wind_night`, `thunder_rumble`; SFX `radio_static`, `glass_crack`, `door_slam`, `door_knock`, `footsteps`, `teacup_clink`, `pour_liquid`, `clock_tick`, `fireworks`, `station_bell`, `chime`, `phone_vibrate`, `notification`, `page_flip`, `heartbeat`, `sub_impact`, `tension_riser`.
+## SOP Ringkas Auto-SFX (`scripts/build_sfx.py`)
+1. Ekstrak objek, aksi, cuaca, suasana dari `naskah.txt`; pasang seperlunya agar vokal VO bersih.
+2. Petakan cue ke `audio.sfx` (`id`, `src` `<slug>_<nama>.wav`, `frame`, `volume`, `recipe`, `durationSec`, `params`) — **wajib awalan slug episode** (mis. `eps02_door_slam.wav`) agar tidak menimpa episode lama.
+3. Jika suara belum punya resep di `scripts/build_sfx.py`, tambahkan resep barunya lalu commit sekalian.
+4. BGM selalu `.mp3` manual dari pemilik proyek di `public/audio/bgm/` — agen dilarang membuat fallback/generate BGM.
+5. Setelah push, selalu beri 2 perintah lokal siap salin: `git pull` dan `python scripts/build_sfx.py <path-scenes.json>` (wajib tambah **`--force`** bila merevisi `naskah.txt`/`recipe`/`durationSec`/`params` pada episode yang sama).

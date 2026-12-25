@@ -1,13 +1,16 @@
 import React, { useEffect, useRef } from "react";
 import type {
-  ChibiCharacterProfile,
-  ChibiExpression,
-  ChibiEyeLayout,
-  ChibiEyeStyle,
-  ChibiFaceShape,
-  ChibiFacing,
-  ChibiProp,
-  ChibiRenderOptions,
+  ArmPose,
+  CharacterDefinition,
+  CharacterExpression,
+  CharacterFacing,
+  CharacterRenderOptions,
+  EyeLayout,
+  EyeStyle,
+  FaceShape,
+  HairStyle,
+  LegacyProp,
+  OutfitDefinition,
 } from "./types";
 
 /** Logical drawing coordinate system (1.5x supersampled to 768x1024 canvas) */
@@ -20,7 +23,7 @@ export const SPRITE_ASPECT = SPRITE_CANVAS_W / SPRITE_CANVAS_H; // 0.75
 /** Feet baseline in normalized UV space (from bottom of texture) */
 export const SPRITE_FEET_BOTTOM_FRAC = (SPRITE_VIEW_H - 636) / SPRITE_VIEW_H;
 
-const OUTLINE_W = 6.4;
+const OUTLINE_W = 6.2;
 
 function p2d(d: string): Path2D {
   return new Path2D(d);
@@ -113,46 +116,106 @@ function drawSoftBlush(
   ctx.restore();
 }
 
-function hasAcc(profile: ChibiCharacterProfile, name: string): boolean {
-  return Boolean(profile.accessories?.includes(name as never));
+function parseHexRgb(hex: string): [number, number, number] | null {
+  const clean = hex.trim().replace(/^#/, "");
+  if (clean.length === 3) {
+    const r = parseInt(clean[0] + clean[0], 16);
+    const g = parseInt(clean[1] + clean[1], 16);
+    const b = parseInt(clean[2] + clean[2], 16);
+    return Number.isNaN(r) ? null : [r, g, b];
+  }
+  if (clean.length >= 6) {
+    const r = parseInt(clean.slice(0, 2), 16);
+    const g = parseInt(clean.slice(2, 4), 16);
+    const b = parseInt(clean.slice(4, 6), 16);
+    return Number.isNaN(r) ? null : [r, g, b];
+  }
+  return null;
 }
 
-function resolveFaceShape(profile: ChibiCharacterProfile): ChibiFaceShape {
-  if (profile.faceShape) return profile.faceShape;
-  return profile.hairStyle === "hijab_layered" ||
-    profile.hairStyle === "hijab_draped" ||
-    profile.hairStyle === "straight_bob" ||
-    profile.hairStyle === "bun"
-    ? "oval_taper_female"
-    : "soft_taper_male";
+function rgbToHex(r: number, g: number, b: number): string {
+  const clamp = (v: number) => Math.max(0, Math.min(255, Math.round(v)));
+  return (
+    "#" +
+    [clamp(r), clamp(g), clamp(b)]
+      .map((v) => v.toString(16).padStart(2, "0"))
+      .join("")
+  );
 }
 
-function resolveEyeLayout(profile: ChibiCharacterProfile): ChibiEyeLayout {
-  return profile.eyeLayout ?? "tight_centered";
+function shadeHex(hex: string, factor: number): string {
+  const rgb = parseHexRgb(hex);
+  if (!rgb) return hex;
+  if (factor < 1) {
+    return rgbToHex(rgb[0] * factor, rgb[1] * factor, rgb[2] * factor);
+  }
+  const t = Math.min(1, factor - 1);
+  return rgbToHex(
+    rgb[0] + (255 - rgb[0]) * t,
+    rgb[1] + (255 - rgb[1]) * t,
+    rgb[2] + (255 - rgb[2]) * t
+  );
 }
 
-/**
- * Calibrated front face geometry:
- * - `oval_taper_female`: inverted-egg vertical oval tapering delicately into a small rounded chin
- *     width = 180px (166..346), height = 218px (140..358) -> H:W = 1.21:1 (target 1.18–1.25:1)
- * - `soft_taper_male`: wider temples/upper cheeks with soft tapered jaw & appealing chin
- *     width = 204px (154..358), height = 220px (138..358) -> H:W = 1.08:1 (target 1.05–1.12:1)
- */
-function buildFrontHeadPath(faceShape: ChibiFaceShape): Path2D {
+function isHijab(style: HairStyle): boolean {
+  return style === "hijab_layered" || style === "hijab_simple";
+}
+
+function isLongHair(style: HairStyle): boolean {
+  return (
+    style === "long_straight" ||
+    style === "bob_layered" ||
+    style === "hijab_layered" ||
+    style === "hijab_simple"
+  );
+}
+
+interface DerivedPalette {
+  outline: string;
+  skinShadow: string;
+  blush: string;
+  hairShadow: string;
+  hairHighlight: string;
+  accent: string;
+}
+
+function derivePalette(
+  def: CharacterDefinition,
+  outfit: OutfitDefinition
+): DerivedPalette {
+  return {
+    outline: def.outlineColor ?? "#1d161b",
+    skinShadow: def.skinShadow ?? shadeHex(def.skinTone, 0.84),
+    blush: def.blushColor ?? "#ef9088",
+    hairShadow: def.hair.shadowColor ?? shadeHex(def.hair.color, 0.65),
+    hairHighlight: def.hair.highlightColor ?? shadeHex(def.hair.color, 1.32),
+    accent: outfit.accentColor ?? "#ece5d8",
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Head Geometry
+// ---------------------------------------------------------------------------
+
+function buildFrontHeadPath(faceShape: FaceShape): Path2D {
   if (faceShape === "oval_taper_female") {
+    // Inverted-egg taper: 180 x 218 px -> H:W = 1.21:1
     return p2d(
       "M 256 140 C 314 140 346 178 346 232 C 346 286 322 330 284 350 C 270 357 262 358 256 358 C 250 358 242 357 228 350 C 190 330 166 286 166 232 C 166 178 198 140 256 140 Z"
     );
   }
+  if (faceShape === "round_soft") {
+    // Gentle soft cheeks: 210 x 206 px -> slightly rounder silhouette
+    return p2d(
+      "M 256 144 C 324 144 361 184 361 238 C 361 292 332 336 288 349 C 272 354 263 354 256 354 C 249 354 240 354 224 349 C 180 336 151 292 151 238 C 151 184 188 144 256 144 Z"
+    );
+  }
+  // soft_taper_male: 204 x 220 px -> H:W = 1.08:1
   return p2d(
     "M 256 138 C 320 138 358 176 358 228 C 358 282 334 326 292 349 C 276 357 264 358 256 358 C 248 358 236 357 220 349 C 178 326 154 282 154 228 C 154 176 192 138 256 138 Z"
   );
 }
 
-/**
- * Smooth continuous side-profile head facing right:
- * clean rounded forehead, gentle subtle nose curve, soft chin — zero stray lines!
- */
 function buildSideHeadPath(): Path2D {
   return p2d(
     "M 258 136 C 314 136 348 176 350 226 C 351 246 356 256 359 266 C 362 276 354 282 348 286 C 349 298 346 312 340 322 C 326 346 298 358 264 358 C 204 358 172 316 172 252 C 172 184 206 136 258 136 Z"
@@ -160,391 +223,812 @@ function buildSideHeadPath(): Path2D {
 }
 
 // ---------------------------------------------------------------------------
-// Back Hair / Back Hijab Layers (with Soft Cel Shading)
+// Hair & Hijab (Back, Front, Side, & Full Rear View)
 // ---------------------------------------------------------------------------
 
 function drawHairBack(
   ctx: CanvasRenderingContext2D,
-  profile: ChibiCharacterProfile,
+  def: CharacterDefinition,
+  pal: DerivedPalette,
   sideProfile: boolean
 ): void {
-  const { hairStyle, hairColor, hairShadow, outlineColor } = profile;
+  const { style, color } = def.hair;
+  const { hairShadow, outline } = pal;
 
-  if (hairStyle === "hijab_layered" || hairStyle === "hijab_draped") {
+  if (style === "hijab_layered" || style === "hijab_simple") {
+    const hemY = style === "hijab_simple" ? 416 : 442;
     if (sideProfile) {
       const back = p2d(
-        "M 244 104 C 164 108 124 174 128 266 C 132 340 162 406 208 424 L 302 414 C 334 388 348 308 338 198 C 330 136 296 100 244 104 Z"
+        `M 244 104 C 164 108 124 174 128 266 C 132 332 162 ${hemY - 36} 208 ${hemY - 18} L 302 ${hemY - 28} C 334 ${hemY - 54} 348 308 338 198 C 330 136 296 100 244 104 Z`
       );
-      drawFillStrokePath(ctx, back, hairColor, outlineColor);
-      ctx.save();
-      ctx.clip(back);
-      drawFillStrokePath(
-        ctx,
-        p2d("M 134 268 C 148 344 190 398 272 414 L 194 428 C 138 398 118 332 126 268 Z"),
-        hairShadow,
-        outlineColor,
-        0
-      );
-      ctx.restore();
-      return;
-    }
-
-    // Slimmer vertical flowing sage-cream hijab silhouette framing inverted-egg face
-    const outer = p2d(
-      "M 256 92 C 176 92 130 156 128 258 C 126 334 140 406 170 442 L 342 442 C 372 406 386 334 384 258 C 382 156 336 92 256 92 Z"
-    );
-    drawFillStrokePath(ctx, outer, hairColor, outlineColor);
-
-    // Soft cel shadow along lower-right contour inside outer hijab
-    ctx.save();
-    ctx.clip(outer);
-    const shade = p2d(
-      "M 294 104 C 366 146 384 248 368 358 C 358 404 342 436 320 454 L 398 454 L 398 104 Z"
-    );
-    ctx.fillStyle = "rgba(38, 56, 44, 0.22)";
-    ctx.fill(shade);
-    ctx.restore();
-    setupStroke(ctx, outlineColor);
-    ctx.stroke(outer);
-    return;
-  }
-
-  if (hairStyle === "comma_messy") {
-    if (sideProfile) {
-      const back = p2d(
-        "M 248 100 C 186 102 146 150 144 218 C 142 266 154 304 176 326 L 160 338 L 194 344 L 184 358 L 222 352 C 266 348 332 326 350 232 C 362 172 324 98 248 100 Z"
-      );
-      drawFillStrokePath(ctx, back, hairColor, outlineColor);
+      drawFillStrokePath(ctx, back, color, outline);
       ctx.save();
       ctx.clip(back);
       ctx.fillStyle = hairShadow;
+      ctx.globalAlpha = 0.35;
       ctx.fill(
-        p2d("M 136 226 C 154 276 178 320 226 348 L 146 364 Z")
+        p2d(`M 134 268 C 148 344 190 ${hemY - 40} 272 ${hemY - 24} L 194 ${hemY} C 138 ${hemY - 24} 118 332 126 268 Z`)
       );
       ctx.restore();
-      setupStroke(ctx, outlineColor);
+      setupStroke(ctx, outline);
       ctx.stroke(back);
       return;
     }
 
-    // Layered messy-straight dark espresso silhouette with soft nape tufts
-    const base = p2d(
-      "M 256 96 C 182 96 130 146 124 226 C 122 254 128 286 144 304 L 136 292 C 132 268 136 246 142 232 L 154 294 L 358 294 L 370 232 C 376 246 380 268 376 292 L 368 304 C 384 286 390 254 388 226 C 382 146 330 96 256 96 Z"
+    const outer = p2d(
+      `M 256 92 C 176 92 130 156 128 258 C 126 334 140 ${hemY - 36} 170 ${hemY} L 342 ${hemY} C 372 ${hemY - 36} 386 334 384 258 C 382 156 336 92 256 92 Z`
     );
-    drawFillStrokePath(ctx, base, hairColor, outlineColor);
-    // Soft cel underside shadow
+    drawFillStrokePath(ctx, outer, color, outline);
     ctx.save();
-    ctx.clip(base);
+    ctx.clip(outer);
     ctx.fillStyle = hairShadow;
-    ctx.fill(p2d("M 118 244 Q 256 268 394 244 L 394 316 L 118 316 Z"));
-    ctx.restore();
-    return;
-  }
-
-  if (hairStyle === "curly_short") {
-    const cx = sideProfile ? 238 : 256;
-    const puffs: Array<[number, number, number]> = [
-      [132, 260, 40],
-      [126, 210, 44],
-      [142, 162, 46],
-      [182, 128, 48],
-      [230, 108, 50],
-      [284, 108, 50],
-      [332, 128, 46],
-      [368, 166, 44],
-      [382, 216, 42],
-      [374, 264, 38],
-    ];
-    ctx.save();
-    ctx.fillStyle = outlineColor;
-    for (const [px, py, r] of puffs) {
-      ctx.beginPath();
-      ctx.arc(px, py, r + OUTLINE_W, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.fillStyle = hairColor;
-    for (const [px, py, r] of puffs) {
-      ctx.beginPath();
-      ctx.arc(px, py, r, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.beginPath();
-    ctx.ellipse(cx, 206, sideProfile ? 94 : 128, 88, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-    return;
-  }
-
-  if (hairStyle === "straight_bob") {
-    drawFillStrokePath(
-      ctx,
-      p2d(
-        "M 256 98 C 168 98 118 156 116 254 C 114 318 126 352 148 368 L 364 368 C 386 352 398 318 396 254 C 394 156 344 98 256 98 Z"
-      ),
-      hairColor,
-      outlineColor
+    ctx.globalAlpha = 0.28;
+    ctx.fill(
+      p2d(`M 294 104 C 366 146 384 248 368 358 C 358 404 342 ${hemY} 320 ${hemY + 12} L 398 ${hemY + 12} L 398 104 Z`)
     );
+    ctx.restore();
+    setupStroke(ctx, outline);
+    ctx.stroke(outer);
     return;
   }
 
-  if (hairStyle === "bun") {
-    drawEllipse(ctx, 256, 86, 46, 40, hairColor, outlineColor);
-    drawFillStrokePath(
-      ctx,
-      p2d(
-        "M 256 106 C 170 106 128 164 128 248 C 128 310 156 352 256 352 C 356 352 384 310 384 248 C 384 164 342 106 256 106 Z"
-      ),
-      hairColor,
-      outlineColor
-    );
-    return;
-  }
-
-  // spiky_short
-  drawFillStrokePath(
-    ctx,
-    p2d(
-      "M 136 252 L 114 214 L 140 198 L 124 152 L 166 144 L 176 98 L 222 118 L 258 84 L 290 116 L 338 96 L 346 144 L 388 152 L 372 198 L 398 214 L 376 252 Z"
-    ),
-    hairColor,
-    outlineColor
-  );
-}
-
-// ---------------------------------------------------------------------------
-// Front Hair Bangs & Hijab Layered Drapes (Soft Cel Highlights & Shadows)
-// ---------------------------------------------------------------------------
-
-function drawHairFront(
-  ctx: CanvasRenderingContext2D,
-  profile: ChibiCharacterProfile,
-  sideProfile: boolean
-): void {
-  const { hairStyle, hairColor, hairHighlight, hairShadow, outlineColor } = profile;
-
-  if (hairStyle === "hijab_layered" || hairStyle === "hijab_draped") {
+  if (style === "bob_layered") {
     if (sideProfile) {
-      // Soft cream inner cap band peeking around forehead
-      drawFillStrokePath(
-        ctx,
-        p2d("M 262 142 C 306 142 336 172 344 218 C 326 184 298 164 256 160 Z"),
-        hairHighlight,
-        outlineColor,
-        4.2
+      const back = p2d(
+        "M 248 100 C 178 102 132 154 128 232 C 124 294 134 342 158 372 L 182 364 L 198 376 C 242 368 308 352 332 288 C 352 214 334 104 248 100 Z"
       );
-      // Draped shoulder wrap curving softly down chest
-      const wrap = p2d(
-        "M 140 304 C 170 364 238 386 322 368 C 344 364 352 388 342 422 C 326 462 246 476 178 446 C 142 428 128 362 140 304 Z"
-      );
-      drawFillStrokePath(ctx, wrap, hairColor, outlineColor);
-      setupStroke(ctx, outlineColor, 3.8);
-      ctx.beginPath();
-      ctx.moveTo(166, 378);
-      ctx.quadraticCurveTo(250, 412, 336, 386);
-      ctx.stroke();
+      drawFillStrokePath(ctx, back, color, outline);
+      ctx.save();
+      ctx.clip(back);
+      ctx.fillStyle = hairShadow;
+      ctx.fill(p2d("M 118 292 C 154 334 202 356 266 364 L 122 390 Z"));
+      ctx.restore();
+      setupStroke(ctx, outline);
+      ctx.stroke(back);
       return;
     }
 
-    // Soft cream-oat inner cap framing slimmer vertical oval forehead snugly
+    // Soft chin-length layered bob curving delicately inward toward neck (NOT boxy!)
+    const bob = p2d(
+      "M 256 94 C 172 94 120 150 116 244 C 114 300 124 344 152 372 L 166 356 L 184 374 L 328 374 L 346 356 L 360 372 C 388 344 398 300 396 244 C 392 150 340 94 256 94 Z"
+    );
+    drawFillStrokePath(ctx, bob, color, outline);
+    ctx.save();
+    ctx.clip(bob);
+    ctx.fillStyle = hairShadow;
+    ctx.fill(p2d("M 108 306 Q 256 336 404 306 L 404 388 L 108 388 Z"));
+    ctx.restore();
+    setupStroke(ctx, outline);
+    ctx.stroke(bob);
+    return;
+  }
+
+  if (style === "long_straight") {
+    if (sideProfile) {
+      const back = p2d(
+        "M 244 98 C 174 100 128 156 126 248 C 122 352 132 454 156 502 L 246 492 C 266 436 286 352 326 264 C 344 184 320 100 244 98 Z"
+      );
+      drawFillStrokePath(ctx, back, color, outline);
+      ctx.save();
+      ctx.clip(back);
+      ctx.fillStyle = hairShadow;
+      ctx.fill(p2d("M 122 330 L 208 330 L 210 510 L 122 510 Z"));
+      ctx.restore();
+      setupStroke(ctx, outline);
+      ctx.stroke(back);
+      return;
+    }
+
+    const longHair = p2d(
+      "M 256 94 C 172 94 124 148 122 248 C 120 356 126 456 146 506 L 194 494 L 256 508 L 318 494 L 366 506 C 386 456 392 356 390 248 C 388 148 340 94 256 94 Z"
+    );
+    drawFillStrokePath(ctx, longHair, color, outline);
+    ctx.save();
+    ctx.clip(longHair);
+    ctx.fillStyle = hairShadow;
+    ctx.fill(p2d("M 118 332 Q 256 354 394 332 L 394 520 L 118 520 Z"));
+    ctx.restore();
+    setupStroke(ctx, outline);
+    ctx.stroke(longHair);
+    return;
+  }
+
+  if (style === "ponytail") {
+    if (sideProfile) {
+      // Swinging rear ponytail + elastic tie behind crown
+      const tail = p2d(
+        "M 164 176 C 118 192 94 256 106 340 C 112 374 124 394 134 402 C 138 362 146 318 164 282 C 176 254 182 212 174 186 Z"
+      );
+      drawFillStrokePath(ctx, tail, color, outline);
+      drawEllipse(ctx, 166, 184, 13, 18, def.hair.accessoryColor ?? "#c86d4d", outline, 3.6, -0.4);
+    } else {
+      // Soft side peek of ponytail behind right shoulder
+      const tail = p2d(
+        "M 340 164 C 382 184 396 244 388 326 C 384 358 370 384 356 396 C 350 350 352 296 342 248 Z"
+      );
+      drawFillStrokePath(ctx, tail, color, outline, 5.2);
+    }
+    const crown = p2d(
+      "M 256 96 C 176 96 130 150 128 228 C 128 286 154 328 256 328 C 358 328 384 286 384 228 C 382 150 336 96 256 96 Z"
+    );
+    drawFillStrokePath(ctx, crown, color, outline);
+    return;
+  }
+
+  if (style === "wolf_cut") {
+    if (sideProfile) {
+      // Iconic shaggy flared mullet/wolf nape wisps
+      const back = p2d(
+        "M 244 96 C 178 96 134 146 132 218 C 130 264 142 298 158 318 L 128 342 L 160 344 L 140 378 L 178 362 L 172 394 L 210 364 C 266 358 332 324 350 228 C 362 162 320 96 244 96 Z"
+      );
+      drawFillStrokePath(ctx, back, color, outline);
+      ctx.save();
+      ctx.clip(back);
+      ctx.fillStyle = hairShadow;
+      ctx.fill(p2d("M 116 246 C 146 296 184 342 238 370 L 120 404 Z"));
+      ctx.restore();
+      setupStroke(ctx, outline);
+      ctx.stroke(back);
+      return;
+    }
+
+    // Layered wolf cut: voluminous crown + jagged flared nape tails framing neck
+    const wolf = p2d(
+      "M 256 90 C 174 90 122 142 118 220 C 116 254 128 284 146 302 L 126 322 L 154 328 L 136 364 L 176 346 L 168 386 L 204 352 L 308 352 L 344 386 L 336 346 L 376 364 L 358 328 L 386 322 L 366 302 C 384 284 396 254 394 220 C 390 142 338 90 256 90 Z"
+    );
+    drawFillStrokePath(ctx, wolf, color, outline);
+    ctx.save();
+    ctx.clip(wolf);
+    ctx.fillStyle = hairShadow;
+    ctx.fill(p2d("M 112 272 Q 256 302 400 272 L 400 398 L 112 398 Z"));
+    ctx.restore();
+    setupStroke(ctx, outline);
+    ctx.stroke(wolf);
+    return;
+  }
+
+  if (style === "bun") {
+    drawEllipse(ctx, sideProfile ? 196 : 256, 86, 46, 40, color, outline);
+    drawEllipse(
+      ctx,
+      sideProfile ? 202 : 256,
+      110,
+      28,
+      9,
+      def.hair.accessoryColor ?? shadeHex(color, 1.3),
+      outline,
+      3.4
+    );
+    drawFillStrokePath(
+      ctx,
+      p2d(
+        "M 256 106 C 170 106 128 164 128 248 C 128 310 156 348 256 348 C 356 348 384 310 384 248 C 384 164 342 106 256 106 Z"
+      ),
+      color,
+      outline
+    );
+    return;
+  }
+
+  if (style === "short_textured") {
+    if (sideProfile) {
+      drawFillStrokePath(
+        ctx,
+        p2d(
+          "M 248 104 C 186 106 146 152 146 216 C 146 266 164 300 186 318 L 222 316 C 282 312 332 282 346 218 C 356 164 318 102 248 104 Z"
+        ),
+        color,
+        outline
+      );
+      return;
+    }
+    drawFillStrokePath(
+      ctx,
+      p2d(
+        "M 256 100 C 184 100 134 148 132 222 C 132 260 144 282 158 296 L 354 296 C 368 282 380 260 380 222 C 378 148 328 100 256 100 Z"
+      ),
+      color,
+      outline
+    );
+    return;
+  }
+
+  // comma (default layered messy-straight)
+  if (sideProfile) {
+    const back = p2d(
+      "M 248 100 C 186 102 146 150 144 218 C 142 266 154 304 176 326 L 160 338 L 194 344 L 184 358 L 222 352 C 266 348 332 326 350 232 C 362 172 324 98 248 100 Z"
+    );
+    drawFillStrokePath(ctx, back, color, outline);
+    ctx.save();
+    ctx.clip(back);
+    ctx.fillStyle = hairShadow;
+    ctx.fill(p2d("M 136 226 C 154 276 178 320 226 348 L 146 364 Z"));
+    ctx.restore();
+    setupStroke(ctx, outline);
+    ctx.stroke(back);
+    return;
+  }
+
+  const base = p2d(
+    "M 256 96 C 182 96 130 146 124 226 C 122 254 128 286 144 304 L 154 294 L 358 294 L 368 304 C 384 286 390 254 388 226 C 382 146 330 96 256 96 Z"
+  );
+  drawFillStrokePath(ctx, base, color, outline);
+  ctx.save();
+  ctx.clip(base);
+  ctx.fillStyle = hairShadow;
+  ctx.fill(p2d("M 118 244 Q 256 268 394 244 L 394 316 L 118 316 Z"));
+  ctx.restore();
+  setupStroke(ctx, outline);
+  ctx.stroke(base);
+}
+
+function drawCrownHighlight(
+  ctx: CanvasRenderingContext2D,
+  color: string,
+  cx: number,
+  cy: number,
+  r: number,
+  startAng = -Math.PI * 0.82,
+  endAng = -Math.PI * 0.28,
+  alpha = 0.28,
+  width = 4.6
+): void {
+  // Two soft broken sheen flicks instead of a continuous headband-like bright arc
+  const mid = (startAng + endAng) * 0.5;
+  ctx.save();
+  ctx.globalAlpha = Math.min(0.32, alpha * 0.6);
+  setupStroke(ctx, color, Math.min(5.2, width * 0.72));
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, startAng + 0.08, mid - 0.14);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, mid + 0.12, endAng - 0.12);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawHairFront(
+  ctx: CanvasRenderingContext2D,
+  def: CharacterDefinition,
+  pal: DerivedPalette,
+  sideProfile: boolean
+): void {
+  const { style, color } = def.hair;
+  const { hairHighlight, hairShadow, outline } = pal;
+
+  if (style === "hijab_layered" || style === "hijab_simple") {
+    const capColor = def.hair.highlightColor ?? "#f3eadb";
+    if (sideProfile) {
+      drawFillStrokePath(
+        ctx,
+        p2d("M 262 142 C 306 142 336 172 344 218 C 326 184 298 164 256 160 Z"),
+        capColor,
+        outline,
+        4.0
+      );
+      const wrap = p2d(
+        "M 140 304 C 170 364 238 386 322 368 C 344 364 352 388 342 422 C 326 456 246 468 178 440 C 142 422 128 362 140 304 Z"
+      );
+      drawFillStrokePath(ctx, wrap, color, outline);
+      return;
+    }
+
     drawFillStrokePath(
       ctx,
       p2d(
         "M 166 226 C 168 164 206 134 256 134 C 306 134 344 164 346 226 C 330 176 296 156 256 156 C 216 156 182 176 166 226 Z"
       ),
-      hairHighlight,
-      outlineColor,
-      4.2
+      capColor,
+      outline,
+      4.0
     );
+    drawCrownHighlight(ctx, capColor, 254, 214, 114, -Math.PI * 0.82, -Math.PI * 0.42, 0.36, 6.6);
 
-    // Subtle soft highlight ribbon on upper-left hijab crown (catches dusk sun!)
-    ctx.save();
-    ctx.globalAlpha = 0.42;
-    setupStroke(ctx, hairHighlight, 7.0);
-    ctx.beginPath();
-    ctx.arc(254, 214, 114, -Math.PI * 0.82, -Math.PI * 0.42);
-    ctx.stroke();
-    ctx.restore();
-
-    // Vertical snug cheek wrap curving underneath the dainty rounded chin
     const mainDrape = p2d(
-      "M 130 282 C 148 358 200 398 256 398 C 312 398 364 358 382 282 C 392 320 384 378 358 412 C 328 450 286 468 254 470 C 208 472 164 494 146 472 C 128 446 120 356 130 282 Z"
+      "M 130 282 C 148 358 200 398 256 398 C 312 398 364 358 382 282 C 392 320 384 378 358 412 C 328 444 286 458 254 460 C 208 462 164 468 146 446 C 128 424 120 356 130 282 Z"
     );
-    drawFillStrokePath(ctx, mainDrape, hairColor, outlineColor);
+    drawFillStrokePath(ctx, mainDrape, color, outline);
 
-    // Soft cel shadow layered beneath chin & inside folds
     ctx.save();
     ctx.clip(mainDrape);
     ctx.fillStyle = hairShadow;
-    ctx.globalAlpha = 0.42;
+    ctx.globalAlpha = 0.38;
     ctx.fill(
-      p2d(
-        "M 142 332 C 198 394 294 408 378 340 L 378 398 C 296 456 196 452 140 406 Z"
-      )
+      p2d("M 142 332 C 198 394 294 408 378 340 L 378 398 C 296 452 196 448 140 402 Z")
     );
     ctx.restore();
 
-    // Long asymmetrical left-chest scarf tail (very distinct silhouette!)
-    const leftTail = p2d(
-      "M 148 372 C 172 406 216 420 258 416 C 244 466 218 504 178 508 C 152 510 136 486 134 446 C 132 416 138 394 148 372 Z"
-    );
-    drawFillStrokePath(ctx, leftTail, hairColor, outlineColor, 5.2);
-
-    // Gentle fabric crease lines
-    setupStroke(ctx, outlineColor, 3.8);
+    if (style === "hijab_layered") {
+      const leftTail = p2d(
+        "M 148 372 C 172 406 216 420 258 416 C 244 466 218 504 178 508 C 152 510 136 486 134 446 C 132 416 138 394 148 372 Z"
+      );
+      drawFillStrokePath(ctx, leftTail, color, outline, 5.0);
+    }
+    setupStroke(ctx, outline, 3.6);
     ctx.beginPath();
     ctx.moveTo(166, 382);
-    ctx.quadraticCurveTo(256, 420, 358, 368);
+    ctx.quadraticCurveTo(256, 418, 358, 368);
     ctx.stroke();
-
-    ctx.beginPath();
-    ctx.moveTo(166, 434);
-    ctx.quadraticCurveTo(208, 444, 240, 430);
-    ctx.stroke();
-
-    // Tiny subtle gold-brass hijab pin on left shoulder fold
-    if (hasAcc(profile, "hijab_pin")) {
-      drawEllipse(ctx, 214, 412, 5.5, 5.5, "#f0cb78", outlineColor, 2.8);
-      drawEllipse(ctx, 212, 410, 2.0, 2.0, "#fff8e0");
-    }
     return;
   }
 
-  if (hairStyle === "comma_messy") {
+  // Subtle forehead shadow beneath bangs
+  ctx.save();
+  ctx.fillStyle = "rgba(80, 46, 38, 0.14)";
+  ctx.fill(
+    sideProfile
+      ? p2d("M 230 160 L 348 160 L 344 206 L 230 200 Z")
+      : p2d("M 152 194 Q 256 226 360 194 L 352 158 L 160 158 Z")
+  );
+  ctx.restore();
+
+  if (style === "bob_layered") {
     if (sideProfile) {
-      // Flowing front comma bang sweeping gently over forehead
-      const sideBang = p2d(
-        "M 232 104 C 298 98 348 134 360 198 C 362 214 352 232 340 236 C 344 210 336 184 318 168 C 314 190 296 208 274 216 C 280 196 278 176 266 164 C 254 188 238 206 218 220 C 216 186 220 142 232 104 Z"
+      const bang = p2d(
+        "M 238 102 C 302 100 348 136 356 200 C 358 214 352 224 344 226 C 340 196 328 176 306 164 C 296 184 282 204 260 218 C 254 274 246 326 224 362 C 206 346 196 308 198 258 C 200 184 214 134 238 102 Z"
       );
-      drawFillStrokePath(ctx, sideBang, hairColor, outlineColor, 5.4);
-
-      // Soft warm highlight ribbon across side hair
-      ctx.save();
-      ctx.globalAlpha = 0.6;
-      setupStroke(ctx, hairHighlight, 6.2);
-      ctx.beginPath();
-      ctx.arc(254, 178, 56, -Math.PI * 0.85, -Math.PI * 0.28);
-      ctx.stroke();
-      ctx.restore();
-
-      // Tiny casual crown strand (messy charm!)
-      setupStroke(ctx, outlineColor, 5.2);
-      ctx.beginPath();
-      ctx.moveTo(222, 108);
-      ctx.quadraticCurveTo(212, 84, 240, 88);
-      ctx.stroke();
+      drawFillStrokePath(ctx, bang, color, outline, 5.2);
       return;
     }
 
-    // Soft forehead shadow under bangs
-    ctx.save();
-    ctx.fillStyle = "rgba(80, 46, 38, 0.16)";
-    ctx.fill(
-      p2d("M 152 198 Q 256 232 360 198 L 352 162 L 160 162 Z")
-    );
-    ctx.restore();
-
-    // Signature stylish comma-hair bangs + messy layered side locks
+    // Soft curtain bangs parting naturally over forehead + wispy face-framing cheek locks (NO headband arc!)
     const bangs = p2d(
-      "M 140 218 C 142 146 192 102 256 102 C 320 102 370 146 372 218 L 358 240 C 356 206 348 184 334 172 C 334 198 320 220 296 228 C 304 206 300 184 286 168 C 280 202 256 226 222 232 C 204 234 190 226 184 214 C 194 218 210 214 218 202 C 216 184 208 172 196 164 C 186 192 170 216 152 234 Z"
+      "M 136 226 C 138 148 190 102 256 102 C 322 102 374 148 376 226 L 354 316 C 346 286 346 244 338 202 C 324 184 298 182 276 198 C 272 178 264 164 256 156 C 248 164 240 178 236 198 C 214 182 188 184 174 202 C 166 244 166 286 158 316 Z"
     );
-    drawFillStrokePath(ctx, bangs, hairColor, outlineColor, 5.4);
-
-    // Subtle soft highlight sheen band across crown
-    ctx.save();
-    ctx.globalAlpha = 0.55;
-    setupStroke(ctx, hairHighlight, 7.5);
+    drawFillStrokePath(ctx, bangs, color, outline, 5.2);
+    // Delicate wispy curtain center strands
+    setupStroke(ctx, outline, 3.0);
     ctx.beginPath();
-    ctx.arc(256, 184, 72, -Math.PI * 0.82, -Math.PI * 0.24);
+    ctx.moveTo(256, 156);
+    ctx.quadraticCurveTo(246, 178, 224, 198);
+    ctx.moveTo(256, 156);
+    ctx.quadraticCurveTo(266, 178, 288, 198);
+    ctx.stroke();
+    // Ultra-subtle broken warm sheen glint
+    ctx.save();
+    ctx.globalAlpha = 0.22;
+    setupStroke(ctx, hairHighlight, 4.0);
+    ctx.beginPath();
+    ctx.arc(256, 186, 76, -Math.PI * 0.72, -Math.PI * 0.54);
     ctx.stroke();
     ctx.restore();
-
-    // Subtle stray ahoge tuft on top crown
-    const tuft = p2d("M 244 106 C 234 78 266 72 276 86 C 260 88 256 96 258 106 Z");
-    drawFillStrokePath(ctx, tuft, hairColor, outlineColor, 4.4);
     return;
   }
 
-  // Fallback for curly_short / straight_bob / bun / spiky_short
+  if (style === "wolf_cut") {
+    if (sideProfile) {
+      const sideBang = p2d(
+        "M 230 98 C 300 94 352 132 362 198 C 364 214 354 228 340 232 C 342 204 334 182 314 168 C 308 192 290 212 268 220 C 274 196 270 176 258 164 C 242 206 232 254 216 294 C 204 268 206 168 230 98 Z"
+      );
+      drawFillStrokePath(ctx, sideBang, color, outline, 5.2);
+      drawCrownHighlight(ctx, hairHighlight, 254, 178, 60, -Math.PI * 0.85, -Math.PI * 0.26, 0.64, 6.0);
+      return;
+    }
+
+    // Dynamic shaggy parted bangs + spiky side ear wisps (distinct from comma!)
+    const bangs = p2d(
+      "M 134 224 C 136 146 188 98 256 98 C 324 98 376 146 378 224 L 366 266 L 352 246 C 350 208 340 182 324 166 C 326 196 314 216 294 228 C 296 202 288 180 274 168 C 266 188 256 206 244 214 C 246 194 242 174 232 162 C 218 190 202 214 182 228 C 184 202 180 180 172 166 C 164 196 156 226 146 266 Z"
+    );
+    drawFillStrokePath(ctx, bangs, color, outline, 5.2);
+    // Textured stray crown tuft
+    drawFillStrokePath(
+      ctx,
+      p2d("M 238 100 C 224 72 258 64 274 82 C 258 84 252 92 254 102 Z"),
+      color,
+      outline,
+      4.2
+    );
+    drawCrownHighlight(ctx, hairHighlight, 256, 180, 74, -Math.PI * 0.82, -Math.PI * 0.24, 0.66, 7.0);
+    return;
+  }
+
+  if (style === "long_straight") {
+    const bangs = p2d(
+      sideProfile
+        ? "M 238 102 C 302 100 348 136 356 200 C 340 176 316 164 282 168 C 272 186 254 198 232 204 Z"
+        : "M 140 218 C 142 146 192 102 256 102 C 320 102 370 146 372 218 C 350 184 328 176 300 188 C 292 168 278 164 256 184 C 234 164 220 168 212 188 C 184 176 162 184 140 218 Z"
+    );
+    drawFillStrokePath(ctx, bangs, color, outline, 5.2);
+    drawCrownHighlight(ctx, hairHighlight, 256, 186, 78, -Math.PI * 0.8, -Math.PI * 0.22, 0.52, 7.0);
+    return;
+  }
+
+  if (style === "ponytail" || style === "bun") {
+    const bangs = p2d(
+      sideProfile
+        ? "M 238 106 C 298 104 344 138 352 198 C 334 174 304 166 272 178 C 258 190 242 200 226 206 Z"
+        : "M 142 212 C 146 146 194 106 256 106 C 318 106 366 146 370 212 C 344 176 316 174 286 188 C 272 168 242 168 228 188 C 198 174 170 176 142 212 Z"
+    );
+    drawFillStrokePath(ctx, bangs, color, outline, 5.2);
+    drawCrownHighlight(ctx, hairHighlight, 256, 186, 74, -Math.PI * 0.8, -Math.PI * 0.25, 0.5, 6.6);
+    return;
+  }
+
+  if (style === "short_textured") {
+    const bangs = p2d(
+      sideProfile
+        ? "M 238 108 C 298 106 346 138 354 194 C 336 172 308 166 274 176 C 258 186 244 194 226 198 Z"
+        : "M 146 204 C 150 144 196 106 256 106 C 316 106 362 144 366 204 L 348 188 L 324 198 L 302 180 L 272 196 L 246 178 L 222 196 L 194 180 L 166 196 Z"
+    );
+    drawFillStrokePath(ctx, bangs, color, outline, 5.0);
+    drawCrownHighlight(ctx, hairHighlight, 256, 184, 70, -Math.PI * 0.8, -Math.PI * 0.25, 0.5, 6.2);
+    return;
+  }
+
+  // comma
+  if (sideProfile) {
+    const sideBang = p2d(
+      "M 232 104 C 298 98 348 134 360 198 C 362 214 352 232 340 236 C 344 210 336 184 318 168 C 314 190 296 208 274 216 C 280 196 278 176 266 164 C 254 188 238 206 218 220 C 216 186 220 142 232 104 Z"
+    );
+    drawFillStrokePath(ctx, sideBang, color, outline, 5.2);
+    drawCrownHighlight(ctx, hairHighlight, 254, 178, 56, -Math.PI * 0.85, -Math.PI * 0.28, 0.58, 6.2);
+    return;
+  }
+
+  const bangs = p2d(
+    "M 140 218 C 142 146 192 102 256 102 C 320 102 370 146 372 218 L 358 240 C 356 206 348 184 334 172 C 334 198 320 220 296 228 C 304 206 300 184 286 168 C 280 202 256 226 222 232 C 204 234 190 226 184 214 C 194 218 210 214 218 202 C 216 184 208 172 196 164 C 186 192 170 216 152 234 Z"
+  );
+  drawFillStrokePath(ctx, bangs, color, outline, 5.2);
+  drawCrownHighlight(ctx, hairHighlight, 256, 184, 72, -Math.PI * 0.82, -Math.PI * 0.24, 0.55, 7.2);
+}
+
+function drawHairBackView(
+  ctx: CanvasRenderingContext2D,
+  def: CharacterDefinition,
+  pal: DerivedPalette
+): void {
+  const { style, color } = def.hair;
+  const { hairShadow, hairHighlight, outline } = pal;
+
+  // Neck peeking cleanly behind shorter hairstyles
   drawFillStrokePath(
     ctx,
-    p2d(
-      "M 144 214 C 148 152 194 120 256 120 C 318 120 364 152 368 214 C 338 176 298 182 266 170 C 232 184 184 176 144 214 Z"
-    ),
-    hairColor,
-    outlineColor,
-    5.2
+    p2d("M 234 316 L 278 316 L 282 378 L 230 378 Z"),
+    pal.skinShadow,
+    outline,
+    4.6
   );
+
+  // Ears visible behind short hair
+  if (!isLongHair(style)) {
+    drawEllipse(ctx, 156, 254, 17, 21, def.skinTone, outline, 5.0);
+    drawEllipse(ctx, 356, 254, 17, 21, def.skinTone, outline, 5.0);
+  }
+
+  if (style === "hijab_layered" || style === "hijab_simple") {
+    const hemY = style === "hijab_simple" ? 418 : 458;
+    const outer = p2d(
+      `M 256 92 C 170 92 126 158 124 256 C 122 332 138 ${hemY - 36} 166 ${hemY} Q 256 ${hemY + 24} 346 ${hemY} C 374 ${hemY - 36} 390 332 388 256 C 386 158 342 92 256 92 Z`
+    );
+    drawFillStrokePath(ctx, outer, color, outline);
+    ctx.save();
+    ctx.clip(outer);
+    ctx.fillStyle = hairShadow;
+    ctx.globalAlpha = 0.26;
+    ctx.fill(p2d(`M 294 98 L 404 98 L 404 ${hemY + 30} L 266 ${hemY + 30} Z`));
+    ctx.restore();
+    setupStroke(ctx, outline, 3.6);
+    ctx.beginPath();
+    ctx.moveTo(156, 360);
+    ctx.quadraticCurveTo(256, 396, 356, 360);
+    ctx.stroke();
+    drawCrownHighlight(ctx, hairHighlight, 256, 198, 98, -Math.PI * 0.82, -Math.PI * 0.28, 0.36, 7.0);
+    return;
+  }
+
+  if (style === "bob_layered") {
+    const bob = p2d(
+      "M 256 94 C 166 94 118 152 116 244 C 114 306 126 348 156 376 L 180 362 L 210 380 L 256 374 L 302 380 L 332 362 L 356 376 C 386 348 398 306 396 244 C 394 152 346 94 256 94 Z"
+    );
+    drawFillStrokePath(ctx, bob, color, outline);
+    ctx.save();
+    ctx.clip(bob);
+    ctx.fillStyle = hairShadow;
+    ctx.fill(p2d("M 108 310 Q 256 342 404 310 L 404 396 L 108 396 Z"));
+    ctx.restore();
+    setupStroke(ctx, outline, 3.0);
+    ctx.beginPath();
+    ctx.moveTo(192, 316);
+    ctx.quadraticCurveTo(188, 348, 180, 362);
+    ctx.moveTo(320, 316);
+    ctx.quadraticCurveTo(324, 348, 332, 362);
+    ctx.stroke();
+    drawCrownHighlight(ctx, hairHighlight, 256, 196, 90, -Math.PI * 0.82, -Math.PI * 0.22, 0.56, 7.5);
+    return;
+  }
+
+  if (style === "long_straight") {
+    const longBack = p2d(
+      "M 256 94 C 168 94 122 152 120 248 C 118 358 124 456 144 508 L 200 496 L 256 512 L 312 496 L 368 508 C 388 456 394 358 392 248 C 390 152 344 94 256 94 Z"
+    );
+    drawFillStrokePath(ctx, longBack, color, outline);
+    ctx.save();
+    ctx.clip(longBack);
+    ctx.fillStyle = hairShadow;
+    ctx.fill(p2d("M 112 362 Q 256 382 400 362 L 400 520 L 112 520 Z"));
+    ctx.restore();
+    drawCrownHighlight(ctx, hairHighlight, 256, 196, 90, -Math.PI * 0.82, -Math.PI * 0.22, 0.5, 7.5);
+    return;
+  }
+
+  if (style === "wolf_cut") {
+    // Natural layered rounded wolf-cut back silhouette flowing neatly into jacket collar
+    // (NO helmet sphere and NO floating spiky ear wisps!)
+    const wolf = p2d(
+      "M 256 96 C 174 96 126 150 124 232 C 124 282 140 318 168 340 C 186 356 206 362 218 368 L 228 380 L 244 366 L 256 382 L 268 366 L 284 380 L 294 368 C 306 362 326 356 344 340 C 372 318 388 282 388 232 C 386 150 338 96 256 96 Z"
+    );
+    drawFillStrokePath(ctx, wolf, color, outline);
+    ctx.save();
+    ctx.clip(wolf);
+    // Soft underside nape layer shading
+    ctx.fillStyle = hairShadow;
+    ctx.fill(p2d("M 118 292 Q 256 324 394 292 L 394 396 L 118 396 Z"));
+    // Clean layered vertical hair strands suggesting wolf-cut texture
+    setupStroke(ctx, outline, 3.0);
+    ctx.globalAlpha = 0.55;
+    for (const [sx, cx1, ex] of [
+      [172, 168, 186],
+      [212, 208, 222],
+      [256, 252, 256],
+      [300, 304, 290],
+      [340, 344, 326],
+    ] as const) {
+      ctx.beginPath();
+      ctx.moveTo(sx, 260);
+      ctx.quadraticCurveTo(cx1, 314, ex, 362);
+      ctx.stroke();
+    }
+    ctx.restore();
+    setupStroke(ctx, outline);
+    ctx.stroke(wolf);
+    drawCrownHighlight(ctx, hairHighlight, 256, 196, 86, -Math.PI * 0.8, -Math.PI * 0.24, 0.4, 5.2);
+    return;
+  }
+
+  if (style === "ponytail") {
+    const crown = p2d(
+      "M 256 96 C 174 96 130 154 130 232 C 130 296 168 338 256 340 C 344 338 382 296 382 232 C 382 154 338 96 256 96 Z"
+    );
+    drawFillStrokePath(ctx, crown, color, outline);
+    drawCrownHighlight(ctx, hairHighlight, 256, 194, 86, -Math.PI * 0.82, -Math.PI * 0.24, 0.52, 6.8);
+    // Centered back ponytail hanging over upper back
+    drawEllipse(ctx, 256, 206, 24, 15, def.hair.accessoryColor ?? "#c86d4d", outline, 4.2);
+    const tail = p2d(
+      "M 244 214 C 218 244 212 318 228 388 L 256 376 L 284 388 C 300 318 294 244 268 214 Z"
+    );
+    drawFillStrokePath(ctx, tail, color, outline, 5.2);
+    return;
+  }
+
+  if (style === "bun") {
+    const crown = p2d(
+      "M 256 106 C 172 106 130 162 130 242 C 130 304 166 344 256 344 C 346 344 382 304 382 242 C 382 162 340 106 256 106 Z"
+    );
+    drawFillStrokePath(ctx, crown, color, outline);
+    drawEllipse(ctx, 256, 98, 48, 42, color, outline);
+    drawEllipse(ctx, 256, 124, 30, 10, def.hair.accessoryColor ?? shadeHex(color, 1.3), outline, 3.6);
+    drawCrownHighlight(ctx, hairHighlight, 256, 202, 86, -Math.PI * 0.82, -Math.PI * 0.24, 0.48, 6.8);
+    return;
+  }
+
+  // comma / short_textured back crown
+  const crown = p2d(
+    "M 256 98 C 174 98 130 152 130 232 C 130 294 164 334 256 336 C 348 334 382 294 382 232 C 382 152 338 98 256 98 Z"
+  );
+  drawFillStrokePath(ctx, crown, color, outline);
+  ctx.save();
+  ctx.clip(crown);
+  ctx.fillStyle = hairShadow;
+  ctx.fill(p2d("M 122 276 Q 256 306 390 276 L 390 348 L 122 348 Z"));
+  ctx.restore();
+  drawCrownHighlight(ctx, hairHighlight, 256, 194, 86, -Math.PI * 0.82, -Math.PI * 0.24, 0.52, 6.8);
 }
 
 // ---------------------------------------------------------------------------
-// Expressive Eyes (1/6–1/7 face width, open bottom, wing flick & half-lidded)
+// Hair Accessories, Hats & Glasses (Front, Side, & Back)
 // ---------------------------------------------------------------------------
 
-function resolveEyeStyle(profile: ChibiCharacterProfile): ChibiEyeStyle {
-  if (profile.eyeStyle) return profile.eyeStyle;
-  return profile.hairStyle === "hijab_layered" ||
-    profile.hairStyle === "hijab_draped" ||
-    profile.hairStyle === "straight_bob" ||
-    profile.hairStyle === "bun"
-    ? "female_almond"
-    : "male_calm";
+function drawRibbonBow(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  color: string,
+  outline: string,
+  scale = 1,
+  rotation = -0.25
+): void {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(rotation);
+  ctx.scale(scale, scale);
+  // Subtle hanging tails
+  drawFillStrokePath(ctx, p2d("M -4 4 L -15 24 L -4 20 Z"), color, outline, 3.0);
+  drawFillStrokePath(ctx, p2d("M 4 4 L 15 24 L 4 20 Z"), color, outline, 3.0);
+  // Left & right loops
+  drawFillStrokePath(ctx, p2d("M 0 0 C -14 -14 -28 -6 -24 6 C -20 14 -6 10 0 2 Z"), color, outline, 3.2);
+  drawFillStrokePath(ctx, p2d("M 0 0 C 14 -14 28 -6 24 6 C 20 14 6 10 0 2 Z"), color, outline, 3.2);
+  // Center knot
+  drawEllipse(ctx, 0, 1, 6.2, 5.5, shadeHex(color, 0.82), outline, 2.8);
+  ctx.restore();
 }
+
+function drawAccessory(
+  ctx: CanvasRenderingContext2D,
+  def: CharacterDefinition,
+  pal: DerivedPalette,
+  sideProfile: boolean,
+  backView: boolean
+): void {
+  const acc = def.hair.accessory ?? "none";
+  if (acc === "none") return;
+  const col = def.hair.accessoryColor ?? "#c86d4d";
+  const outline = pal.outline;
+
+  if (acc === "ribbon_clip") {
+    if (backView) {
+      drawRibbonBow(ctx, 184, 198, col, outline, 0.92, -0.22);
+    } else if (sideProfile) {
+      drawRibbonBow(ctx, 224, 186, col, outline, 0.88, -0.18);
+    } else {
+      drawRibbonBow(ctx, 178, 178, col, outline, 0.92, -0.34);
+    }
+    return;
+  }
+
+  if (acc === "hairpin") {
+    if (backView) return;
+    const px = sideProfile ? 236 : 182;
+    const py = sideProfile ? 196 : 194;
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.rotate(-0.32);
+    setupStroke(ctx, col, 4.8);
+    ctx.beginPath();
+    ctx.moveTo(-16, -4);
+    ctx.lineTo(14, -4);
+    ctx.moveTo(-12, 4);
+    ctx.lineTo(18, 4);
+    ctx.stroke();
+    ctx.restore();
+    return;
+  }
+
+  if (acc === "headband") {
+    if (sideProfile) {
+      setupStroke(ctx, col, 14);
+      ctx.beginPath();
+      ctx.arc(248, 226, 108, -Math.PI * 0.72, -Math.PI * 0.16);
+      ctx.stroke();
+      setupStroke(ctx, outline, 3.2);
+      ctx.stroke();
+      return;
+    }
+    setupStroke(ctx, col, 16);
+    ctx.beginPath();
+    ctx.arc(256, 226, 118, -Math.PI * 0.82, -Math.PI * 0.18);
+    ctx.stroke();
+    return;
+  }
+
+  if (acc === "cap") {
+    if (backView) {
+      const dome = p2d("M 134 196 C 138 110 192 84 256 84 C 320 84 374 110 378 196 Z");
+      drawFillStrokePath(ctx, dome, col, outline);
+      // Rear cutout + adjuster strap
+      drawFillStrokePath(ctx, p2d("M 218 196 A 38 26 0 0 1 294 196 Z"), shadeHex(col, 0.72), outline, 3.6);
+      drawRoundedRect(ctx, 212, 184, 88, 12, 5, "#2b2f38", outline, 3.2);
+      return;
+    }
+    const dome = p2d("M 134 188 C 138 108 192 82 256 82 C 320 82 374 108 378 188 Z");
+    drawFillStrokePath(ctx, dome, col, outline);
+    if (sideProfile) {
+      const brim = p2d("M 282 178 C 334 176 382 184 402 198 C 362 206 312 200 264 194 Z");
+      drawFillStrokePath(ctx, brim, shadeHex(col, 0.82), outline, 4.6);
+    } else {
+      const brim = p2d("M 132 186 Q 256 164 380 186 Q 256 206 132 186 Z");
+      drawFillStrokePath(ctx, brim, shadeHex(col, 0.82), outline, 4.6);
+    }
+    return;
+  }
+
+  if (acc === "peci") {
+    // Classic Indonesian black velvet songkok / peci
+    const pCol = def.hair.accessoryColor ?? "#1d1d22";
+    const peci = p2d(
+      sideProfile
+        ? "M 164 166 L 176 104 Q 258 92 332 108 L 340 166 Q 252 152 164 166 Z"
+        : "M 156 166 L 166 102 Q 256 90 346 102 L 356 166 Q 256 150 156 166 Z"
+    );
+    drawFillStrokePath(ctx, peci, pCol, outline, 5.2);
+    // Subtle satin sheen along top rim
+    ctx.save();
+    ctx.globalAlpha = 0.28;
+    setupStroke(ctx, "#8c96ab", 3.5);
+    ctx.beginPath();
+    ctx.moveTo(176, 114);
+    ctx.quadraticCurveTo(256, 104, 336, 114);
+    ctx.stroke();
+    ctx.restore();
+    return;
+  }
+
+  // Glasses (front view only)
+  if ((acc === "glasses_round" || acc === "glasses_rect") && !sideProfile && !backView) {
+    const gColor = def.hair.accessoryColor ?? "#5b6472";
+    const strokeW = acc === "glasses_round" ? 3.4 : 4.8;
+    setupStroke(ctx, gColor, strokeW);
+    ctx.beginPath();
+    ctx.moveTo(234, 248);
+    ctx.quadraticCurveTo(256, 240, 278, 248);
+    ctx.stroke();
+    if (acc === "glasses_round") {
+      drawEllipse(ctx, 215, 250, 31, 31, "rgba(255,255,255,0.06)", gColor, strokeW);
+      drawEllipse(ctx, 297, 250, 31, 31, "rgba(255,255,255,0.06)", gColor, strokeW);
+    } else {
+      drawRoundedRect(ctx, 180, 222, 68, 56, 10, "rgba(255,255,255,0.06)", gColor, strokeW);
+      drawRoundedRect(ctx, 264, 222, 68, 56, 10, "rgba(255,255,255,0.06)", gColor, strokeW);
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Eyes (2-tone parametric iris), Brows, Tired Lines, & Mouth
+// ---------------------------------------------------------------------------
 
 function drawEye(
   ctx: CanvasRenderingContext2D,
   cx: number,
   cy: number,
-  expression: ChibiExpression,
-  eyeColor: string,
+  def: CharacterDefinition,
+  expression: CharacterExpression,
   outline: string,
-  eyeStyle: ChibiEyeStyle,
-  opts: { isLeftEye?: boolean; sideProfile?: boolean } = {}
+  opts: { isLeftEye?: boolean; sideProfile?: boolean; blink?: boolean } = {}
 ): void {
   const isLeft = Boolean(opts.isLeftEye);
   const side = Boolean(opts.sideProfile);
-  // On side profile (drawn facing right), outer corner toward ear is -x; on front view mirror left/right outward
   const flipSign = side ? -1 : isLeft ? -1 : 1;
+  const eyeStyle: EyeStyle = def.eyeStyle;
   const isFemale = eyeStyle === "female_almond";
+  const isSharp = eyeStyle === "sharp_cool";
+  const isRound = eyeStyle === "cheerful_round";
 
   ctx.save();
   ctx.translate(cx, cy);
 
-  // Side profile: ~35–40% shorter vertically so it tucks cleanly inside contour
   const heightScale = side ? 0.62 : 1.0;
   const widthScale = side ? 0.72 : 1.0;
 
-  // --- Closed eyes: split into `merem_tenang` (calm/melancholic) vs `tertawa` (joyful) ---
+  // Deterministic blink or closed expressions
   if (
+    opts.blink ||
     expression === "merem_tenang" ||
     expression === "tertawa" ||
     expression === "merem"
   ) {
-    const isCalmClosed = expression === "merem_tenang";
+    const isJoy =
+      !opts.blink && (expression === "tertawa" || expression === "merem");
     ctx.save();
     ctx.scale(flipSign * widthScale, heightScale);
     setupStroke(ctx, outline, isFemale ? 4.2 : 4.5);
     ctx.beginPath();
-    if (isCalmClosed) {
-      // Gentle downward relaxed/melancholic closed eyelid curve
-      ctx.moveTo(-17, -2);
-      ctx.quadraticCurveTo(0, 8.5, 17, -2);
-    } else {
-      // Joyful upturned ^ ^ laugh curve
+    if (isJoy) {
       ctx.moveTo(-18, 4.5);
       ctx.quadraticCurveTo(0, isFemale ? -12.5 : -10, 18, 4.5);
+    } else {
+      ctx.moveTo(-17, -2);
+      ctx.quadraticCurveTo(0, 8.5, 17, -2);
     }
     ctx.stroke();
 
-    // Sweet delicate outer lash flick for female closed eyes
     if (isFemale) {
       setupStroke(ctx, outline, 2.8);
       ctx.beginPath();
-      if (isCalmClosed) {
-        ctx.moveTo(15, -1);
-        ctx.quadraticCurveTo(19, 1.5, 22, -1);
-      } else {
+      if (isJoy) {
         ctx.moveTo(15, 2.5);
         ctx.quadraticCurveTo(20, 0, 22, -4.5);
+      } else {
+        ctx.moveTo(15, -1);
+        ctx.quadraticCurveTo(19, 1.5, 22, -1);
       }
       ctx.stroke();
     }
@@ -556,10 +1040,20 @@ function drawEye(
   const isWide = expression === "kaget";
   const isAngry = expression === "marah" || expression === "berkacak_pinggang";
   const isSad = expression === "sedih" || expression === "menangis";
-  const isHalfLidded = !isFemale && (expression === "datar" || isSad);
+  const isHalfLidded =
+    (!isFemale && !isRound && (expression === "datar" || isSad)) ||
+    (isSharp && !isWide);
 
-  // Balanced fuller vertical oval eyes (~39px wide -> tight_centered gap ~1.1x width!)
-  const rx = (isFemale ? (isWide ? 19.8 : 19.5) : isWide ? 19.0 : 19.0) * widthScale;
+  const rx =
+    (isFemale
+      ? isWide
+        ? 19.8
+        : 19.5
+      : isRound
+        ? 20.5
+        : isSharp
+          ? 18.8
+          : 19.0) * widthScale;
   const ry =
     (isFemale
       ? isWide
@@ -567,35 +1061,39 @@ function drawEye(
         : isAngry
           ? 18.2
           : 20.2
-      : isWide
-        ? 22.8
-        : isHalfLidded
-          ? 16.5
-          : 19.6) * heightScale;
+      : isRound
+        ? isWide
+          ? 23.0
+          : 21.8
+        : isSharp
+          ? isWide
+            ? 20.5
+            : 15.6
+          : isWide
+            ? 22.8
+            : isHalfLidded
+              ? 16.5
+              : 19.6) * heightScale;
 
-  // Build soft vertical almond / calm half-lidded sclera shape (NO thick closed black ring!)
   const buildScleraPath = (): Path2D => {
     const p = new Path2D();
     if (isHalfLidded) {
-      // Calm clean top lid slicing softly across upper iris, delicate curved base
       p.moveTo(-rx, -ry * 0.42);
-      p.lineTo(rx, -ry * 0.36);
+      p.lineTo(rx, -ry * (isSharp ? 0.24 : 0.36));
       p.quadraticCurveTo(rx * 0.94, ry * 0.96, 0, ry * 0.96);
       p.quadraticCurveTo(-rx * 0.94, ry * 0.96, -rx, -ry * 0.42);
       p.closePath();
       return p;
     }
     if (isFemale) {
-      // Graceful vertical almond opening with slightly lifted outer wing corner
       const lift = isAngry ? -2.4 * heightScale : -1.4 * heightScale;
       p.moveTo(-rx * flipSign, 1.8 * heightScale);
       p.quadraticCurveTo(0, -ry * 1.18, rx * flipSign, lift);
-      p.quadraticCurveTo(rx * 0.80 * flipSign, ry * 0.96, 0, ry * 0.96);
-      p.quadraticCurveTo(-rx * 0.80 * flipSign, ry * 0.96, -rx * flipSign, 1.8 * heightScale);
+      p.quadraticCurveTo(rx * 0.8 * flipSign, ry * 0.96, 0, ry * 0.96);
+      p.quadraticCurveTo(-rx * 0.8 * flipSign, ry * 0.96, -rx * flipSign, 1.8 * heightScale);
       p.closePath();
       return p;
     }
-    // Proportional vertical oval for male calm normal & kaget
     p.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
     return p;
   };
@@ -604,65 +1102,49 @@ function drawEye(
   ctx.fillStyle = "#fffdfa";
   ctx.fill(scleraPath);
 
-  // Clip rich two-tone iris cleanly inside sclera (leaves crisp white margins left & right!)
   ctx.save();
   ctx.clip(scleraPath);
 
-  // Two-tone vertical oval iris; on male `kaget` expand +14% & center cleanly in socket
   const kagetBoost = !isFemale && isWide ? 1.14 : 1.0;
-  const irisRx = (isFemale ? 11.2 : 10.6) * kagetBoost * widthScale;
-  const irisRy = (isFemale ? 14.5 : 13.8) * kagetBoost * heightScale;
+  const irisRx = (isFemale ? 11.2 : isRound ? 11.8 : 10.6) * kagetBoost * widthScale;
+  const irisRy = (isFemale ? 14.5 : isRound ? 15.2 : 13.8) * kagetBoost * heightScale;
   const irisY = isHalfLidded ? -ry * 0.06 : isWide ? 0.0 : 1.0 * heightScale;
 
-  // Two-tone gradient: dark espresso-black top (#2a1812) -> warm amber/caramel bottom (#9e6032 -> #c9884a)
+  // Parametric two-tone iris gradient from def.eyeColors
+  const upper = def.eyeColors.upper;
+  const lower = def.eyeColors.lower;
   const irisGrad = ctx.createLinearGradient(0, irisY - irisRy, 0, irisY + irisRy);
-  irisGrad.addColorStop(0.0, "#1d100c");
-  irisGrad.addColorStop(0.42, "#2a1812");
-  irisGrad.addColorStop(0.74, "#9e6032");
-  irisGrad.addColorStop(1.0, "#c9884a");
+  irisGrad.addColorStop(0.0, shadeHex(upper, 0.72));
+  irisGrad.addColorStop(0.42, upper);
+  irisGrad.addColorStop(0.76, shadeHex(lower, 0.86));
+  irisGrad.addColorStop(1.0, lower);
 
   ctx.beginPath();
   ctx.ellipse(0, irisY, irisRx, irisRy, 0, 0, Math.PI * 2);
   ctx.fillStyle = irisGrad;
   ctx.fill();
 
-  // Deep dark pupil centered cleanly inside iris
   ctx.beginPath();
   ctx.ellipse(0, irisY - irisRy * 0.06, irisRx * 0.44, irisRy * 0.44, 0, 0, Math.PI * 2);
-  ctx.fillStyle = "#120906";
+  ctx.fillStyle = "#100807";
   ctx.fill();
 
-  // Compact sharp highlights: 1 angled white oval upper-left + 1 tiny micro dot lower-right
-  const hlRx = (isFemale ? 3.5 : 3.2) * Math.min(1, widthScale + 0.16);
-  const hlRy = (isFemale ? 4.2 : 3.8) * Math.min(1, heightScale + 0.18);
-  drawEllipse(
-    ctx,
-    -irisRx * 0.40,
-    irisY - irisRy * 0.34,
-    hlRx,
-    hlRy,
-    "#ffffff",
-    undefined,
-    0,
-    -0.28
-  );
+  const hlRx = (isFemale || isRound ? 3.6 : 3.2) * Math.min(1, widthScale + 0.16);
+  const hlRy = (isFemale || isRound ? 4.3 : 3.8) * Math.min(1, heightScale + 0.18);
+  drawEllipse(ctx, -irisRx * 0.4, irisY - irisRy * 0.34, hlRx, hlRy, "#ffffff", undefined, 0, -0.28);
   if (!side) {
-    drawEllipse(ctx, irisRx * 0.36, irisY + irisRy * 0.44, 1.5, 1.5, "#fffcf5");
+    drawEllipse(ctx, irisRx * 0.36, irisY + irisRy * 0.44, isRound ? 2.1 : 1.5, isRound ? 2.1 : 1.5, "#fffcf5");
   }
   ctx.restore();
 
-  // Upper eyelid & lashes (flipped outward symmetrically on left/right!)
   ctx.save();
   ctx.scale(flipSign, 1);
   if (isHalfLidded) {
-    // Calm straight slightly thick upper lid cutting cleanly over top of iris
     setupStroke(ctx, outline, side ? 4.6 : 5.2);
     ctx.beginPath();
     ctx.moveTo(-rx - 2, -ry * 0.42);
-    ctx.lineTo(rx + 2, -ry * 0.34);
+    ctx.lineTo(rx + 2, -ry * (isSharp ? 0.24 : 0.34));
     ctx.stroke();
-
-    // Very thin/transparent lower edge separating sclera delicately from pale skin
     setupStroke(ctx, "#3d2c28", 1.5);
     ctx.globalAlpha = 0.42;
     ctx.beginPath();
@@ -677,7 +1159,6 @@ function drawEye(
     ctx.quadraticCurveTo(0, -ry * 1.24, rx + 2, outerLift);
     ctx.stroke();
 
-    // Crisp upturned wing flick lashes (1–2 delicate strokes at outer corner)
     setupStroke(ctx, outline, side ? 2.8 : 3.5);
     ctx.beginPath();
     ctx.moveTo(rx - 0.5, outerLift + 0.5);
@@ -692,15 +1173,13 @@ function drawEye(
       ctx.stroke();
     }
 
-    // Open clean bottom! Whisper-thin short accent only
     setupStroke(ctx, "#3d2c28", 1.3);
     ctx.globalAlpha = 0.35;
     ctx.beginPath();
     ctx.moveTo(-rx * 0.38, ry * 0.98);
-    ctx.quadraticCurveTo(rx * 0.12, ry * 1.04, rx * 0.55, ry * 0.90);
+    ctx.quadraticCurveTo(rx * 0.12, ry * 1.04, rx * 0.55, ry * 0.9);
     ctx.stroke();
   } else {
-    // Male clean curved upper lid (NOT saucer round) + very thin bottom sclera separation
     setupStroke(ctx, outline, side ? 4.6 : 5.2);
     ctx.beginPath();
     if (isAngry) {
@@ -721,7 +1200,18 @@ function drawEye(
   }
   ctx.restore();
 
-  // Delicate teardrop on menangis
+  // Very subtle under-eye fatigue line on sedih/datar (soft, NOT dark bruised bags!)
+  if (def.tiredLines && (expression === "sedih" || expression === "datar")) {
+    ctx.save();
+    ctx.globalAlpha = 0.2;
+    setupStroke(ctx, shadeHex(def.skinTone, 0.72), 1.45);
+    ctx.beginPath();
+    ctx.moveTo(-rx * 0.42, ry * 1.24);
+    ctx.quadraticCurveTo(0, ry * 1.36, rx * 0.36, ry * 1.22);
+    ctx.stroke();
+    ctx.restore();
+  }
+
   if (expression === "menangis") {
     const tear = p2d("M -4 10 C -11 19 -10 30 -3 31 C 3 31 5 21 -4 10 Z");
     drawFillStrokePath(ctx, tear, "#8fd8ff", "#3472a1", 2.2);
@@ -733,10 +1223,10 @@ function drawEye(
 
 function drawBrows(
   ctx: CanvasRenderingContext2D,
-  expression: ChibiExpression,
+  expression: CharacterExpression,
   outline: string,
-  eyeStyle: ChibiEyeStyle,
-  eyeLayout: ChibiEyeLayout,
+  eyeStyle: EyeStyle,
+  eyeLayout: EyeLayout,
   sideProfile: boolean
 ): void {
   const isFemale = eyeStyle === "female_almond";
@@ -791,9 +1281,9 @@ function drawBrows(
 
 function drawMouth(
   ctx: CanvasRenderingContext2D,
-  expression: ChibiExpression,
+  expression: CharacterExpression,
   outline: string,
-  eyeStyle: ChibiEyeStyle,
+  eyeStyle: EyeStyle,
   sideProfile: boolean
 ): void {
   const isFemale = eyeStyle === "female_almond";
@@ -805,24 +1295,23 @@ function drawMouth(
   if (sideProfile) ctx.scale(0.62, 1);
 
   if (expression === "senyum") {
-    // Petite gentle smile (sweeter & smaller than before!)
     setupStroke(ctx, outline, isFemale ? 3.8 : 4.2);
     ctx.beginPath();
     ctx.moveTo(-12.5, -2);
     ctx.quadraticCurveTo(0, isFemale ? 10 : 8.5, 12.5, -2);
     ctx.stroke();
   } else if (expression === "merem_tenang") {
-    // Soft quiet/melancholic thin closed mouth for reflective/sad moments
     setupStroke(ctx, outline, 3.8);
     ctx.beginPath();
     ctx.moveTo(-10.5, 4);
     ctx.quadraticCurveTo(0, -1.5, 10.5, 4);
     ctx.stroke();
   } else if (expression === "tertawa" || expression === "merem") {
-    // Compact cheerful open "D" laugh mouth for joyful scenes
     const w = isFemale ? 16.5 : 18;
     const h = isFemale ? 15.5 : 17;
-    const d = p2d(`M ${-w} -5 Q 0 -7 ${w} -5 Q ${w * 0.72} ${h} 0 ${h + 1} Q ${-w * 0.72} ${h} ${-w} -5 Z`);
+    const d = p2d(
+      `M ${-w} -5 Q 0 -7 ${w} -5 Q ${w * 0.72} ${h} 0 ${h + 1} Q ${-w * 0.72} ${h} ${-w} -5 Z`
+    );
     drawFillStrokePath(ctx, d, "#a6383e", outline, 3.8);
     ctx.save();
     ctx.clip(d);
@@ -841,7 +1330,6 @@ function drawMouth(
     ctx.quadraticCurveTo(0, -5.5, 12.5, 7);
     ctx.stroke();
   } else if (expression === "kaget") {
-    // Crisp expressive "O" mouth (proportional)
     drawEllipse(ctx, 0, 3, 10.5, 15.0, "#8c2c34", outline, 4.0);
     drawEllipse(ctx, 0, 11.5, 6.8, 4.2, "#ee8484");
   } else if (expression === "marah" || expression === "berkacak_pinggang") {
@@ -861,283 +1349,629 @@ function drawMouth(
   ctx.restore();
 }
 
-function drawGlasses(
-  ctx: CanvasRenderingContext2D,
-  profile: ChibiCharacterProfile,
-  sideProfile: boolean
-): void {
-  if (profile.glasses === "none" || sideProfile) return;
-  const gColor = profile.glassesColor ?? "#8a9ab0";
-  const strokeW = profile.glasses === "round_thin" ? 3.2 : 5.4;
-
-  setupStroke(ctx, gColor, strokeW);
-  ctx.beginPath();
-  ctx.moveTo(234, 248);
-  ctx.quadraticCurveTo(256, 240, 278, 248);
-  ctx.stroke();
-
-  if (profile.glasses === "round_thin") {
-    drawEllipse(ctx, 204, 248, 34, 33, "rgba(255,255,255,0.06)", gColor, strokeW);
-    drawEllipse(ctx, 308, 248, 34, 33, "rgba(255,255,255,0.06)", gColor, strokeW);
-  } else {
-    drawRoundedRect(ctx, 166, 218, 72, 62, 12, "rgba(255,255,255,0.06)", gColor, strokeW);
-    drawRoundedRect(ctx, 274, 218, 72, 62, 12, "rgba(255,255,255,0.06)", gColor, strokeW);
-  }
-}
-
 // ---------------------------------------------------------------------------
-// Body, Outfits (Tea Apron & Slate-Navy Hoodie), Arms & Teacup Prop
+// Parametric Outfit Rendering (Shoes, Bottoms, Tops, Outers, Scarf, Bag Strap)
 // ---------------------------------------------------------------------------
 
 function drawShoes(
   ctx: CanvasRenderingContext2D,
-  profile: ChibiCharacterProfile,
-  sideProfile: boolean
+  outfit: OutfitDefinition,
+  pal: DerivedPalette,
+  sideProfile: boolean,
+  backView: boolean
 ): void {
-  const { shoes, accent } = profile.outfit;
-  const outline = profile.outlineColor;
+  const { shoeStyle, shoeColor } = outfit;
+  const { outline, accent } = pal;
 
-  if (profile.outfitStyle === "hoodie_jacket") {
-    // Neat rounded sneakers with cream rubber sole!
+  if (shoeStyle === "boots") {
+    if (sideProfile) {
+      const boot = p2d(
+        "M 232 574 L 272 574 L 278 600 C 296 604 304 614 300 626 L 230 626 Z"
+      );
+      drawFillStrokePath(ctx, boot, shoeColor, outline, 5.0);
+      drawRoundedRect(ctx, 230, 620, 71, 8, 3, shadeHex(shoeColor, 0.55), outline, 3.4);
+      return;
+    }
+    for (const sx of [218, 294]) {
+      drawRoundedRect(ctx, sx - 22, 576, 44, 42, 8, shoeColor, outline, 4.6);
+      drawEllipse(ctx, sx, 616, 26, 14, shoeColor, outline, 4.6);
+      drawRoundedRect(ctx, sx - 25, 620, 50, 8, 3, shadeHex(shoeColor, 0.55), outline, 3.4);
+    }
+    return;
+  }
+
+  if (shoeStyle === "sneakers") {
     if (sideProfile) {
       const shoe = p2d(
         "M 232 608 C 232 592 254 590 278 598 C 296 604 304 614 300 626 L 232 626 Z"
       );
-      drawFillStrokePath(ctx, shoe, shoes, outline, 5.2);
-      drawRoundedRect(ctx, 232, 620, 69, 10, 4, accent, outline, 4.0);
+      drawFillStrokePath(ctx, shoe, shoeColor, outline, 5.0);
+      drawRoundedRect(ctx, 232, 620, 69, 10, 4, accent, outline, 3.8);
       return;
     }
     for (const sx of [218, 294]) {
-      drawEllipse(ctx, sx, 616, 28, 16, shoes, outline, 5.0);
-      drawRoundedRect(ctx, sx - 27, 620, 54, 10, 5, accent, outline, 3.8);
+      drawEllipse(ctx, sx, 616, 28, 16, shoeColor, outline, 4.8);
+      drawRoundedRect(ctx, sx - 27, 620, 54, 10, 5, accent, outline, 3.6);
+      if (backView) {
+        drawRoundedRect(ctx, sx - 10, 606, 20, 14, 3, shadeHex(shoeColor, 0.8), outline, 2.8);
+      }
     }
     return;
   }
 
-  // Cozy flat shoes
+  // loafers
   if (sideProfile) {
-    drawEllipse(ctx, 264, 620, 32, 14, shoes, outline, 5.2);
+    drawEllipse(ctx, 264, 620, 32, 14, shoeColor, outline, 5.0);
+    setupStroke(ctx, shadeHex(shoeColor, 1.35), 3.0);
+    ctx.beginPath();
+    ctx.moveTo(256, 610);
+    ctx.lineTo(278, 612);
+    ctx.stroke();
     return;
   }
-  drawEllipse(ctx, 222, 618, 27, 13, shoes, outline, 5.2);
-  drawEllipse(ctx, 290, 618, 27, 13, shoes, outline, 5.2);
+  for (const sx of [220, 292]) {
+    drawEllipse(ctx, sx, 618, 26, 13, shoeColor, outline, 4.8);
+    if (!backView) {
+      drawRoundedRect(ctx, sx - 14, 607, 28, 7, 3, shadeHex(shoeColor, 0.72), outline, 2.6);
+    }
+  }
 }
 
 function drawLegsAndBottom(
   ctx: CanvasRenderingContext2D,
-  profile: ChibiCharacterProfile,
-  sideProfile: boolean
+  def: CharacterDefinition,
+  outfit: OutfitDefinition,
+  pal: DerivedPalette,
+  sideProfile: boolean,
+  backView: boolean
 ): void {
-  const { bottom, accent } = profile.outfit;
-  const outline = profile.outlineColor;
+  const { bottomStyle, bottomColor } = outfit;
+  const { outline } = pal;
 
-  if (sideProfile) {
-    // Smooth tapered trousers/skirt (soft front-back curve instead of rigid rectangle)
-    const leg =
-      profile.outfitStyle === "tea_apron" || profile.outfitStyle === "cardigan_skirt"
-        ? p2d("M 218 488 C 254 484 286 488 296 498 L 304 612 Q 260 620 208 612 Z")
-        : p2d("M 222 492 C 256 486 286 492 292 504 L 288 608 L 234 608 C 224 574 220 532 222 492 Z");
-    drawFillStrokePath(ctx, leg, bottom, outline);
-    ctx.save();
-    ctx.clip(leg);
-    ctx.fillStyle = "rgba(12, 16, 28, 0.22)";
-    ctx.fill(p2d("M 210 490 L 246 490 L 242 620 L 200 620 Z"));
-    ctx.restore();
-    return;
-  }
-
-  if (
-    profile.outfitStyle === "tea_apron" ||
-    profile.outfitStyle === "cardigan_skirt" ||
-    profile.outfitStyle === "koko_sarong"
-  ) {
-    const skirt = p2d(
-      "M 192 492 L 320 492 C 330 538 336 578 334 612 Q 256 622 178 612 C 176 578 182 538 192 492 Z"
-    );
-    drawFillStrokePath(ctx, skirt, bottom, outline);
-
-    // Subtle soft cel shadow across right side of skirt
-    ctx.save();
-    ctx.clip(skirt);
-    ctx.fillStyle = "rgba(28, 16, 12, 0.16)";
-    ctx.fill(p2d("M 280 488 L 348 488 L 348 624 L 266 624 Z"));
-    ctx.restore();
-
-    if (profile.outfitStyle === "tea_apron") {
-      // Cozy linen apron skirt front panel over skirt!
-      const apronSkirt = p2d(
-        "M 206 492 L 306 492 L 314 574 Q 256 584 198 574 Z"
+  if (bottomStyle === "shorts") {
+    if (sideProfile) {
+      // Bare lower legs + short socks
+      drawFillStrokePath(ctx, p2d("M 238 548 L 274 548 L 276 610 L 238 610 Z"), def.skinTone, outline, 4.4);
+      drawFillStrokePath(ctx, p2d("M 237 590 L 275 590 L 276 610 L 237 610 Z"), "#f2eee8", outline, 3.2);
+      const s = p2d("M 218 490 L 292 490 L 296 558 L 222 558 Z");
+      drawFillStrokePath(ctx, s, bottomColor, outline);
+      return;
+    }
+    for (const lx of [200, 268]) {
+      drawFillStrokePath(
+        ctx,
+        p2d(`M ${lx} 546 L ${lx + 42} 546 L ${lx + 40} 612 L ${lx + 2} 612 Z`),
+        def.skinTone,
+        outline,
+        4.4
       );
-      drawFillStrokePath(ctx, apronSkirt, accent, outline, 4.8);
-      // Stitched pocket curve
-      drawRoundedRect(ctx, 232, 514, 48, 38, 10, "#d4be9f", outline, 3.2);
-    }
-    return;
-  }
-
-  // Smooth tapered trousers for Raka
-  const pants = p2d(
-    "M 192 490 L 320 490 C 324 532 320 572 314 608 L 268 608 L 261 548 L 251 548 L 244 608 L 198 608 C 192 572 188 532 192 490 Z"
-  );
-  drawFillStrokePath(ctx, pants, bottom, outline);
-  // Soft inner shadow fold
-  ctx.save();
-  ctx.clip(pants);
-  ctx.fillStyle = "rgba(10, 14, 24, 0.24)";
-  ctx.fill(p2d("M 278 486 L 332 486 L 328 618 L 266 618 Z"));
-  ctx.restore();
-}
-
-function drawTorso(
-  ctx: CanvasRenderingContext2D,
-  profile: ChibiCharacterProfile,
-  sideProfile: boolean
-): void {
-  const { top, outer, accent } = profile.outfit;
-  const outline = profile.outlineColor;
-
-  if (sideProfile) {
-    // Hood resting behind Raka's neck collar (distinct hoodie silhouette!)
-    if (profile.outfitStyle === "hoodie_jacket") {
-      const hood = p2d(
-        "M 224 352 C 186 352 178 386 206 404 L 248 394 Z"
+      drawFillStrokePath(
+        ctx,
+        p2d(`M ${lx + 1} 592 L ${lx + 41} 592 L ${lx + 40} 612 L ${lx + 2} 612 Z`),
+        "#f2eee8",
+        outline,
+        3.0
       );
-      drawFillStrokePath(ctx, hood, outer, outline, 5.2);
     }
-
-    // Soft curved neck tucked naturally under chin
-    drawFillStrokePath(
-      ctx,
-      p2d("M 244 344 L 274 344 L 278 378 L 240 378 Z"),
-      profile.skinShadow,
-      outline,
-      4.4
+    const shorts = p2d(
+      "M 192 490 L 320 490 L 322 558 L 266 558 L 259 532 L 253 532 L 246 558 L 190 558 Z"
     );
-
-    // Smooth curved torso profile
-    const body = p2d(
-      "M 218 368 Q 260 356 296 376 C 312 414 312 464 300 502 L 210 502 C 200 462 202 410 218 368 Z"
-    );
-    drawFillStrokePath(ctx, body, outer, outline);
-
-    // Soft cel shading on back edge of jacket/cardigan
-    ctx.save();
-    ctx.clip(body);
-    ctx.fillStyle = "rgba(14, 18, 30, 0.2)";
-    ctx.fill(p2d("M 196 360 L 244 360 L 242 508 L 194 508 Z"));
-    ctx.restore();
-    return;
-  }
-
-  // Front view: subtle neck shadow
-  drawFillStrokePath(
-    ctx,
-    p2d("M 238 346 L 274 346 L 278 378 L 234 378 Z"),
-    profile.skinShadow,
-    outline,
-    4.0
-  );
-
-  // Soft curved shoulder torso
-  const torso = p2d(
-    "M 186 376 C 204 358 308 358 326 376 C 334 422 332 464 326 500 Q 256 510 186 500 C 180 464 178 422 186 376 Z"
-  );
-  drawFillStrokePath(
-    ctx,
-    torso,
-    profile.outfitStyle === "hoodie_jacket" ? outer : top,
-    outline
-  );
-
-  if (profile.outfitStyle === "hoodie_jacket") {
-    // Cozy hoodie collar & heather tee peek
-    const collarV = p2d("M 232 362 Q 256 382 280 362 L 266 394 L 246 394 Z");
-    drawFillStrokePath(ctx, collarV, top, outline, 4.2);
-
-    // Soft cel shading on right side of hoodie
-    ctx.save();
-    ctx.clip(torso);
-    ctx.fillStyle = "rgba(10, 14, 24, 0.22)";
-    ctx.fill(p2d("M 284 356 L 342 356 L 342 512 L 266 512 Z"));
-    ctx.restore();
-
-    // Subtle zipper seam & rounded kangaroo pocket
-    setupStroke(ctx, outline, 3.8);
-    ctx.beginPath();
-    ctx.moveTo(256, 394);
-    ctx.lineTo(256, 502);
-    ctx.stroke();
-
-    if (hasAcc(profile, "pocket")) {
-      const kPocket = p2d("M 210 448 L 302 448 L 308 492 Q 256 498 204 492 Z");
-      drawFillStrokePath(ctx, kPocket, "#2b3a4f", outline, 3.6);
-    }
-
-    // Hoodie cream drawstrings
-    if (hasAcc(profile, "drawstrings")) {
-      setupStroke(ctx, accent, 3.8);
+    drawFillStrokePath(ctx, shorts, bottomColor, outline);
+    if (backView) {
+      setupStroke(ctx, shadeHex(bottomColor, 0.72), 2.8);
       ctx.beginPath();
-      ctx.moveTo(243, 384);
-      ctx.quadraticCurveTo(239, 412, 242, 430);
-      ctx.moveTo(269, 384);
-      ctx.quadraticCurveTo(273, 412, 270, 428);
+      ctx.moveTo(256, 492);
+      ctx.lineTo(256, 532);
       ctx.stroke();
     }
     return;
   }
 
-  if (profile.outfitStyle === "tea_apron") {
-    // Warm cardigan outer panels framing cream blouse & tea-shop apron bib
-    const leftCard = p2d(
-      "M 184 376 C 194 366 212 362 222 366 L 222 502 L 184 500 Z"
-    );
-    const rightCard = p2d(
-      "M 328 376 C 318 366 300 362 290 366 L 290 502 L 328 500 Z"
-    );
-    drawFillStrokePath(ctx, leftCard, outer, outline);
-    drawFillStrokePath(ctx, rightCard, outer, outline);
+  if (bottomStyle === "pleated_skirt") {
+    if (sideProfile) {
+      const skirt = p2d("M 214 488 C 254 484 288 488 298 498 L 314 606 Q 260 618 200 606 Z");
+      drawFillStrokePath(ctx, skirt, bottomColor, outline);
+      ctx.save();
+      ctx.clip(skirt);
+      ctx.fillStyle = "rgba(18, 12, 16, 0.18)";
+      ctx.fill(p2d("M 194 488 L 242 488 L 232 618 L 186 618 Z"));
+      setupStroke(ctx, shadeHex(bottomColor, 0.72), 3.0);
+      for (const px of [234, 258, 282]) {
+        ctx.beginPath();
+        ctx.moveTo(px, 494);
+        ctx.lineTo(px + 6, 610);
+        ctx.stroke();
+      }
+      ctx.restore();
+      return;
+    }
 
-    // Linen apron bib & shoulder straps
-    const bib = p2d("M 224 410 L 288 410 L 296 496 L 216 496 Z");
-    drawFillStrokePath(ctx, bib, accent, outline, 4.4);
-    setupStroke(ctx, accent, 9.0);
-    ctx.beginPath();
-    ctx.moveTo(230, 412);
-    ctx.lineTo(222, 368);
-    ctx.moveTo(282, 412);
-    ctx.lineTo(290, 368);
-    ctx.stroke();
-    setupStroke(ctx, outline, 3.6);
-    ctx.beginPath();
-    ctx.moveTo(226, 412);
-    ctx.lineTo(218, 368);
-    ctx.moveTo(286, 412);
-    ctx.lineTo(294, 368);
-    ctx.stroke();
-
-    // Subtle soft cel shadow under hijab edge on cardigan
+    const skirt = p2d(
+      "M 192 492 L 320 492 C 334 536 342 574 342 606 Q 256 620 170 606 C 170 574 178 536 192 492 Z"
+    );
+    drawFillStrokePath(ctx, skirt, bottomColor, outline);
     ctx.save();
-    ctx.clip(torso);
-    ctx.fillStyle = "rgba(42, 24, 18, 0.14)";
-    ctx.fill(p2d("M 176 356 L 336 356 L 336 410 L 176 410 Z"));
+    ctx.clip(skirt);
+    ctx.fillStyle = "rgba(24, 14, 16, 0.14)";
+    ctx.fill(p2d("M 284 488 L 354 488 L 354 624 L 270 624 Z"));
+    setupStroke(ctx, shadeHex(bottomColor, 0.68), 3.0);
+    for (let i = -3; i <= 3; i++) {
+      const topX = 256 + i * 17;
+      const botX = 256 + i * 24;
+      ctx.beginPath();
+      ctx.moveTo(topX, 494);
+      ctx.lineTo(botX, 612);
+      ctx.stroke();
+    }
+    ctx.restore();
+    setupStroke(ctx, outline);
+    ctx.stroke(skirt);
+    return;
+  }
+
+  // trousers / jeans
+  const isJeans = bottomStyle === "jeans";
+  if (sideProfile) {
+    const leg = p2d(
+      "M 222 492 C 256 486 286 492 292 504 L 288 608 L 234 608 C 224 574 220 532 222 492 Z"
+    );
+    drawFillStrokePath(ctx, leg, bottomColor, outline);
+    ctx.save();
+    ctx.clip(leg);
+    ctx.fillStyle = "rgba(10, 14, 24, 0.2)";
+    ctx.fill(p2d("M 210 490 L 246 490 L 242 620 L 200 620 Z"));
+    if (isJeans) {
+      ctx.fillStyle = shadeHex(bottomColor, 1.24);
+      ctx.fillRect(228, 594, 68, 16);
+    }
     ctx.restore();
     return;
   }
 
-  // Generic outer panels fallback
-  drawFillStrokePath(
-    ctx,
-    p2d("M 182 374 L 228 374 L 230 502 L 182 500 Z"),
-    outer,
-    outline
+  const pants = p2d(
+    "M 192 490 L 320 490 C 324 532 320 572 314 608 L 268 608 L 261 548 L 251 548 L 244 608 L 198 608 C 192 572 188 532 192 490 Z"
   );
-  drawFillStrokePath(
-    ctx,
-    p2d("M 330 374 L 284 374 L 282 502 L 330 500 Z"),
-    outer,
-    outline
-  );
+  drawFillStrokePath(ctx, pants, bottomColor, outline);
+  ctx.save();
+  ctx.clip(pants);
+  ctx.fillStyle = "rgba(10, 14, 24, 0.22)";
+  ctx.fill(p2d("M 278 486 L 332 486 L 328 618 L 266 618 Z"));
+  if (isJeans) {
+    ctx.fillStyle = shadeHex(bottomColor, 1.22);
+    ctx.fillRect(190, 594, 134, 16);
+    setupStroke(ctx, shadeHex(bottomColor, 0.65), 2.2);
+    ctx.beginPath();
+    ctx.moveTo(202, 496);
+    ctx.lineTo(202, 608);
+    ctx.moveTo(310, 496);
+    ctx.lineTo(310, 608);
+    ctx.stroke();
+  }
+  ctx.restore();
+  if (backView) {
+    setupStroke(ctx, shadeHex(bottomColor, 0.7), 2.6);
+    ctx.beginPath();
+    ctx.moveTo(256, 492);
+    ctx.lineTo(256, 548);
+    ctx.stroke();
+    drawRoundedRect(ctx, 206, 502, 32, 26, 4, shadeHex(bottomColor, 0.88), outline, 2.6);
+    drawRoundedRect(ctx, 274, 502, 32, 26, 4, shadeHex(bottomColor, 0.88), outline, 2.6);
+  }
+  setupStroke(ctx, outline);
+  ctx.stroke(pants);
 }
+
+function drawTorsoAndOuter(
+  ctx: CanvasRenderingContext2D,
+  def: CharacterDefinition,
+  outfit: OutfitDefinition,
+  pal: DerivedPalette,
+  sideProfile: boolean,
+  backView: boolean
+): void {
+  const { topStyle, topColor, outerStyle, outerColor, scarfColor, bagStrapColor } = outfit;
+  const { outline, accent } = pal;
+
+  const isLongCoat = outerStyle === "coat_long";
+  const coatBottomY = isLongCoat ? 566 : 502;
+
+  if (sideProfile) {
+    if (topStyle === "hoodie" || outerStyle === "field_jacket") {
+      const hood = p2d("M 224 352 C 186 352 178 386 206 404 L 248 394 Z");
+      drawFillStrokePath(ctx, hood, outerStyle === "none" ? topColor : outerColor, outline, 4.8);
+    }
+    drawFillStrokePath(ctx, p2d("M 244 344 L 274 344 L 278 378 L 240 378 Z"), pal.skinShadow, outline, 4.2);
+
+    const hasOpenOuter =
+      outerStyle === "cardigan" ||
+      outerStyle === "flannel_open" ||
+      outerStyle === "field_jacket" ||
+      outerStyle === "coat_long" ||
+      outerStyle === "denim_jacket" ||
+      outerStyle === "blazer";
+
+    const bodyFill = outerStyle !== "none" ? outerColor : topColor;
+    const body = p2d(
+      `M 218 368 Q 260 356 296 376 C 312 414 314 ${coatBottomY - 38} 302 ${coatBottomY} L 208 ${coatBottomY} C 198 ${coatBottomY - 40} 202 410 218 368 Z`
+    );
+    drawFillStrokePath(ctx, body, bodyFill, outline);
+    ctx.save();
+    ctx.clip(body);
+
+    // Subtle back cel shadow
+    ctx.fillStyle = "rgba(14, 18, 30, 0.2)";
+    ctx.fill(p2d(`M 192 360 L 242 360 L 240 ${coatBottomY + 8} L 190 ${coatBottomY + 8} Z`));
+
+    // Keep plaid flannel & cardigan/jacket details 100% consistent in side profile!
+    if (outerStyle === "flannel_open") {
+      setupStroke(ctx, shadeHex(outerColor, 0.56), 4.2);
+      for (let fy = 384; fy < coatBottomY; fy += 24) {
+        ctx.beginPath();
+        ctx.moveTo(190, fy);
+        ctx.lineTo(318, fy);
+        ctx.stroke();
+      }
+      for (const fx of [214, 238, 262, 286]) {
+        ctx.beginPath();
+        ctx.moveTo(fx, 358);
+        ctx.lineTo(fx, coatBottomY + 8);
+        ctx.stroke();
+      }
+    } else if (outerStyle === "denim_jacket" || outerStyle === "field_jacket") {
+      setupStroke(ctx, shadeHex(outerColor, 0.68), 3.0);
+      ctx.beginPath();
+      ctx.moveTo(206, 412);
+      ctx.lineTo(310, 412);
+      ctx.stroke();
+    } else if (outerStyle === "cardigan") {
+      for (const by of [424, 454, 482]) {
+        drawEllipse(ctx, 284, by, 3.2, 3.2, shadeHex(outerColor, 0.58));
+      }
+    }
+
+    // Inner shirt / blouse front strip visible when wearing an open outer!
+    if (hasOpenOuter) {
+      const innerStrip = p2d(
+        `M 284 366 L 318 372 L 318 ${Math.min(502, coatBottomY)} L 288 ${Math.min(502, coatBottomY)} Z`
+      );
+      drawFillStrokePath(ctx, innerStrip, topColor, outline, 3.6);
+    }
+    ctx.restore();
+
+    // Visible crisp collar peek (blouse_collar / shirt_button) on side profile!
+    if (topStyle === "blouse_collar" || topStyle === "shirt_button") {
+      drawFillStrokePath(
+        ctx,
+        p2d("M 264 360 L 296 368 L 284 388 L 258 374 Z"),
+        topColor,
+        outline,
+        3.4
+      );
+    } else if (outerStyle === "denim_jacket" || outerStyle === "field_jacket" || outerStyle === "coat_long") {
+      drawFillStrokePath(
+        ctx,
+        p2d("M 252 356 L 286 364 L 276 388 L 246 372 Z"),
+        shadeHex(outerColor, 0.9),
+        outline,
+        3.4
+      );
+    }
+    setupStroke(ctx, outline);
+    ctx.stroke(body);
+  } else if (backView) {
+    // Full back torso silhouette
+    const fill = outerStyle !== "none" && outerStyle !== "apron" ? outerColor : topColor;
+    const torso = p2d(
+      `M 184 374 C 204 358 308 358 328 374 C 336 420 336 ${coatBottomY - 30} ${isLongCoat ? 342 : 326} ${coatBottomY} Q 256 ${coatBottomY + 12} ${isLongCoat ? 170 : 186} ${coatBottomY} C 176 ${coatBottomY - 30} 176 420 184 374 Z`
+    );
+    drawFillStrokePath(ctx, torso, fill, outline);
+    ctx.save();
+    ctx.clip(torso);
+    ctx.fillStyle = "rgba(12, 16, 26, 0.16)";
+    ctx.fill(p2d(`M 278 358 L 352 358 L 352 ${coatBottomY + 20} L 266 ${coatBottomY + 20} Z`));
+    if (outerStyle === "flannel_open") {
+      setupStroke(ctx, shadeHex(outerColor, 0.58), 4.5);
+      for (let fy = 386; fy < coatBottomY; fy += 26) {
+        ctx.beginPath();
+        ctx.moveTo(166, fy);
+        ctx.lineTo(346, fy);
+        ctx.stroke();
+      }
+      for (let fx = 200; fx < 328; fx += 28) {
+        ctx.beginPath();
+        ctx.moveTo(fx, 360);
+        ctx.lineTo(fx, coatBottomY + 8);
+        ctx.stroke();
+      }
+    } else if (outerStyle === "field_jacket" || outerStyle === "denim_jacket") {
+      setupStroke(ctx, shadeHex(outerColor, 0.65), 3.4);
+      ctx.beginPath();
+      ctx.moveTo(176, 408);
+      ctx.lineTo(336, 408);
+      ctx.moveTo(222, 408);
+      ctx.lineTo(222, coatBottomY);
+      ctx.moveTo(290, 408);
+      ctx.lineTo(290, coatBottomY);
+      ctx.stroke();
+    } else if (outerStyle === "coat_long") {
+      setupStroke(ctx, shadeHex(outerColor, 0.65), 3.2);
+      ctx.beginPath();
+      ctx.moveTo(256, 480);
+      ctx.lineTo(256, coatBottomY);
+      ctx.stroke();
+    } else if (outerStyle === "apron") {
+      // Apron cross-straps + bow knot tied at back waist
+      setupStroke(ctx, outerColor, 11);
+      ctx.beginPath();
+      ctx.moveTo(214, 368);
+      ctx.lineTo(296, 466);
+      ctx.moveTo(298, 368);
+      ctx.lineTo(216, 466);
+      ctx.stroke();
+      drawRibbonBow(ctx, 256, 466, outerColor, outline, 0.9, 0);
+    }
+    ctx.restore();
+    setupStroke(ctx, outline);
+    ctx.stroke(torso);
+
+    // Back collar / hood drape
+    if (topStyle === "hoodie") {
+      const hood = p2d("M 206 364 Q 256 420 306 364 Q 256 352 206 364 Z");
+      drawFillStrokePath(ctx, hood, outerStyle !== "none" ? outerColor : topColor, outline, 4.6);
+    } else if (outerStyle === "field_jacket" || outerStyle === "coat_long" || outerStyle === "denim_jacket" || outerStyle === "blazer") {
+      drawFillStrokePath(
+        ctx,
+        p2d("M 218 358 L 294 358 L 288 378 L 224 378 Z"),
+        shadeHex(outerColor, 0.85),
+        outline,
+        4.0
+      );
+    }
+  } else {
+    // Front view
+    drawFillStrokePath(ctx, p2d("M 238 346 L 274 346 L 278 378 L 234 378 Z"), pal.skinShadow, outline, 4.0);
+
+    const torso = p2d(
+      "M 186 376 C 204 358 308 358 326 376 C 334 422 332 464 326 500 Q 256 510 186 500 C 180 464 178 422 186 376 Z"
+    );
+    drawFillStrokePath(ctx, torso, topColor, outline);
+
+    // Top details (blouse_collar, crewneck_tee, shirt_button, sweater_knit, hoodie, kurta)
+    ctx.save();
+    ctx.clip(torso);
+    if (topStyle === "sweater_knit") {
+      setupStroke(ctx, shadeHex(topColor, 0.86), 2.8);
+      for (let kx = 200; kx <= 312; kx += 16) {
+        ctx.beginPath();
+        ctx.moveTo(kx, 372);
+        ctx.lineTo(kx, 502);
+        ctx.stroke();
+      }
+    } else if (topStyle === "shirt_button" || topStyle === "kurta") {
+      setupStroke(ctx, shadeHex(topColor, 0.72), 2.6);
+      ctx.beginPath();
+      ctx.moveTo(256, 372);
+      ctx.lineTo(256, topStyle === "kurta" ? 446 : 500);
+      ctx.stroke();
+      for (const by of [394, 418, 442]) {
+        drawEllipse(ctx, 256, by, 3.0, 3.0, shadeHex(topColor, 0.62));
+      }
+    } else if (topStyle === "hoodie") {
+      setupStroke(ctx, outline, 3.6);
+      ctx.beginPath();
+      ctx.moveTo(256, 392);
+      ctx.lineTo(256, 500);
+      ctx.stroke();
+      drawFillStrokePath(
+        ctx,
+        p2d("M 210 448 L 302 448 L 308 492 Q 256 498 204 492 Z"),
+        shadeHex(topColor, 0.86),
+        outline,
+        3.4
+      );
+      setupStroke(ctx, accent, 3.6);
+      ctx.beginPath();
+      ctx.moveTo(243, 384);
+      ctx.quadraticCurveTo(239, 410, 242, 428);
+      ctx.moveTo(269, 384);
+      ctx.quadraticCurveTo(273, 410, 270, 426);
+      ctx.stroke();
+    }
+    ctx.restore();
+    setupStroke(ctx, outline);
+    ctx.stroke(torso);
+
+    // Neat blouse collar or crewneck rim
+    if (topStyle === "blouse_collar" || topStyle === "shirt_button") {
+      drawFillStrokePath(ctx, p2d("M 230 364 L 256 382 L 240 392 L 222 374 Z"), topColor, outline, 3.6);
+      drawFillStrokePath(ctx, p2d("M 282 364 L 256 382 L 272 392 L 290 374 Z"), topColor, outline, 3.6);
+    } else if (topStyle === "crewneck_tee") {
+      setupStroke(ctx, shadeHex(topColor, 0.7), 3.6);
+      ctx.beginPath();
+      ctx.arc(256, 358, 22, 0.15 * Math.PI, 0.85 * Math.PI);
+      ctx.stroke();
+    } else if (topStyle === "sweater_knit") {
+      drawRoundedRect(ctx, 232, 356, 48, 20, 8, shadeHex(topColor, 0.94), outline, 3.8);
+    }
+
+    // Outer layer overlays
+    if (outerStyle === "cardigan") {
+      drawFillStrokePath(
+        ctx,
+        p2d("M 184 374 C 194 364 218 360 228 364 L 226 502 L 184 500 Z"),
+        outerColor,
+        outline,
+        5.0
+      );
+      drawFillStrokePath(
+        ctx,
+        p2d("M 328 374 C 318 364 294 360 284 364 L 286 502 L 328 500 Z"),
+        outerColor,
+        outline,
+        5.0
+      );
+      for (const by of [422, 452, 480]) {
+        drawEllipse(ctx, 217, by, 3.2, 3.2, shadeHex(outerColor, 0.6));
+      }
+    } else if (outerStyle === "field_jacket") {
+      const leftJ = p2d("M 182 372 C 194 360 224 358 234 366 L 234 506 L 182 504 Z");
+      const rightJ = p2d("M 330 372 C 318 360 288 358 278 366 L 278 506 L 330 504 Z");
+      drawFillStrokePath(ctx, leftJ, outerColor, outline, 5.0);
+      drawFillStrokePath(ctx, rightJ, outerColor, outline, 5.0);
+      // Utility flap pockets
+      drawRoundedRect(ctx, 190, 444, 34, 28, 4, shadeHex(outerColor, 0.88), outline, 3.0);
+      drawRoundedRect(ctx, 288, 444, 34, 28, 4, shadeHex(outerColor, 0.88), outline, 3.0);
+      // High collar flaps
+      drawFillStrokePath(ctx, p2d("M 218 358 L 242 366 L 232 390 L 210 374 Z"), shadeHex(outerColor, 0.84), outline, 3.6);
+      drawFillStrokePath(ctx, p2d("M 294 358 L 270 366 L 280 390 L 302 374 Z"), shadeHex(outerColor, 0.84), outline, 3.6);
+    } else if (outerStyle === "coat_long") {
+      const leftC = p2d("M 180 372 C 194 358 228 358 238 368 L 238 566 L 170 564 Z");
+      const rightC = p2d("M 332 372 C 318 358 284 358 274 368 L 274 566 L 342 564 Z");
+      drawFillStrokePath(ctx, leftC, outerColor, outline, 5.0);
+      drawFillStrokePath(ctx, rightC, outerColor, outline, 5.0);
+      // Tailored lapels
+      drawFillStrokePath(ctx, p2d("M 222 360 L 242 382 L 228 424 L 204 396 Z"), shadeHex(outerColor, 0.9), outline, 3.6);
+      drawFillStrokePath(ctx, p2d("M 290 360 L 270 382 L 284 424 L 308 396 Z"), shadeHex(outerColor, 0.9), outline, 3.6);
+    } else if (outerStyle === "flannel_open") {
+      const drawPanel = (p: Path2D) => {
+        drawFillStrokePath(ctx, p, outerColor, outline, 5.0);
+        ctx.save();
+        ctx.clip(p);
+        setupStroke(ctx, shadeHex(outerColor, 0.56), 4.2);
+        for (let fy = 384; fy < 504; fy += 24) {
+          ctx.beginPath();
+          ctx.moveTo(174, fy);
+          ctx.lineTo(340, fy);
+          ctx.stroke();
+        }
+        for (const fx of [198, 222, 290, 314]) {
+          ctx.beginPath();
+          ctx.moveTo(fx, 360);
+          ctx.lineTo(fx, 506);
+          ctx.stroke();
+        }
+        ctx.restore();
+        setupStroke(ctx, outline, 4.6);
+        ctx.stroke(p);
+      };
+      drawPanel(p2d("M 182 374 C 194 364 222 360 232 366 L 232 504 L 182 502 Z"));
+      drawPanel(p2d("M 330 374 C 318 364 290 360 280 366 L 280 504 L 330 502 Z"));
+    } else if (outerStyle === "denim_jacket") {
+      const leftD = p2d("M 182 372 C 196 360 226 358 234 366 L 234 498 L 182 496 Z");
+      const rightD = p2d("M 330 372 C 316 360 286 358 278 366 L 278 498 L 330 496 Z");
+      drawFillStrokePath(ctx, leftD, outerColor, outline, 5.0);
+      drawFillStrokePath(ctx, rightD, outerColor, outline, 5.0);
+      setupStroke(ctx, shadeHex(outerColor, 0.65), 2.8);
+      ctx.beginPath();
+      ctx.moveTo(192, 414);
+      ctx.lineTo(226, 414);
+      ctx.moveTo(286, 414);
+      ctx.lineTo(320, 414);
+      ctx.stroke();
+      for (const by of [396, 428, 460]) {
+        drawEllipse(ctx, 226, by, 3.0, 3.0, "#dcd6c8", outline, 1.8);
+      }
+      drawFillStrokePath(ctx, p2d("M 218 358 L 240 366 L 228 386 L 208 370 Z"), shadeHex(outerColor, 1.12), outline, 3.4);
+      drawFillStrokePath(ctx, p2d("M 294 358 L 272 366 L 284 386 L 304 370 Z"), shadeHex(outerColor, 1.12), outline, 3.4);
+    } else if (outerStyle === "blazer") {
+      const leftB = p2d("M 182 372 C 196 360 228 358 242 368 L 254 504 L 182 500 Z");
+      const rightB = p2d("M 330 372 C 316 360 284 358 270 368 L 258 504 L 330 500 Z");
+      drawFillStrokePath(ctx, leftB, outerColor, outline, 5.0);
+      drawFillStrokePath(ctx, rightB, outerColor, outline, 5.0);
+      drawFillStrokePath(ctx, p2d("M 224 360 L 248 398 L 234 428 L 206 386 Z"), shadeHex(outerColor, 0.85), outline, 3.6);
+      drawFillStrokePath(ctx, p2d("M 288 360 L 264 398 L 278 428 L 306 386 Z"), shadeHex(outerColor, 0.85), outline, 3.6);
+    } else if (outerStyle === "apron") {
+      const bib = p2d("M 218 408 L 294 408 L 308 564 Q 256 574 204 564 Z");
+      drawFillStrokePath(ctx, bib, outerColor, outline, 4.4);
+      setupStroke(ctx, outerColor, 9.0);
+      ctx.beginPath();
+      ctx.moveTo(226, 410);
+      ctx.lineTo(218, 368);
+      ctx.moveTo(286, 410);
+      ctx.lineTo(294, 368);
+      ctx.stroke();
+      drawRoundedRect(ctx, 232, 488, 48, 38, 8, shadeHex(outerColor, 0.88), outline, 3.0);
+    }
+  }
+
+  // Optional diagonal crossbody bag strap
+  if (bagStrapColor) {
+    setupStroke(ctx, bagStrapColor, sideProfile ? 13 : 14);
+    ctx.beginPath();
+    if (sideProfile) {
+      ctx.moveTo(234, 364);
+      ctx.lineTo(276, 496);
+    } else if (backView) {
+      ctx.moveTo(298, 362);
+      ctx.lineTo(192, 496);
+    } else {
+      ctx.moveTo(214, 362);
+      ctx.lineTo(318, 496);
+    }
+    ctx.stroke();
+    setupStroke(ctx, outline, 2.8);
+    ctx.stroke();
+  }
+
+  // Optional cozy scarf around neck (+ hanging tail)
+  if (scarfColor) {
+    if (backView) {
+      drawFillStrokePath(
+        ctx,
+        p2d("M 212 350 Q 256 368 300 350 L 308 386 Q 256 404 204 386 Z"),
+        scarfColor,
+        outline,
+        4.4
+      );
+      drawFillStrokePath(
+        ctx,
+        p2d("M 268 382 L 298 378 L 304 440 L 274 444 Z"),
+        shadeHex(scarfColor, 0.88),
+        outline,
+        4.0
+      );
+    } else if (sideProfile) {
+      drawFillStrokePath(
+        ctx,
+        p2d("M 224 348 Q 268 360 302 354 L 302 388 Q 258 398 220 384 Z"),
+        scarfColor,
+        outline,
+        4.4
+      );
+      drawFillStrokePath(
+        ctx,
+        p2d("M 278 382 L 302 382 L 308 446 L 284 446 Z"),
+        scarfColor,
+        outline,
+        4.0
+      );
+    } else {
+      drawFillStrokePath(
+        ctx,
+        p2d("M 206 350 Q 256 372 306 350 L 314 388 Q 256 410 198 388 Z"),
+        scarfColor,
+        outline,
+        4.4
+      );
+      drawFillStrokePath(
+        ctx,
+        p2d("M 262 388 L 294 384 L 300 456 L 268 458 Z"),
+        scarfColor,
+        outline,
+        4.0
+      );
+      setupStroke(ctx, shadeHex(scarfColor, 0.7), 2.8);
+      ctx.beginPath();
+      ctx.moveTo(270, 444);
+      ctx.lineTo(298, 444);
+      ctx.stroke();
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Held Props (Teacup, Radio, Sketchbook, Umbrella, Phone, Cold Coffee)
+// ---------------------------------------------------------------------------
 
 function drawTeacupFront(
   ctx: CanvasRenderingContext2D,
@@ -1147,73 +1981,212 @@ function drawTeacupFront(
 ): void {
   const cupTopY = cupBottomY - 46;
   const cupHalfW = 30;
-  // Warm cream ceramic saucer
   drawEllipse(ctx, cx, cupBottomY + 2, 39, 10, "#f5ebe0", outline, 4.2);
-  // Curved mug handle on right side
   setupStroke(ctx, "#8c5742", 5.2);
   ctx.beginPath();
   ctx.arc(cx + cupHalfW + 1, cupTopY + 22, 10, -Math.PI * 0.45, Math.PI * 0.45);
   ctx.stroke();
-  setupStroke(ctx, outline, 2.2);
-  ctx.beginPath();
-  ctx.arc(cx + cupHalfW + 1, cupTopY + 22, 12.2, -Math.PI * 0.42, Math.PI * 0.42);
-  ctx.stroke();
-  // Ceramic mug body (warm cream stoneware with sage glaze stripe)
   const mug = p2d(
     `M ${cx - cupHalfW} ${cupTopY} L ${cx + cupHalfW} ${cupTopY} C ${cx + cupHalfW} ${cupBottomY - 12} ${cx + 21} ${cupBottomY} ${cx} ${cupBottomY} C ${cx - 21} ${cupBottomY} ${cx - cupHalfW} ${cupBottomY - 12} ${cx - cupHalfW} ${cupTopY} Z`
   );
   drawFillStrokePath(ctx, mug, "#efe2cf", outline, 4.6);
-  // Warm amber tea surface inside rim
   drawEllipse(ctx, cx, cupTopY, cupHalfW, 8.2, "#b56a3b", outline, 3.8);
-  // Subtle cream rim glint & sage ceramic decorative band
   ctx.save();
   ctx.clip(mug);
   ctx.fillStyle = "#c98b5b";
   ctx.fillRect(cx - cupHalfW - 2, cupTopY + 14, cupHalfW * 2 + 4, 12);
-  ctx.fillStyle = "rgba(255, 252, 246, 0.35)";
-  ctx.fillRect(cx - cupHalfW + 6, cupTopY + 4, 9, 34);
   ctx.restore();
   setupStroke(ctx, outline, 4.4);
   ctx.stroke(mug);
-  // Soft highlight sheen on ceramic front
   drawEllipse(ctx, cx - 15, cupTopY + 22, 3.4, 8.5, "rgba(255,255,255,0.68)");
 
-  // 3 delicate painted steam wisps rising clearly above the warm cup
   ctx.save();
-  ctx.lineCap = "round";
   ctx.globalAlpha = 0.72;
-  setupStroke(ctx, "#fffaf0", 3.6);
-  // Left wisp
+  setupStroke(ctx, "#fffaf0", 3.4);
   ctx.beginPath();
   ctx.moveTo(cx - 14, cupTopY - 12);
   ctx.bezierCurveTo(cx - 22, cupTopY - 26, cx - 6, cupTopY - 36, cx - 14, cupTopY - 50);
-  // Center taller wisp
   ctx.moveTo(cx + 1, cupTopY - 14);
   ctx.bezierCurveTo(cx + 10, cupTopY - 30, cx - 8, cupTopY - 42, cx + 2, cupTopY - 58);
-  // Right wisp
   ctx.moveTo(cx + 16, cupTopY - 11);
   ctx.bezierCurveTo(cx + 24, cupTopY - 24, cx + 10, cupTopY - 34, cx + 18, cupTopY - 46);
   ctx.stroke();
   ctx.restore();
 }
 
+function drawColdCoffee(
+  ctx: CanvasRenderingContext2D,
+  outline: string,
+  cx: number,
+  bottomY: number
+): void {
+  const topY = bottomY - 56;
+  // Straw
+  setupStroke(ctx, "#523222", 6.2);
+  ctx.beginPath();
+  ctx.moveTo(cx + 4, topY + 6);
+  ctx.lineTo(cx + 16, topY - 24);
+  ctx.stroke();
+  // Clear plastic tapered cup (es kopi susu!)
+  const cup = p2d(
+    `M ${cx - 22} ${topY} L ${cx + 22} ${topY} L ${cx + 16} ${bottomY} L ${cx - 16} ${bottomY} Z`
+  );
+  drawFillStrokePath(ctx, cup, "#e8d2b8", outline, 4.2);
+  ctx.save();
+  ctx.clip(cup);
+  const g = ctx.createLinearGradient(0, topY, 0, bottomY);
+  g.addColorStop(0.0, "#4a2818");
+  g.addColorStop(0.45, "#9c6d48");
+  g.addColorStop(1.0, "#f0dfc8");
+  ctx.fillStyle = g;
+  ctx.fillRect(cx - 24, topY + 8, 48, 52);
+  // Ice cubes
+  ctx.fillStyle = "rgba(255,255,255,0.45)";
+  ctx.fillRect(cx - 10, topY + 12, 10, 9);
+  ctx.fillRect(cx + 2, topY + 16, 9, 9);
+  ctx.restore();
+  setupStroke(ctx, outline, 4.0);
+  ctx.stroke(cup);
+  // Dome lid
+  drawFillStrokePath(
+    ctx,
+    p2d(`M ${cx - 25} ${topY + 2} Q ${cx} ${topY - 20} ${cx + 25} ${topY + 2} Z`),
+    "rgba(240, 248, 255, 0.72)",
+    outline,
+    3.4
+  );
+}
+
+function drawPhone(ctx: CanvasRenderingContext2D, outline: string, cx: number, cy: number): void {
+  drawRoundedRect(ctx, cx - 18, cy - 30, 36, 60, 7, "#1b2130", outline, 4.2);
+  ctx.save();
+  const sGrad = ctx.createLinearGradient(cx, cy - 24, cx, cy + 24);
+  sGrad.addColorStop(0.0, "#9be0ff");
+  sGrad.addColorStop(1.0, "#3d6aa3");
+  drawRoundedRect(ctx, cx - 13, cy - 24, 26, 48, 3, "#6db4e8", outline, 1.8);
+  ctx.fillStyle = sGrad;
+  ctx.fillRect(cx - 12, cy - 23, 24, 46);
+  // Subtle diegetic clock/message lines
+  ctx.fillStyle = "rgba(255,255,255,0.85)";
+  ctx.fillRect(cx - 7, cy - 17, 14, 4);
+  ctx.fillStyle = "rgba(255,255,255,0.58)";
+  ctx.fillRect(cx - 9, cy - 6, 18, 5);
+  ctx.fillRect(cx - 9, cy + 3, 14, 5);
+  ctx.restore();
+}
+
+/**
+ * Clearly recognizable OPEN rain umbrella held over shoulder/head
+ * (rendered cleanly in front, side, AND back views!).
+ */
+function drawOpenUmbrella(
+  ctx: CanvasRenderingContext2D,
+  outline: string,
+  handX: number,
+  handY: number,
+  domeCx: number,
+  domeY: number,
+  domeHalfW = 132
+): void {
+  const domeTopY = Math.max(16, domeY - 72);
+  // Shaft going smoothly up into canopy
+  setupStroke(ctx, outline, 7.5);
+  ctx.beginPath();
+  ctx.moveTo(handX, handY + 24);
+  ctx.lineTo(domeCx, domeTopY + 4);
+  ctx.stroke();
+  setupStroke(ctx, "#d8dee8", 2.8);
+  ctx.stroke();
+  // Wooden J-handle
+  setupStroke(ctx, "#7a4e32", 6.0);
+  ctx.beginPath();
+  ctx.moveTo(handX, handY + 6);
+  ctx.lineTo(handX, handY + 26);
+  ctx.arc(handX - 9, handY + 26, 9, 0, Math.PI);
+  ctx.stroke();
+
+  // Wide curved slate-navy umbrella canopy dome
+  const canopy = p2d(
+    `M ${domeCx - domeHalfW} ${domeY} ` +
+      `C ${domeCx - domeHalfW} ${domeTopY - 8}, ${domeCx + domeHalfW} ${domeTopY - 8}, ${domeCx + domeHalfW} ${domeY} ` +
+      `Q ${domeCx + domeHalfW * 0.66} ${domeY - 14}, ${domeCx + domeHalfW * 0.33} ${domeY} ` +
+      `Q ${domeCx} ${domeY - 14}, ${domeCx - domeHalfW * 0.33} ${domeY} ` +
+      `Q ${domeCx - domeHalfW * 0.66} ${domeY - 14}, ${domeCx - domeHalfW} ${domeY} Z`
+  );
+  drawFillStrokePath(ctx, canopy, "#345073", outline, 5.2);
+  setupStroke(ctx, "#52739c", 2.8);
+  ctx.beginPath();
+  ctx.moveTo(domeCx, domeTopY + 6);
+  ctx.quadraticCurveTo(domeCx - domeHalfW * 0.34, (domeTopY + domeY) * 0.5, domeCx - domeHalfW * 0.33, domeY);
+  ctx.moveTo(domeCx, domeTopY + 6);
+  ctx.quadraticCurveTo(domeCx + domeHalfW * 0.34, (domeTopY + domeY) * 0.5, domeCx + domeHalfW * 0.33, domeY);
+  ctx.stroke();
+  // Top ferrule tip
+  setupStroke(ctx, outline, 4.8);
+  ctx.beginPath();
+  ctx.moveTo(domeCx, domeTopY + 4);
+  ctx.lineTo(domeCx, Math.max(4, domeTopY - 12));
+  ctx.stroke();
+}
+
 function drawArmsAndProp(
   ctx: CanvasRenderingContext2D,
-  profile: ChibiCharacterProfile,
-  expression: ChibiExpression,
-  prop: ChibiProp,
-  sideProfile: boolean
+  def: CharacterDefinition,
+  outfit: OutfitDefinition,
+  pal: DerivedPalette,
+  expression: CharacterExpression,
+  prop: LegacyProp,
+  armPose: ArmPose,
+  sideProfile: boolean,
+  backView: boolean
 ): void {
-  const sleeveColor = profile.outfit.outer;
-  const outline = profile.outlineColor;
+  const sleeveColor =
+    outfit.outerStyle !== "none" && outfit.outerStyle !== "apron"
+      ? outfit.outerColor
+      : outfit.topColor;
+  const outline = pal.outline;
+  const isUmbrella = prop === "umbrella";
+
+  if (backView) {
+    const leftArm =
+      expression === "berkacak_pinggang"
+        ? p2d("M 184 384 C 142 406 118 430 120 448 C 122 466 150 482 184 494 L 194 472 C 166 462 150 450 152 444 C 154 434 172 420 196 406 Z")
+        : armPose === "run_swing"
+          ? p2d("M 186 382 C 146 402 128 438 142 478 L 166 468 C 158 438 168 416 198 400 Z")
+          : p2d("M 186 380 C 162 414 156 458 164 492 L 190 488 C 186 456 188 424 196 396 Z");
+    const rightArm =
+      expression === "berkacak_pinggang"
+        ? p2d("M 328 384 C 370 406 394 430 392 448 C 390 466 362 482 328 494 L 318 472 C 346 462 362 450 360 444 C 358 434 340 420 316 406 Z")
+        : isUmbrella
+          ? p2d("M 326 382 C 362 396 378 418 358 446 L 336 436 C 348 418 338 408 314 398 Z")
+          : p2d("M 326 380 C 350 414 356 458 348 492 L 322 488 C 326 456 324 424 316 396 Z");
+    drawFillStrokePath(ctx, leftArm, sleeveColor, outline, 5.2);
+    drawFillStrokePath(ctx, rightArm, sleeveColor, outline, 5.2);
+    return;
+  }
 
   if (sideProfile) {
-    // Organic gently bent sleeve resting smoothly near hip/pocket
-    const arm = p2d(
-      "M 244 388 C 228 422 232 466 254 490 L 274 480 C 260 458 260 426 268 396 Z"
-    );
-    drawFillStrokePath(ctx, arm, sleeveColor, outline, 5.4);
-    drawEllipse(ctx, 265, 492, 13, 12, profile.skinTone, outline, 4.6);
+    const arm =
+      armPose === "run_swing"
+        ? p2d("M 244 386 C 216 418 228 456 266 472 L 280 450 C 254 438 250 418 266 396 Z")
+        : isUmbrella
+          ? p2d("M 244 388 C 258 408 278 420 302 426 L 298 448 C 266 442 246 426 236 400 Z")
+          : armPose === "hand_reach"
+            ? p2d("M 246 388 C 276 398 308 402 332 398 L 332 420 C 302 426 268 422 242 408 Z")
+            : p2d("M 244 388 C 228 422 232 466 254 490 L 274 480 C 260 458 260 426 268 396 Z");
+    drawFillStrokePath(ctx, arm, sleeveColor, outline, 5.2);
+    if (isUmbrella) {
+      drawEllipse(ctx, 304, 438, 13, 12, def.skinTone, outline, 4.4);
+    } else if (armPose === "hand_reach") {
+      drawEllipse(ctx, 336, 408, 13, 11.5, def.skinTone, outline, 4.4);
+    } else {
+      drawEllipse(ctx, 265, armPose === "run_swing" ? 462 : 492, 13, 12, def.skinTone, outline, 4.4);
+    }
+    if (prop === "phone") {
+      drawPhone(ctx, outline, 294, 468);
+    } else if (prop === "cold_coffee") {
+      drawColdCoffee(ctx, outline, 294, 492);
+    }
     return;
   }
 
@@ -1224,56 +2197,81 @@ function drawArmsAndProp(
     const rightArm = p2d(
       "M 324 386 C 366 408 394 428 394 446 C 394 464 364 482 326 496 L 314 474 C 346 462 362 450 360 444 C 358 434 338 420 312 406 Z"
     );
-    drawFillStrokePath(ctx, leftArm, sleeveColor, outline, 5.4);
-    drawFillStrokePath(ctx, rightArm, sleeveColor, outline, 5.4);
-    drawEllipse(ctx, 192, 488, 14, 12, profile.skinTone, outline, 4.6);
-    drawEllipse(ctx, 320, 488, 14, 12, profile.skinTone, outline, 4.6);
+    drawFillStrokePath(ctx, leftArm, sleeveColor, outline, 5.2);
+    drawFillStrokePath(ctx, rightArm, sleeveColor, outline, 5.2);
+    drawEllipse(ctx, 192, 488, 14, 12, def.skinTone, outline, 4.4);
+    drawEllipse(ctx, 320, 488, 14, 12, def.skinTone, outline, 4.4);
     return;
   }
 
-  // Offset teacup slightly right-of-center on chest so it sits cleanly past hijab tail
   const isTeacup = prop === "teacup" || prop === "tea_cup";
-  const cupCx = 266;
-  const cupBottomY = 486;
+  if (prop === "none" && armPose === "hands_down") {
+    drawFillStrokePath(ctx, p2d("M 186 380 C 164 416 158 460 166 496 L 190 492 C 186 458 188 424 198 398 Z"), sleeveColor, outline, 5.2);
+    drawFillStrokePath(ctx, p2d("M 326 380 C 348 416 354 460 346 496 L 322 492 C 326 458 324 424 314 398 Z"), sleeveColor, outline, 5.2);
+    drawEllipse(ctx, 178, 496, 13, 11.5, def.skinTone, outline, 4.4);
+    drawEllipse(ctx, 334, 496, 13, 11.5, def.skinTone, outline, 4.4);
+    return;
+  }
+  if (prop === "none" && armPose === "crossed") {
+    drawFillStrokePath(ctx, p2d("M 186 384 C 146 416 150 452 246 456 L 246 434 C 184 432 184 414 200 402 Z"), sleeveColor, outline, 5.2);
+    drawFillStrokePath(ctx, p2d("M 326 384 C 366 416 362 452 264 458 L 264 436 C 328 434 328 414 312 402 Z"), sleeveColor, outline, 5.2);
+    drawEllipse(ctx, 248, 446, 12.5, 11, def.skinTone, outline, 4.2);
+    drawEllipse(ctx, 266, 446, 12.5, 11, def.skinTone, outline, 4.2);
+    return;
+  }
+  if (prop === "none" && armPose === "hands_chest") {
+    drawFillStrokePath(ctx, p2d("M 186 386 C 148 416 154 446 232 436 L 230 414 C 184 418 182 406 200 398 Z"), sleeveColor, outline, 5.2);
+    drawFillStrokePath(ctx, p2d("M 326 386 C 364 416 358 446 280 436 L 282 414 C 328 418 330 406 312 398 Z"), sleeveColor, outline, 5.2);
+    drawEllipse(ctx, 236, 424, 13, 11.5, def.skinTone, outline, 4.2);
+    drawEllipse(ctx, 276, 424, 13, 11.5, def.skinTone, outline, 4.2);
+    return;
+  }
+  if (prop === "none" && armPose === "hand_reach") {
+    drawFillStrokePath(ctx, p2d("M 186 380 C 164 416 158 460 166 496 L 190 492 C 186 458 188 424 198 398 Z"), sleeveColor, outline, 5.2);
+    drawFillStrokePath(ctx, p2d("M 324 382 C 366 392 396 388 416 376 L 410 398 C 384 412 350 414 316 402 Z"), sleeveColor, outline, 5.2);
+    drawEllipse(ctx, 178, 496, 13, 11.5, def.skinTone, outline, 4.4);
+    drawEllipse(ctx, 418, 386, 13.5, 11.5, def.skinTone, outline, 4.4);
+    return;
+  }
+  if (isUmbrella) {
+    drawFillStrokePath(ctx, p2d("M 186 380 C 164 416 158 460 166 496 L 190 492 C 186 458 188 424 198 398 Z"), sleeveColor, outline, 5.2);
+    drawFillStrokePath(ctx, p2d("M 326 382 C 368 402 380 426 358 450 L 336 440 C 348 424 340 412 314 398 Z"), sleeveColor, outline, 5.2);
+    drawEllipse(ctx, 178, 496, 13, 11.5, def.skinTone, outline, 4.4);
+    drawEllipse(ctx, 352, 444, 13.5, 11.5, def.skinTone, outline, 4.4);
+    return;
+  }
 
-  // Smooth rounded organically curving arms hugging waist / heldProp
   const leftArm = isTeacup
     ? p2d("M 186 388 C 140 422 146 476 226 488 L 232 462 C 180 454 176 432 200 412 Z")
     : p2d("M 186 382 C 138 414 140 462 214 474 L 222 448 C 174 442 174 422 200 404 Z");
   const rightArm = isTeacup
     ? p2d("M 326 388 C 374 422 368 476 304 488 L 298 462 C 342 454 342 432 316 412 Z")
     : p2d("M 326 382 C 374 414 372 462 298 474 L 290 448 C 338 442 338 422 312 404 Z");
-  drawFillStrokePath(ctx, leftArm, sleeveColor, outline, 5.4);
-  drawFillStrokePath(ctx, rightArm, sleeveColor, outline, 5.4);
+  drawFillStrokePath(ctx, leftArm, sleeveColor, outline, 5.2);
+  drawFillStrokePath(ctx, rightArm, sleeveColor, outline, 5.2);
 
   if (isTeacup) {
-    drawTeacupFront(ctx, outline, cupCx, cupBottomY);
-    // Both holding hands clearly cradling the warm mug in front of hijab drape
-    drawEllipse(ctx, cupCx - 34, cupBottomY - 12, 13.5, 11.5, profile.skinTone, outline, 4.6);
-    drawEllipse(ctx, cupCx + 36, cupBottomY - 12, 13.5, 11.5, profile.skinTone, outline, 4.6);
+    drawTeacupFront(ctx, outline, 266, 486);
+    drawEllipse(ctx, 232, 474, 13.5, 11.5, def.skinTone, outline, 4.4);
+    drawEllipse(ctx, 302, 474, 13.5, 11.5, def.skinTone, outline, 4.4);
     return;
   }
 
   if (prop === "radio") {
-    // Vintage portable amber-dial radio (key recurring motif for Episode 1!)
-    // Telescoping antenna angled neatly behind radio
     setupStroke(ctx, "#cfd8e4", 3.4);
     ctx.beginPath();
     ctx.moveTo(276, 432);
     ctx.lineTo(298, 392);
     ctx.stroke();
     drawEllipse(ctx, 298, 391, 3.5, 3.5, "#ffd07a", outline, 2.2);
-    // Carrying handle loop
-    setupStroke(ctx, outline, 4.6);
+    setupStroke(ctx, outline, 4.4);
     ctx.beginPath();
     ctx.moveTo(230, 432);
     ctx.lineTo(230, 418);
     ctx.lineTo(282, 418);
     ctx.lineTo(282, 432);
     ctx.stroke();
-    // Wooden/bakelite vintage body
     drawRoundedRect(ctx, 214, 432, 84, 52, 9, "#6e4732", outline, 4.4);
-    // Speaker grille slats on left
     setupStroke(ctx, "#2c1a12", 2.8);
     for (let gy = 444; gy <= 472; gy += 7) {
       ctx.beginPath();
@@ -1281,84 +2279,54 @@ function drawArmsAndProp(
       ctx.lineTo(254, gy);
       ctx.stroke();
     }
-    // Warm amber glowing frequency dial on right
     drawRoundedRect(ctx, 262, 442, 28, 18, 3, "#ffbc52", outline, 3.0);
     setupStroke(ctx, "#c8463e", 2.0);
     ctx.beginPath();
     ctx.moveTo(274, 444);
     ctx.lineTo(274, 458);
     ctx.stroke();
-    // Tuning knob
     drawEllipse(ctx, 276, 471, 6.2, 6.2, "#d8c4a8", outline, 2.8);
   } else if (prop === "sketchbook") {
-    // Cozy linen-bound sketchbook with pencil tucked diagonally
     drawRoundedRect(ctx, 220, 424, 72, 62, 7, "#efe3cf", outline, 4.4);
     drawRoundedRect(ctx, 220, 424, 14, 62, 4, "#8ea393", outline, 4.0);
-    // Subtle stitched binding lines
-    setupStroke(ctx, "#b8a084", 2.4);
-    ctx.beginPath();
-    ctx.moveTo(246, 444);
-    ctx.lineTo(280, 444);
-    ctx.moveTo(246, 456);
-    ctx.lineTo(274, 456);
-    ctx.stroke();
-    // Cute wooden pencil tucked at top-right
     ctx.save();
     ctx.translate(278, 434);
     ctx.rotate(0.45);
     drawRoundedRect(ctx, -4, -22, 8, 42, 2, "#f4b942", outline, 2.8);
     ctx.restore();
-  } else if (prop === "umbrella") {
-    // Compact folded umbrella resting vertically inside hands
-    setupStroke(ctx, outline, 4.2);
-    // J-hook wooden handle
-    ctx.beginPath();
-    ctx.moveTo(256, 466);
-    ctx.lineTo(256, 488);
-    ctx.arc(246, 488, 10, 0, Math.PI);
-    ctx.stroke();
-    // Canopy cone wrapped snugly
-    const canopy = p2d(
-      "M 244 468 L 256 368 L 268 468 Z"
-    );
-    drawFillStrokePath(ctx, canopy, "#4d6784", outline, 4.2);
-    // Umbrella strap band
-    drawRoundedRect(ctx, 246, 434, 20, 8, 3, "#e8c468", outline, 3.0);
-    // Tip ferrule
-    setupStroke(ctx, outline, 4.2);
-    ctx.beginPath();
-    ctx.moveTo(256, 368);
-    ctx.lineTo(256, 354);
-    ctx.stroke();
+  } else if (prop === "phone") {
+    drawPhone(ctx, outline, 256, 454);
+  } else if (prop === "cold_coffee") {
+    drawColdCoffee(ctx, outline, 256, 482);
   } else if (prop === "coffee_cup") {
-    const cup = p2d("M 238 434 L 274 434 L 270 482 L 242 482 Z");
-    drawFillStrokePath(ctx, cup, "#f6eadb", outline, 4.4);
+    drawFillStrokePath(ctx, p2d("M 238 434 L 274 434 L 270 482 L 242 482 Z"), "#f6eadb", outline, 4.4);
     drawRoundedRect(ctx, 239, 449, 34, 17, 2, "#8e5432", outline, 3.0);
     drawRoundedRect(ctx, 234, 428, 44, 9, 4, "#fff8f0", outline, 3.6);
-  } else if (prop === "phone") {
-    drawRoundedRect(ctx, 240, 426, 32, 54, 6, "#1f2738", outline, 4.2);
-    drawRoundedRect(ctx, 244, 431, 24, 42, 3, "#8ce0ff", outline, 2.0);
   }
 
-  // Smooth rounded hands cradling cup / waist
-  drawEllipse(ctx, 224, 462, 13.5, 11.5, profile.skinTone, outline, 4.6);
-  drawEllipse(ctx, 288, 462, 13.5, 11.5, profile.skinTone, outline, 4.6);
+  drawEllipse(ctx, 224, 462, 13.5, 11.5, def.skinTone, outline, 4.4);
+  drawEllipse(ctx, 288, 462, 13.5, 11.5, def.skinTone, outline, 4.4);
 }
 
 // ---------------------------------------------------------------------------
-// Core Synchronous Character Drawing Function
+// Core Synchronous Character Renderer
 // ---------------------------------------------------------------------------
 
 function drawChibiBase(
   ctx: CanvasRenderingContext2D,
-  profile: ChibiCharacterProfile,
-  expression: ChibiExpression,
-  facing: ChibiFacing,
-  prop: ChibiProp
+  def: CharacterDefinition,
+  outfit: OutfitDefinition,
+  expression: CharacterExpression,
+  facing: CharacterFacing,
+  prop: LegacyProp,
+  armPose: ArmPose,
+  blink: boolean
 ): void {
-  const sideProfile = facing !== "front";
+  const pal = derivePalette(def, outfit);
+  const backView = facing === "back";
+  const sideProfile = facing === "left" || facing === "right";
   const flipX = facing === "left";
-  const outline = profile.outlineColor;
+  const outline = pal.outline;
 
   ctx.save();
   if (flipX) {
@@ -1366,46 +2334,79 @@ function drawChibiBase(
     ctx.scale(-1, 1);
   }
 
-  // 1. Hair / hijab rear layer
-  drawHairBack(ctx, profile, sideProfile);
-
-  // 2. Shoes + legs/skirt/apron + torso
-  drawShoes(ctx, profile, sideProfile);
-  drawLegsAndBottom(ctx, profile, sideProfile);
-  drawTorso(ctx, profile, sideProfile);
-
-  // 3. Arms + held prop (only behind head/hijab when no front heldProp overlay is active)
-  const renderPropInFront =
-    !sideProfile && prop !== "none" && expression !== "berkacak_pinggang";
-  if (!renderPropInFront) {
-    drawArmsAndProp(ctx, profile, expression, prop, sideProfile);
+  if (backView) {
+    drawShoes(ctx, outfit, pal, false, true);
+    drawLegsAndBottom(ctx, def, outfit, pal, false, true);
+    drawTorsoAndOuter(ctx, def, outfit, pal, false, true);
+    drawArmsAndProp(ctx, def, outfit, pal, expression, prop, armPose, false, true);
+    drawHairBackView(ctx, def, pal);
+    drawAccessory(ctx, def, pal, false, true);
+    if (prop === "umbrella") {
+      drawOpenUmbrella(ctx, outline, 358, 412, 272, 96, 152);
+      drawEllipse(ctx, 354, 434, 13.5, 11.5, def.skinTone, outline, 4.4);
+    }
+    ctx.restore();
+    return;
   }
 
-  // 4. Ears (hidden under hijab; tucked snugly against soft_taper_male temples)
-  const faceShape = resolveFaceShape(profile);
-  const eyeLayout = resolveEyeLayout(profile);
-  const eyeStyle = resolveEyeStyle(profile);
-  if (
-    profile.hairStyle !== "hijab_layered" &&
-    profile.hairStyle !== "hijab_draped"
-  ) {
+  // Draw umbrella shaft BEHIND head in front/side views so face stays 100% clear!
+  if (prop === "umbrella") {
     if (sideProfile) {
-      drawEllipse(ctx, 206, 258, 19, 23, profile.skinTone, outline, 5.4);
-      setupStroke(ctx, outline, 3.6);
+      setupStroke(ctx, outline, 7.5);
+      ctx.beginPath();
+      ctx.moveTo(304, 436);
+      ctx.lineTo(278, 30);
+      ctx.stroke();
+      setupStroke(ctx, "#d8dee8", 2.8);
+      ctx.stroke();
+    } else {
+      setupStroke(ctx, outline, 7.5);
+      ctx.beginPath();
+      ctx.moveTo(354, 436);
+      ctx.lineTo(298, 30);
+      ctx.stroke();
+      setupStroke(ctx, "#d8dee8", 2.8);
+      ctx.stroke();
+    }
+  }
+
+  // 1. Hair / hijab rear layer
+  drawHairBack(ctx, def, pal, sideProfile);
+
+  // 2. Shoes + bottom + torso/outer/scarf/bag strap
+  drawShoes(ctx, outfit, pal, sideProfile, false);
+  drawLegsAndBottom(ctx, def, outfit, pal, sideProfile, false);
+  drawTorsoAndOuter(ctx, def, outfit, pal, sideProfile, false);
+
+  // 3. Arms + held prop (behind face when idle/side)
+  const renderPropInFront =
+    !sideProfile && prop !== "none" && prop !== "umbrella" && expression !== "berkacak_pinggang";
+  if (!renderPropInFront) {
+    drawArmsAndProp(ctx, def, outfit, pal, expression, prop, armPose, sideProfile, false);
+  }
+
+  // 4. Ears (hidden under hijab)
+  const faceShape: FaceShape = def.faceShape;
+  const eyeLayout: EyeLayout = def.eyeLayout ?? "tight_centered";
+  const eyeStyle: EyeStyle = def.eyeStyle;
+  if (!isHijab(def.hair.style)) {
+    if (sideProfile) {
+      drawEllipse(ctx, 206, 258, 19, 23, def.skinTone, outline, 5.2);
+      setupStroke(ctx, outline, 3.4);
       ctx.beginPath();
       ctx.arc(204, 259, 8.5, -Math.PI * 0.4, Math.PI * 0.65);
       ctx.stroke();
     } else {
-      const earXOffset = faceShape === "oval_taper_female" ? 90 : 104;
-      drawEllipse(ctx, 256 - earXOffset, 256, 17, 21, profile.skinTone, outline, 5.4);
-      drawEllipse(ctx, 256 + earXOffset, 256, 17, 21, profile.skinTone, outline, 5.4);
+      const earXOffset =
+        faceShape === "oval_taper_female" ? 90 : faceShape === "round_soft" ? 105 : 104;
+      drawEllipse(ctx, 256 - earXOffset, 256, 17, 21, def.skinTone, outline, 5.2);
+      drawEllipse(ctx, 256 + earXOffset, 256, 17, 21, def.skinTone, outline, 5.2);
     }
   }
 
-  // 5. Inverted-egg / soft tapered jaw head with subtle chin cel shadow
+  // 5. Head contour + chin cel shadow
   const headPath = sideProfile ? buildSideHeadPath() : buildFrontHeadPath(faceShape);
-  drawFillStrokePath(ctx, headPath, profile.skinTone, outline, OUTLINE_W);
-
+  drawFillStrokePath(ctx, headPath, def.skinTone, outline, OUTLINE_W);
   ctx.save();
   ctx.clip(headPath);
   ctx.fillStyle = "rgba(155, 92, 66, 0.11)";
@@ -1418,65 +2419,93 @@ function drawChibiBase(
   setupStroke(ctx, outline, OUTLINE_W);
   ctx.stroke(headPath);
 
-  // 6. Central face triangle coordinates (tight_centered gap ~1.1x eye width!)
+  // 6. Central face triangle coordinates
   const leftEyeX = eyeLayout === "tight_centered" ? 215 : 204;
   const rightEyeX = eyeLayout === "tight_centered" ? 297 : 308;
 
-  // Soft radial-gradient blush nestled right under outer corner of each eye
   if (sideProfile) {
-    drawSoftBlush(ctx, 310, 286, 24, 13, profile.blushColor);
+    drawSoftBlush(ctx, 310, 286, 24, 13, pal.blush);
   } else {
-    drawSoftBlush(ctx, leftEyeX - 18, 284, 24, 13, profile.blushColor);
-    drawSoftBlush(ctx, rightEyeX + 18, 284, 24, 13, profile.blushColor);
+    drawSoftBlush(ctx, leftEyeX - 18, 284, 24, 13, pal.blush);
+    drawSoftBlush(ctx, rightEyeX + 18, 284, 24, 13, pal.blush);
   }
 
-  // 7. Tiny curved cute nose mark right beneath midpoint between eyes
+  // 7. Nose mark
   if (!sideProfile) {
-    setupStroke(ctx, profile.skinShadow, 3.0);
+    setupStroke(ctx, pal.skinShadow, 3.0);
     ctx.beginPath();
     ctx.arc(256, 276, 3.8, 0.3, Math.PI - 0.3);
     ctx.stroke();
   }
 
-  // 8. Optional mole (Naya remains mole-free!)
-  if (hasAcc(profile, "mole") && !sideProfile) {
+  // 8. Optional mole (off by default!)
+  if (def.mole && !sideProfile) {
     drawEllipse(ctx, 294, 306, 3.4, 3.4, outline);
   }
 
   // 9. Eyes & mouth
   if (sideProfile) {
-    drawEye(ctx, 305, 250, expression, profile.eyeColor, outline, eyeStyle, {
-      sideProfile: true,
-    });
+    drawEye(ctx, 305, 250, def, expression, outline, { sideProfile: true, blink });
   } else {
-    drawEye(ctx, leftEyeX, 252, expression, profile.eyeColor, outline, eyeStyle, {
-      isLeftEye: true,
-    });
-    drawEye(ctx, rightEyeX, 252, expression, profile.eyeColor, outline, eyeStyle, {
-      isLeftEye: false,
-    });
+    drawEye(ctx, leftEyeX, 252, def, expression, outline, { isLeftEye: true, blink });
+    drawEye(ctx, rightEyeX, 252, def, expression, outline, { isLeftEye: false, blink });
   }
   drawMouth(ctx, expression, outline, eyeStyle, sideProfile);
 
-  // 10. Optional glasses (front only; Raka uses none)
-  drawGlasses(ctx, profile, sideProfile);
+  // 10. Front hair bangs / hijab drape
+  drawHairFront(ctx, def, pal, sideProfile);
 
-  // 11. Front hair bangs / snug vertical hijab drape
-  drawHairFront(ctx, profile, sideProfile);
-
-  // 12. Render eyebrows AFTER front bangs so BOTH brows always remain clearly visible
+  // 11. Eyebrows over bangs so always crisp & readable
   drawBrows(ctx, expression, outline, eyeStyle, eyeLayout, sideProfile);
 
-  // 13. Render front arms + holding hands + heldProp (teacup, steam, radio, etc.) IN FRONT of hijab drape
+  // 12. Hair accessories / glasses / hats
+  drawAccessory(ctx, def, pal, sideProfile, false);
+
+  // 13. Front arms + held prop OR open rain umbrella soaring cleanly above head
   if (renderPropInFront) {
-    drawArmsAndProp(ctx, profile, expression, prop, sideProfile);
+    drawArmsAndProp(ctx, def, outfit, pal, expression, prop, armPose, sideProfile, false);
+  }
+  if (prop === "umbrella") {
+    // Draw canopy dome above crown & hand grasping J-handle (shaft sits cleanly behind head!)
+    const hx = sideProfile ? 304 : 354;
+    const domeCx = sideProfile ? 274 : 284;
+    setupStroke(ctx, "#7a4e32", 6.0);
+    ctx.beginPath();
+    ctx.moveTo(hx, 418);
+    ctx.lineTo(hx, 444);
+    ctx.arc(hx - 9, 444, 9, 0, Math.PI);
+    ctx.stroke();
+    const domeY = 92;
+    const domeHalfW = sideProfile ? 142 : 150;
+    const domeTopY = 20;
+    const canopy = p2d(
+      `M ${domeCx - domeHalfW} ${domeY} ` +
+        `C ${domeCx - domeHalfW} ${domeTopY - 6}, ${domeCx + domeHalfW} ${domeTopY - 6}, ${domeCx + domeHalfW} ${domeY} ` +
+        `Q ${domeCx + domeHalfW * 0.66} ${domeY - 14}, ${domeCx + domeHalfW * 0.33} ${domeY} ` +
+        `Q ${domeCx} ${domeY - 14}, ${domeCx - domeHalfW * 0.33} ${domeY} ` +
+        `Q ${domeCx - domeHalfW * 0.66} ${domeY - 14}, ${domeCx - domeHalfW} ${domeY} Z`
+    );
+    drawFillStrokePath(ctx, canopy, "#345073", outline, 5.2);
+    setupStroke(ctx, "#52739c", 2.8);
+    ctx.beginPath();
+    ctx.moveTo(domeCx, domeTopY + 6);
+    ctx.quadraticCurveTo(domeCx - domeHalfW * 0.34, (domeTopY + domeY) * 0.5, domeCx - domeHalfW * 0.33, domeY);
+    ctx.moveTo(domeCx, domeTopY + 6);
+    ctx.quadraticCurveTo(domeCx + domeHalfW * 0.34, (domeTopY + domeY) * 0.5, domeCx + domeHalfW * 0.33, domeY);
+    ctx.stroke();
+    setupStroke(ctx, outline, 4.8);
+    ctx.beginPath();
+    ctx.moveTo(domeCx, domeTopY + 4);
+    ctx.lineTo(domeCx, 6);
+    ctx.stroke();
+    drawEllipse(ctx, hx, 434, 13.5, 11.5, def.skinTone, outline, 4.4);
   }
 
   ctx.restore();
 }
 
 // ---------------------------------------------------------------------------
-// Public Canvas Texture Factories + Blurred Floor Reflection Generator
+// Public Canvas Texture Factories + Caching (Full Definition Hash!)
 // ---------------------------------------------------------------------------
 
 const spriteCanvasCache = new Map<string, HTMLCanvasElement>();
@@ -1484,57 +2513,70 @@ const silhouetteCache = new Map<string, HTMLCanvasElement>();
 const reflectionCache = new Map<string, HTMLCanvasElement>();
 
 function resolveHeldProp(
-  profile: ChibiCharacterProfile,
-  options: ChibiRenderOptions
-): ChibiProp {
-  return (
-    options.heldProp ??
-    options.prop ??
-    profile.heldProp ??
-    profile.defaultProp ??
-    "none"
-  );
+  def: CharacterDefinition,
+  options: CharacterRenderOptions
+): LegacyProp {
+  return options.heldProp ?? options.prop ?? def.defaultHeldProp ?? "none";
 }
 
 function getCacheKey(
-  profile: ChibiCharacterProfile,
-  options: ChibiRenderOptions
+  def: CharacterDefinition,
+  options: CharacterRenderOptions
 ): string {
+  const outfit = options.outfit ?? def.defaultOutfit;
+  const blurRounded = Math.round((options.blurPx ?? 0) * 2) / 2;
   return [
-    profile.id,
-    profile.hairStyle,
-    profile.hairColor,
-    profile.glasses,
-    profile.eyeStyle ?? "auto",
-    profile.faceShape ?? "auto",
-    profile.eyeLayout ?? "tight_centered",
-    profile.outfitStyle,
-    profile.outfit.top,
-    profile.outfit.outer,
-    profile.outfit.bottom,
+    def.id,
+    def.gender,
+    def.skinTone,
+    def.faceShape,
+    def.eyeStyle,
+    def.eyeLayout,
+    def.eyeColors.upper,
+    def.eyeColors.lower,
+    def.tiredLines ? "t" : "f",
+    def.mole ? "m" : "f",
+    def.hair.style,
+    def.hair.color,
+    def.hair.highlightColor ?? "",
+    def.hair.accessory ?? "none",
+    def.hair.accessoryColor ?? "",
+    outfit.topStyle,
+    outfit.topColor,
+    outfit.outerStyle,
+    outfit.outerColor,
+    outfit.scarfColor ?? "",
+    outfit.bottomStyle,
+    outfit.bottomColor,
+    outfit.shoeStyle,
+    outfit.shoeColor,
+    outfit.bagStrapColor ?? "",
+    outfit.accentColor ?? "",
     options.expression,
     options.facing ?? "front",
-    resolveHeldProp(profile, options),
+    resolveHeldProp(def, options),
+    options.armPose ?? "default_calm",
+    options.blink ? "b1" : "b0",
+    blurRounded,
     options.dieCutBorder ? "border" : "clean",
     options.borderWidthPx ?? 0,
   ].join("|");
 }
 
-/**
- * Synchronously renders a crisp supersampled 2D vector chibi sprite onto an
- * offscreen canvas (768x1024). By default `dieCutBorder` is FALSE so characters
- * blend cinematically via CutoutCharacter25D's thin mood-synced 2.5D rim.
- */
 export function renderChibiSpriteCanvas(
-  profile: ChibiCharacterProfile,
-  options: ChibiRenderOptions
+  def: CharacterDefinition,
+  options: CharacterRenderOptions
 ): HTMLCanvasElement {
-  const key = getCacheKey(profile, options);
+  const key = getCacheKey(def, options);
   const cached = spriteCanvasCache.get(key);
   if (cached) return cached;
 
+  const outfit = options.outfit ?? def.defaultOutfit;
   const facing = options.facing ?? "front";
-  const prop = resolveHeldProp(profile, options);
+  const prop = resolveHeldProp(def, options);
+  const armPose: ArmPose = options.armPose ?? "default_calm";
+  const blink = Boolean(options.blink);
+  const blurPx = options.blurPx ?? 0;
   const includeBorder = Boolean(options.dieCutBorder);
   const borderWidth = options.borderWidthPx ?? 0;
 
@@ -1548,54 +2590,62 @@ export function renderChibiSpriteCanvas(
   const sy = SPRITE_CANVAS_H / SPRITE_VIEW_H;
   artCtx.save();
   artCtx.scale(sx, sy);
-  drawChibiBase(artCtx, profile, options.expression, facing, prop);
+  drawChibiBase(artCtx, def, outfit, options.expression, facing, prop, armPose, blink);
   artCtx.restore();
 
-  if (!includeBorder || borderWidth <= 0) {
-    spriteCanvasCache.set(key, artCanvas);
-    return artCanvas;
-  }
+  let outCanvas = artCanvas;
 
-  const finalCanvas = document.createElement("canvas");
-  finalCanvas.width = SPRITE_CANVAS_W;
-  finalCanvas.height = SPRITE_CANVAS_H;
-  const finalCtx = finalCanvas.getContext("2d");
-  if (!finalCtx) return artCanvas;
-
-  const silCanvas = document.createElement("canvas");
-  silCanvas.width = SPRITE_CANVAS_W;
-  silCanvas.height = SPRITE_CANVAS_H;
-  const silCtx = silCanvas.getContext("2d");
-  if (silCtx) {
-    silCtx.drawImage(artCanvas, 0, 0);
-    silCtx.globalCompositeOperation = "source-in";
-    silCtx.fillStyle = profile.stickerBorderColor ?? "#fff8ee";
-    silCtx.fillRect(0, 0, SPRITE_CANVAS_W, SPRITE_CANVAS_H);
-    const steps = 16;
-    for (let i = 0; i < steps; i++) {
-      const a = (i / steps) * Math.PI * 2;
-      finalCtx.drawImage(
-        silCanvas,
-        Math.cos(a) * borderWidth,
-        Math.sin(a) * borderWidth
-      );
+  if (includeBorder && borderWidth > 0) {
+    const bordered = document.createElement("canvas");
+    bordered.width = SPRITE_CANVAS_W;
+    bordered.height = SPRITE_CANVAS_H;
+    const finalCtx = bordered.getContext("2d");
+    if (finalCtx) {
+      const silCanvas = document.createElement("canvas");
+      silCanvas.width = SPRITE_CANVAS_W;
+      silCanvas.height = SPRITE_CANVAS_H;
+      const silCtx = silCanvas.getContext("2d");
+      if (silCtx) {
+        silCtx.drawImage(artCanvas, 0, 0);
+        silCtx.globalCompositeOperation = "source-in";
+        silCtx.fillStyle = def.stickerBorderColor ?? "#fff8ee";
+        silCtx.fillRect(0, 0, SPRITE_CANVAS_W, SPRITE_CANVAS_H);
+        const steps = 16;
+        for (let i = 0; i < steps; i++) {
+          const a = (i / steps) * Math.PI * 2;
+          finalCtx.drawImage(silCanvas, Math.cos(a) * borderWidth, Math.sin(a) * borderWidth);
+        }
+      }
+      finalCtx.drawImage(artCanvas, 0, 0);
+      outCanvas = bordered;
     }
   }
-  finalCtx.drawImage(artCanvas, 0, 0);
-  spriteCanvasCache.set(key, finalCanvas);
-  return finalCanvas;
+
+  if (blurPx > 0.05) {
+    const blurred = document.createElement("canvas");
+    blurred.width = SPRITE_CANVAS_W;
+    blurred.height = SPRITE_CANVAS_H;
+    const bCtx = blurred.getContext("2d");
+    if (bCtx) {
+      bCtx.filter = `blur(${blurPx}px)`;
+      bCtx.drawImage(outCanvas, 0, 0);
+      outCanvas = blurred;
+    }
+  }
+
+  spriteCanvasCache.set(key, outCanvas);
+  return outCanvas;
 }
 
-/** Solid white alpha-matched silhouette canvas for thin 2.5D mood-synced rim slices */
 export function renderChibiSilhouetteCanvas(
-  profile: ChibiCharacterProfile,
-  options: ChibiRenderOptions
+  def: CharacterDefinition,
+  options: CharacterRenderOptions
 ): HTMLCanvasElement {
-  const key = `${getCacheKey(profile, options)}|sil`;
+  const key = `${getCacheKey(def, options)}|sil`;
   const cached = silhouetteCache.get(key);
   if (cached) return cached;
 
-  const sprite = renderChibiSpriteCanvas(profile, options);
+  const sprite = renderChibiSpriteCanvas(def, options);
   const sil = document.createElement("canvas");
   sil.width = sprite.width;
   sil.height = sprite.height;
@@ -1610,31 +2660,25 @@ export function renderChibiSilhouetteCanvas(
   return sil;
 }
 
-/**
- * Generates a softly blurred, vertically faded version of the character sprite
- * for real mirrored floor reflections over glossy midnight/wet floors.
- */
 export function renderChibiReflectionCanvas(
-  profile: ChibiCharacterProfile,
-  options: ChibiRenderOptions
+  def: CharacterDefinition,
+  options: CharacterRenderOptions
 ): HTMLCanvasElement {
-  const key = `${getCacheKey(profile, options)}|refl`;
+  const key = `${getCacheKey(def, options)}|refl`;
   const cached = reflectionCache.get(key);
   if (cached) return cached;
 
-  const sprite = renderChibiSpriteCanvas(profile, options);
+  const sprite = renderChibiSpriteCanvas(def, options);
   const refl = document.createElement("canvas");
   refl.width = sprite.width;
   refl.height = sprite.height;
   const ctx = refl.getContext("2d");
   if (ctx) {
-    // Soft glossy blur
     ctx.save();
     ctx.filter = "blur(5px)";
     ctx.drawImage(sprite, 0, 0);
     ctx.restore();
 
-    // Vertical fade mask: crispest near feet (bottom of source sprite), fading toward head
     ctx.globalCompositeOperation = "destination-in";
     const g = ctx.createLinearGradient(0, refl.height * 0.94, 0, refl.height * 0.14);
     g.addColorStop(0.0, "rgba(255,255,255,0.92)");
@@ -1648,14 +2692,15 @@ export function renderChibiReflectionCanvas(
   return refl;
 }
 
-/** Lightweight 2D React preview component for inspecting chibi characters */
+/** Lightweight 2D preview helper */
 export const ChibiSpritePreview: React.FC<{
-  profile: ChibiCharacterProfile;
-  expression: ChibiExpression;
-  facing?: ChibiFacing;
-  prop?: ChibiProp;
+  profile: CharacterDefinition;
+  expression: CharacterExpression;
+  facing?: CharacterFacing;
+  outfit?: OutfitDefinition;
+  prop?: LegacyProp;
   width?: number;
-}> = ({ profile, expression, facing = "front", prop, width = 240 }) => {
+}> = ({ profile, expression, facing = "front", outfit, prop, width = 240 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const height = Math.round(width / SPRITE_ASPECT);
 
@@ -1665,6 +2710,7 @@ export const ChibiSpritePreview: React.FC<{
     const src = renderChibiSpriteCanvas(profile, {
       expression,
       facing,
+      outfit,
       prop,
       dieCutBorder: false,
     });
@@ -1672,7 +2718,7 @@ export const ChibiSpritePreview: React.FC<{
     if (!ctx) return;
     ctx.clearRect(0, 0, dest.width, dest.height);
     ctx.drawImage(src, 0, 0, dest.width, dest.height);
-  }, [profile, expression, facing, prop]);
+  }, [profile, expression, facing, outfit, prop]);
 
   return (
     <canvas

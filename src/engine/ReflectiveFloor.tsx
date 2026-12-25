@@ -60,7 +60,7 @@ function createGlossyFloorTexture(
  * Generates sharp crystalline tempered-glass fractures (#d8efff)
  * radiating wide across perspective floor — crisp needle lines, NOT blurry neon!
  */
-function createSharpCracksTexture(
+export function createSharpCracksTexture(
   crackColor: string,
   glowColor: string
 ): HTMLCanvasElement {
