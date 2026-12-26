@@ -30,8 +30,8 @@ Acuan wajib karakter **Faktama Series 2.5D**: tidak ada karakter atau outfit yan
 
 ## 4. Placement, Facing, Properti & Micro-Motion
 - `facing`: `"front" | "left" | "right" | "back"` (siluet belakang rambut, pita/syal/kerah/tali tas tetap terlihat).
-- `heldProp`: `"none" | "teacup" | "radio" | "sketchbook" | "umbrella" | "phone" | "cold_coffee" | "portable_radio"` (radio saku amber bertali selempang).
-- `armPose`: `default_calm` (lengan rileks di samping), `hands_down`, `hands_chest`, `hand_reach`, `crossed`, `run_swing`, `hold_prop`, `hold_umbrella_radio` (payung + radio saku).
+- `heldProp`: `"none" | "teacup" | "radio" | "sketchbook" | "umbrella" | "umbrella_closed" | "phone" | "cold_coffee" | "portable_radio"` (`radio` dan `portable_radio` menggambar prop kanonis yang sama: `radio_tua`).
+- `armPose`: `default_calm` (lengan rileks di samping), `hands_down`, `hands_chest`, `hand_reach`, `crossed`, `run_swing`, `hold_prop`, `hold_umbrella_radio` (payung di satu tangan, `radio_tua` dijinjing pada handle di tangan lain).
 - Ekspresi: `senyum`, `merem_tenang`, `tertawa` (alias lama `merem`), `datar`, `sedih`, `sendu`, `kaget`, `kaget_tertahan`, `marah`, `bicara_O` (singkat saja), `menangis`, `berkacak_pinggang`.
 - `autoBlink` (default `true`): kedip deterministik tiap ~3.0–4.5 detik (durasi 3–4 frame), mati saat `merem_tenang`/`tertawa`/`menangis`.
 - `motionStyle` (anti-mantul kartun):
@@ -51,3 +51,22 @@ Acuan wajib karakter **Faktama Series 2.5D**: tidak ada karakter atau outfit yan
 - **Naya (non-hijab):** `bob_layered` espresso `#2b1b17` + poni tirai + `ribbon_clip` terracotta; `oval_taper_female` + `female_almond` (`#1d100c → #c9884a`); outfit `cafe_2023` & `winter_2023`. Tanpa hijab/kacamata/tahi lalat.
 - **Raka Baru:** `wolf_cut` hitam arang kebiruan `#171c26`, tanpa kacamata, `tiredLines: true`; outfit `commute_2026`, `home_night`, & `flashback_2023`.
 
+## 7. Priority Object Orientation (wajib)
+Setiap benda yang dibawa atau dipakai **mengikuti `facing` karakter** dan lapisan z-order anatomis.
+
+| `facing` | Yang digambar | Dilarang |
+|---|---|---|
+| `front` | muka depan benda (dial, speaker, layar) | — |
+| `back` | panel **belakang** (tutup baterai, sekrup, *spill* cahaya samar), atau hanya tali/tepi yang mengintip bila benda ada di depan badan | menampilkan dial/layar depan ke kamera |
+| `left` / `right` | **ketebalan samping** (+ muka depan yang terpendek menghadap arah jalan) | menempelkan sprite depan yang gepeng |
+
+- Urutan lapisan: rambut belakang → badan → tali → benda → lengan → **tangan paling depan pada gagang** → kepala → kanopi payung.
+- Tiang payung lurus dari tangan sampai kanopi. Lengan yang menekuk tajam wajib digambar sebagai dua segmen bersendi (satu kurva akan melingkar dan terlihat seperti tabung liar).
+- Payung di dalam ruangan tetap terlipat (`umbrella_closed`); baru terbuka saat sudah di luar dan hujan.
+
+## 8. Side-Profile Hairline & Ear Anatomy (wajib)
+- Di tampak samping, rambut menutup **seluruh tengkorak** dari dahi sampai tengkuk dan turun di pelipis (`drawSideHair`). **Dilarang** celah kulit melengkung tinggi ("botak ke atas").
+- Rambut pendek: telinga anatomis **wajib terlihat**, sejajar pangkal mata sampai dasar hidung. Rambut panjang/bob/hijab: telinga tertutup **penuh** dengan bayangan dalam.
+- Rambut belakang tampak samping berlapis dan bervolume, konsisten dengan tampak depan dan belakang (bukan helm licin berduri).
+- Profil wajah lembut: dahi membulat, hidung kecil, bibir dan dagu halus. Tampak depan: dagu bulat, mata besar, hidung dan mulut berdekatan.
+- Kilau rambut berupa *sheen* transparan lembut, **bukan** garis lengkung putus-putus yang terbaca seperti bando.

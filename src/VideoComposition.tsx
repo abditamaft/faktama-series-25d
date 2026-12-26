@@ -33,6 +33,25 @@ import type {
   ShotConfig,
 } from "./types/scene";
 
+/** Linear travel from (x, z) to moveTo: locomotion must cover real ground */
+function resolvePosition(
+  placement: CharacterPlacement,
+  localFrame: number,
+  durationInFrames: number
+): [number, number, number] {
+  const y = placement.y ?? 0;
+  const move = placement.moveTo;
+  if (!move) return [placement.x, y, placement.z];
+  const start = move.startFrame ?? 0;
+  const end = Math.max(start + 1, move.endFrame ?? durationInFrames);
+  const p = Math.max(0, Math.min(1, (localFrame - start) / (end - start)));
+  return [
+    placement.x + ((move.x ?? placement.x) - placement.x) * p,
+    y,
+    placement.z + ((move.z ?? placement.z) - placement.z) * p,
+  ];
+}
+
 function resolveExpressionAndProp(
   placement: CharacterPlacement,
   localFrame: number
@@ -216,7 +235,7 @@ const ScenePane: React.FC<ScenePaneProps> = ({
                 : undefined
             }
             mood={mood}
-            position={[placement.x, placement.y ?? 0, placement.z]}
+            position={resolvePosition(placement, localFrame, durationInFrames)}
             scale={placement.scale ?? 1}
             swayDeg={placement.swayDeg ?? 1.3}
             autoBlink={placement.autoBlink ?? true}

@@ -3,14 +3,14 @@
 Index wajib untuk agen AI (Muse / kontributor). **Baca kedelapan file (`01`–`08`) di `reference/rules/` sebelum membuat/mengubah episode, karakter, set, atau kode engine.**
 
 ## Peta Aturan Wajib (`reference/STYLE_BIBLE.md`)
-1. `reference/rules/01_characters_and_wardrobe.md` — Karakter & outfit parametrik (`cast.json`), anti-terkunci, SOP lanjutan vs cerita baru, dan `shot.npcs[]`.
+1. `reference/rules/01_characters_and_wardrobe.md` — Karakter & outfit parametrik (`cast.json`), anti-terkunci, SOP lanjutan vs cerita baru, `shot.npcs[]`, **Priority Object Orientation**, dan **Side-Profile Hairline & Ear Anatomy**.
 2. `reference/rules/02_camera_pov_and_framing.md` — 16 preset POV/framing, ritme cut 2.5–4s, `otsBlur`, `split_screen_era`.
-3. `reference/rules/03_sets_props_and_density.md` — 3-layer depth & minimal 8–12 micro-props akrab lokal Indonesia per set.
+3. `reference/rules/03_sets_props_and_density.md` — 3-layer depth & minimal 8–12 micro-props akrab lokal Indonesia per set, serta **Prop Scale & Grip Consistency** (hero prop di `src/props/`).
 4. `reference/rules/04_lighting_and_atmosphere.md` — Dual-tone warm-vs-cool, gobo lattice, door spill, `rimSide`, `lightingDimOut`, lantai reflektif, retakan `#d8efff`.
 5. `reference/rules/05_typography_and_diegetic_ui.md` — Watermark `FAKTAMA`, `DualFontSubtitle`, `HookTitleCard`, diegetic UI, alur `transcribe_vo.py -> align_subtitles.py --timings`.
 6. `reference/rules/06_audio_and_autosfx.md` — VO, BGM manual `.mp3`, dan SOP `scripts/build_sfx.py`.
 7. `reference/rules/07_cartoon_diorama_style.md` — Gaya wajib **3D Cartoon Diorama** (ink outline `#1b161e`, `cartoonPrimitives.tsx`, `cartoonTextures.ts`, tanpa latar PNG anime detail).
-8. `reference/rules/08_motion_and_interactive_micro_animation.md` — *Action-reaction*, variasi `armPose`, gerak bibir `talkRanges`, kamera sinematik, `shot.fx`, properti interaktif.
+8. `reference/rules/08_motion_and_interactive_micro_animation.md` — *Action-reaction*, **Locomotion & Walk/Run Rules** (dilarang lari di tempat), variasi `armPose`, gerak bibir `talkRanges`, kamera sinematik, `shot.fx`, properti interaktif.
 
 ## Larangan & Standar Keras
 - Jangan mengkloning karakter referensi; jaga identitas orisinal tiap cerita.

@@ -105,7 +105,8 @@ export type HeldProp =
   | "umbrella"
   | "phone"
   | "cold_coffee"
-  | "portable_radio";
+  | "portable_radio"
+  | "umbrella_closed";
 
 export type LegacyProp =
   | HeldProp
@@ -208,8 +209,10 @@ export interface CharacterRenderOptions {
   blink?: boolean;
   /** Optional cached Gaussian blur in canvas px (for OTS foreground / distant NPCs) */
   blurPx?: number;
-  /** Walk/run cycle pose: 0 = standing, 1 / 2 = alternating steps */
-  gait?: 0 | 1 | 2;
+  /** Walk/run cycle pose: 0 = standing, 1..8 = cycle pose */
+  gait?: number;
+  /** Use the running pose table instead of the walking one */
+  running?: boolean;
   /** Small open mouth for lip movement while this character is speaking */
   mouthOpen?: boolean;
   /** Thin one-sided rim light baked next to the ink outline */

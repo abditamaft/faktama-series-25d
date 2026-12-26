@@ -8,27 +8,165 @@ import {
   InkBox,
   InkCylinder,
   InkShape,
+  InkSphere,
 } from "./cartoonPrimitives";
 import {
   asphaltWetTexture,
   minimarketShelfTexture,
   minimarketSignTexture,
+  softBokehTexture,
   verticalReflectionTexture,
 } from "./cartoonTextures";
 import type { SetProps } from "./types";
+
+/** Deterministic street that streams past a runner (three parallax depths) */
+const RunStreet: React.FC<{ travelled: number; isNight: boolean }> = ({ travelled, isNight }) => {
+  const wrapX = (x: number, span: number) => ((((x + span / 2) % span) + span) % span) - span / 2;
+  return (
+    <group>
+      {/* Steady street light so the passing blocks stay readable after the shop leaves */}
+      {[-1.5, 1.5].map((x) => (
+        <pointLight key={x} position={[x, 2.5, -0.4]} color="#ffd59a" intensity={isNight ? 5.5 : 1.5} distance={6} decay={2} />
+      ))}
+      {/* FAR: rooftops and trees of the neighbourhood (slowest) */}
+      {Array.from({ length: 11 }, (_, i) => {
+        const x = wrapX(i * 1.45 - travelled * 0.35, 16);
+        const h = 2.3 + ((i * 7) % 5) * 0.34;
+        return (
+          <group key={`far-${i}`} position={[x, 0, -5.2]}>
+            <InkShape
+              color={isNight ? (i % 2 ? "#22386a" : "#2b467c") : "#8c5670"}
+              points={[[-0.62, 0], [0.62, 0], [0.62, h], [0, h + 0.42], [-0.62, h]]}
+              fog={false}
+            />
+            {[0, 1, 2].map((w) => (
+              <mesh key={w} position={[-0.3 + w * 0.3, h - 0.45 - ((i + w) % 3) * 0.3, 0.01]}>
+                <planeGeometry args={[0.13, 0.17]} />
+                <meshBasicMaterial color={(i + w) % 3 === 0 ? "#8fc0ff" : "#ffcf75"} toneMapped={false} />
+              </mesh>
+            ))}
+          </group>
+        );
+      })}
+
+      {/* MID: shutters, garden fences, trees and street lamps (with the ground) */}
+      {Array.from({ length: 7 }, (_, i) => {
+        const x = 2.9 + i * 1.3 - travelled;
+        if (x < -3 || x > 4) return null;
+        const kind = i % 3;
+        return (
+          <group key={`mid-${i}`} position={[x, 0, -2.1]}>
+            {kind === 0 && (
+              <group>
+                <InkBox args={[1.1, 2.1, 0.3]} position={[0, 1.05, -0.15]} color={isNight ? "#8a7f9e" : "#c99a70"} />
+                {[0.35, 0.62, 0.89, 1.16, 1.43].map((y) => (
+                  <InkBox key={y} args={[0.82, 0.2, 0.04]} position={[0, y, 0.02]} color="#a9b6d0" edgeWidth={1.0} />
+                ))}
+                <InkShape position={[0, 2.1, 0.05]} color="#b0485a" points={[[-0.68, 0], [0.68, 0], [0.5, 0.36], [-0.5, 0.36]]} />
+              </group>
+            )}
+            {kind === 1 && (
+              <group>
+                <InkBox args={[1.15, 0.07, 0.06]} position={[0, 0.86, 0]} color="#7786ad" />
+                {[-0.48, -0.32, -0.16, 0, 0.16, 0.32, 0.48].map((fx) => (
+                  <InkBox key={fx} args={[0.05, 0.9, 0.05]} position={[fx, 0.45, 0]} color="#7786ad" edgeWidth={1.0} />
+                ))}
+                <InkCylinder args={[0.07, 0.09, 1.7, 8]} position={[0.1, 0.85, -0.5]} color="#5a3c30" />
+                <InkSphere position={[0.1, 1.9, -0.5]} radius={0.46} color={isNight ? "#4f8f78" : "#5a8248"} />
+                <InkSphere position={[-0.24, 1.62, -0.42]} radius={0.3} color={isNight ? "#417a66" : "#4b7042"} />
+              </group>
+            )}
+            {kind === 2 && (
+              <group>
+                <InkCylinder args={[0.05, 0.06, 2.5, 10]} position={[0, 1.25, 0.2]} color="#3a4454" />
+                <InkBox args={[0.34, 0.04, 0.04]} position={[0.15, 2.48, 0.2]} color="#3a4454" />
+                <InkSphere position={[0.32, 2.38, 0.2]} radius={0.09} color="#ffe39a" unlit />
+                <Glow position={[0.32, 2.36, 0.3]} size={1.1} color="#ffd27a" opacity={isNight ? 0.6 : 0.15} />
+              </group>
+            )}
+          </group>
+        );
+      })}
+
+      {/* Destination: stairs up to the station bridge, arriving at the end */}
+      <group position={[7.6 - travelled, 0, -1.75]}>
+        {[0, 1, 2, 3, 4, 5].map((step) => (
+          <InkBox
+            key={step}
+            args={[0.34, 0.2 * (step + 1), 0.9]}
+            position={[step * 0.33 - 0.7, 0.1 * (step + 1), 0]}
+            color={isNight ? "#56688c" : "#c4b49e"}
+          />
+        ))}
+        <InkBox args={[2.1, 0.06, 0.06]} position={[0.12, 1.62, 0.46]} rotation={[0, 0, 0.55]} color="#8a4f38" />
+        <group position={[-0.78, 1.55, 0.3]}>
+          <InkBox args={[0.06, 1.1, 0.06]} position={[0, -0.55, 0]} color="#59616c" />
+          <InkBox args={[0.82, 0.3, 0.05]} color="#2a5a4c" />
+          {/* arrow pointing up the stairs */}
+          <InkShape
+            position={[0, 0, 0.04]}
+            color="#fff1cc"
+            points={[[-0.28, -0.035], [0.08, -0.035], [0.08, -0.1], [0.28, 0], [0.08, 0.1], [0.08, 0.035], [-0.28, 0.035]]}
+            edgeWidth={1.0}
+          />
+        </group>
+      </group>
+
+      {/* Lamp sheen on the wet road behind the runner, so dark legs read clearly */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.001, 0.05]} scale={[1, 0.62, 1]}>
+        <planeGeometry args={[3.8, 2.6]} />
+        <meshBasicMaterial map={softBokehTexture("#9fbcff")} transparent opacity={0.75} blending={THREE.AdditiveBlending} depthWrite={false} />
+      </mesh>
+
+      {/* Road: lane dashes and puddles rushing past under the feet */}
+      {Array.from({ length: 12 }, (_, i) => (
+        <mesh key={`dash-${i}`} rotation={[-Math.PI / 2, 0, 0]} position={[wrapX(i * 0.8 - travelled, 9.6), 0.002, 0.95]}>
+          <planeGeometry args={[0.42, 0.07]} />
+          <meshBasicMaterial color={isNight ? "#8d9ac0" : "#f4ead8"} transparent opacity={0.7} depthWrite={false} />
+        </mesh>
+      ))}
+      {Array.from({ length: 6 }, (_, i) => (
+        <mesh
+          key={`puddle-${i}`}
+          rotation={[-Math.PI / 2, 0, 0]}
+          position={[wrapX(i * 1.6 + 0.4 - travelled, 9.6), 0.004, (i % 2) * 0.9 - 0.2]}
+          scale={[1, 0.42, 1]}
+        >
+          <circleGeometry args={[0.34 + (i % 3) * 0.08, 24]} />
+          <meshBasicMaterial color="#8fb4ff" transparent opacity={0.22} blending={THREE.AdditiveBlending} depthWrite={false} />
+        </mesh>
+      ))}
+
+      {/* NEAR: bollards sweeping past in front (fastest, strongest speed cue) */}
+      {Array.from({ length: 4 }, (_, i) => (
+        <group key={`near-${i}`} position={[wrapX(i * 2.3 + 1.2 - travelled * 1.75, 9.2), 0, 1.7]}>
+          <InkCylinder args={[0.055, 0.065, 0.5, 10]} position={[0, 0.25, 0]} color="#232c45" />
+          <InkSphere position={[0, 0.53, 0]} radius={0.07} color="#e0b447" />
+        </group>
+      ))}
+    </group>
+  );
+};
 
 /**
  * MinimarketSet — clean outlined storefront sized for 9:16 (sign 2.5 wide, never
  * cropped), bright shelves behind clear glass, checkout counter for the NPC
  * cashier, pavement furniture and a glossy wet street with reflections.
  * NPCs come ONLY from shot.npcs[].
+ *
+ * options.scrollSpeed (world units / second) turns the storefront into a running
+ * street: the block slides past with far / near parallax layers, the wet road
+ * scrolls, and the station stairs arrive at the end of the run.
  */
-export const MinimarketSet: React.FC<SetProps> = ({ mood }) => {
+export const MinimarketSet: React.FC<SetProps> = ({ mood, options }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = frame / fps;
   const isNight = mood.id === "midnight_teal";
   const flicker = 0.97 + Math.sin(t * 7.8) * 0.03;
+  const scrollSpeed =
+    typeof options?.scrollSpeed === "number" ? (options.scrollSpeed as number) : 0;
+  const travelled = scrollSpeed * t;
 
   const signTex = useMemo(() => minimarketSignTexture(), []);
   const shelfTex = useMemo(() => minimarketShelfTexture(false), []);
@@ -42,6 +180,10 @@ export const MinimarketSet: React.FC<SetProps> = ({ mood }) => {
         <planeGeometry args={[11, 11]} />
         <meshStandardMaterial map={floorTex} roughness={0.34} metalness={0.3} />
       </mesh>
+      {scrollSpeed > 0 && <RunStreet travelled={travelled} isNight={isNight} />}
+
+      {/* Everything belonging to the minimarket block slides away while running */}
+      <group position={[-travelled, 0, 0]}>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.006, 0.75]} renderOrder={1}>
         <planeGeometry args={[3.2, 3.5]} />
         <meshBasicMaterial
@@ -159,6 +301,7 @@ export const MinimarketSet: React.FC<SetProps> = ({ mood }) => {
       {[3.95, 4.25].map((y, i) => (
         <InkBox key={y} args={[7, 0.02, 0.02]} position={[0, y, -1.7]} rotation={[0, 0, i === 0 ? -0.04 : 0.025]} color={INK_COLOR} />
       ))}
+      </group>
     </group>
   );
 };

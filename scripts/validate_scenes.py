@@ -67,6 +67,7 @@ VALID_HELD_PROPS = {
     "phone",
     "cold_coffee",
     "portable_radio",
+    "umbrella_closed",
 }
 
 VALID_LEGACY_PROPS = VALID_HELD_PROPS | {
@@ -442,6 +443,23 @@ def _validate_character_list(
                 or rng[1] > dur
             ):
                 errors.append(f"[{sid}] char '{cid}' invalid talkRanges item {rng!r} (dur {dur}).")
+        move = char.get("moveTo")
+        if move is not None:
+            if not isinstance(move, dict) or not any(k in move for k in ("x", "z")):
+                errors.append(f"[{sid}] char '{cid}' moveTo butuh minimal 'x' atau 'z'.")
+            else:
+                for key in ("x", "z"):
+                    if key in move and not _is_number(move[key]):
+                        errors.append(f"[{sid}] char '{cid}' moveTo.{key} harus angka.")
+                end = move.get("endFrame")
+                if end is not None and (not isinstance(end, int) or end <= 0 or end > dur):
+                    errors.append(f"[{sid}] char '{cid}' moveTo.endFrame {end!r} di luar (0, {dur}].")
+        elif char.get("motionStyle") in ("walk_bob", "run_bob") and not (
+            (shot.get("setOptions") or {}).get("scrollSpeed")
+        ):
+            errors.append(
+                f"[{sid}] char '{cid}' berjalan/berlari di tempat: beri moveTo atau setOptions.scrollSpeed."
+            )
         tear = char.get("tearStartFrame")
         if tear is not None and (not isinstance(tear, int) or tear < 0 or tear >= dur):
             errors.append(f"[{sid}] char '{cid}' tearStartFrame {tear!r} outside [0, {dur}).")

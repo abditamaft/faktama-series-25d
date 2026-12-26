@@ -33,6 +33,7 @@ npx remotion render src/index.ts Eps01HujanDuaTahun out/eps01.mp4 --gl=angle --c
 |---|---|
 | `reference/STYLE_BIBLE.md` + `reference/rules/01–08` | Aturan wajib (baca sebelum membuat episode/set/karakter) |
 | `src/characters/` | Registry, renderer sprite canvas, NPC |
+| `src/props/` | *Hero prop* kanonis (`radioTua.ts`, `RadioTua3D.tsx`) |
 | `src/engine/` | `ToonWorld`, `CutoutCharacter25D`, `CameraRig`, `ShotFx`, `AtmosphereFX`, `AudioTrackLayer`, tipografi |
 | `src/sets/` | `KamarRakaSet`, `MinimarketSet`, `TokoRadioSet`, `KedaiNayaSet`, `JembatanStasiunSet`, `DiegeticInsertSet`, set demo; `cartoonPrimitives.tsx` & `cartoonTextures.ts` |
 | `episodes/eps-01-hujan-dua-tahun/` | `naskah.txt`, `cast.json`, `scenes.json`, `word_timings.json`, `series_state.json` |

@@ -15,8 +15,28 @@ Saat satu tokoh beraksi atau berkata tajam, lawan bicara, latar, atau cahaya iku
 - Ekspresi emosional: `sendu` (alis naik di tengah), `kaget_tertahan` (mata lebar, mulut kecil), `merem_tenang`.
 - Air mata: `tearStartFrame` (hanya `facing: "front"`), dipakai hemat di puncak emosi.
 
-## 3. Siklus Jalan & Lari
-`motionStyle: "walk_bob" | "run_bob"` menggerakkan kaki dan tangan (2 fase), pantulan badan, dan ayunan. Lari hujan wajib disertai `atmosphere: splashes` dan `footsteps`/`splash_footsteps`. Berhenti mendadak lewat keyframe `motionStyle: "calm"`.
+## 3. Locomotion & Walk/Run Rules (wajib)
+**Dilarang** berjalan atau berlari di tempat dengan latar statis. Pilih salah satu opsi resmi:
+
+| Opsi | Cara | Kapan |
+|---|---|---|
+| (a) Karakter melintasi frame | `moveTo` dari *entrance* ke *exit*, latar diam | jalan santai, masuk/keluar ruangan |
+| (b) Latar bergerak / *parallax tracking* | karakter di zona nyaman `x`, `setOptions.scrollSpeed` | perjalanan panjang |
+| (c) Kombinasi (a)+(b) | `moveTo` + `scrollSpeed` | **disarankan untuk lari cepat** |
+
+Menjauh atau mendekat: ubah `z` lewat `moveTo` agar ukuran mengecil/membesar. Validator menolak `walk_bob`/`run_bob` tanpa `moveTo` atau `scrollSpeed`.
+
+**Siklus anatomi kaki** (`spriteBuilder.tsx`, sendi paha–lutut–betis–pergelangan), 4 fase per langkah, 8 pose per siklus:
+1. **Contact**: tumit kaki depan menyentuh tanah.
+2. **Down**: lutut menumpu menekuk, badan di titik terendah.
+3. **Passing**: kaki ayun melewati kaki tumpu dengan lutut tertekuk.
+4. **Up**: badan terangkat (lari: dua kaki melayang).
+
+- Samping/3⁄4: kaki belakang lebih gelap dan terhalang, torso condong ke depan saat lari (±9°), kepala/badan *bob* 2× per siklus, lengan berlawanan dengan kaki.
+- Belakang: kaki yang terangkat memendek dan **memperlihatkan telapak sepatu**, pinggul bergoyang, bahu naik-turun, posisi bergeser menjauh.
+- Tempo mengikuti SFX: lari 1 langkah per 9 frame, jalan 1 langkah per ±16 frame.
+- Kaki harus berada **di atas area subtitle** (turunkan `lookAt` bila perlu).
+- Lari hujan wajib disertai `atmosphere: splashes` dan `splash_footsteps`. Berhenti mendadak lewat keyframe `motionStyle: "calm"`.
 
 ## 4. Kamera Sinematik
 | Teknik | Data |
@@ -27,7 +47,7 @@ Saat satu tokoh beraksi atau berkata tajam, lawan bicara, latar, atau cahaya iku
 | Dip-to-black | `fx.fadeInFrames` / `fx.fadeOutFrames` |
 | Kilat / lampu / radio menyala | `fx.flashes` |
 | Wipe kelopak kenangan | `fx.petalWipeFrames` |
-| Gelombang radio | `fx.radioRings` |
+| Gelombang radio | `fx.radioRings` (jangan menutupi wajah) |
 | Grade kilas balik | `fx.grade: "memory"` + ganti latar total |
 
 Pakai seperlunya: maksimal satu teknik transisi mencolok per cut.

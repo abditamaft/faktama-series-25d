@@ -2,6 +2,8 @@ import React, { useEffect, useMemo } from "react";
 import { Easing, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
 import * as THREE from "three";
 import { createSharpCracksTexture } from "../engine/ReflectiveFloor";
+import { RADIO_TUA } from "../props/radioTua";
+import { RadioTua3D } from "../props/RadioTua3D";
 import {
   ContactShadow,
   Glow,
@@ -42,7 +44,6 @@ export const KamarRakaSet: React.FC<SetProps> = ({ mood, options }) => {
   const t = frame / fps;
   const isNight = mood.id === "midnight_teal";
   const radioGlowOn = options?.radioOn !== false;
-  const radioPulse = radioGlowOn ? 0.92 + Math.sin(t * 3.1) * 0.12 : 0.1;
   const radioTakenAt =
     typeof options?.radioTakenFrame === "number" ? (options.radioTakenFrame as number) : null;
   const radioOnDesk = options?.radioOnDesk !== false && (radioTakenAt === null || frame < radioTakenAt);
@@ -312,29 +313,11 @@ export const KamarRakaSet: React.FC<SetProps> = ({ mood, options }) => {
         <InkBox args={[0.26, 0.05, 0.2]} position={[0.3, 0.825, 0.04]} rotation={[0, -0.18, 0]} color="#3f6c9e" />
         <InkBox args={[0.22, 0.036, 0.17]} position={[0.3, 0.87, 0.04]} rotation={[0, 0.08, 0]} color="#efe4d0" />
         {radioOnDesk && (
-          <group position={[-0.06, 0.95, 0.02]} rotation={[0, -0.14, 0]}>
-            <InkBox args={[0.44, 0.29, 0.2]} color="#9a5c36" />
-            <InkBox args={[0.3, 0.025, 0.02]} position={[0, 0.19, 0]} color="#5a3422" />
-            {[-0.13, 0.13].map((x) => (
-              <InkBox key={x} args={[0.022, 0.06, 0.02]} position={[x, 0.165, 0]} color="#5a3422" />
-            ))}
-            {[-0.06, -0.02, 0.02, 0.06].map((y) => (
-              <InkBox key={y} args={[0.15, 0.012, 0.01]} position={[-0.1, y, 0.105]} color={INK_COLOR} edgeWidth={0.6} />
-            ))}
-            <mesh position={[0.09, 0.045, 0.104]}>
-              <planeGeometry args={[0.17, 0.09]} />
-              <meshBasicMaterial color={radioGlowOn ? "#ffc85c" : "#4a3e36"} toneMapped={false} />
-            </mesh>
-            <mesh position={[0.09 + Math.sin(t * 2.2) * 0.05, 0.045, 0.108]}>
-              <planeGeometry args={[0.012, 0.075]} />
-              <meshBasicMaterial color="#c93028" toneMapped={false} />
-            </mesh>
-            <InkSphere position={[0.06, -0.07, 0.11]} radius={0.028} color="#e3d3b8" />
-            <InkSphere position={[0.14, -0.07, 0.11]} radius={0.028} color="#e3d3b8" />
-            <InkBox args={[0.014, 0.44, 0.014]} position={[0.2, 0.34, -0.05]} rotation={[0, 0, -0.34]} color="#d4dce8" />
-            {radioGlowOn && <Glow position={[0.09, 0.05, 0.16]} size={0.9} color="#ffa23a" opacity={0.55 * radioPulse} />}
-            <pointLight position={[0.1, 0.1, 0.36]} color="#ffa43d" intensity={radioGlowOn ? 1.6 * radioPulse : 0} distance={2.8} decay={2} />
-          </group>
+          <RadioTua3D
+            position={[-0.06, 0.8 + (RADIO_TUA.worldWidth / RADIO_TUA.aspect) / 2, 0.02]}
+            rotation={[0, -0.14, 0]}
+            lit={radioGlowOn}
+          />
         )}
       </group>
 

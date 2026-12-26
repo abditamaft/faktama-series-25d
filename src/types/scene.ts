@@ -114,6 +114,8 @@ export interface CharacterPlacement {
   rimSide?: RimSide;
   /** Show real blurred mirrored reflection below the floor */
   reflect?: boolean;
+  /** Travel across the set while the shot plays (walking / running) */
+  moveTo?: { x?: number; z?: number; startFrame?: number; endFrame?: number };
   /** Phase offset in radians so multiple characters don't move identically */
   phaseOffset?: number;
   /** Shot-local [start, end) frames where the mouth moves (from word timings) */

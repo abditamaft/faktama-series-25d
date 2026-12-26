@@ -121,7 +121,9 @@ export const TokoRadioSet: React.FC<SetProps> = () => {
         <ContactShadow position={[0, 0.01, 0]} size={[1.3, 0.7]} opacity={0.5} />
         <InkBox args={[1.0, 0.74, 0.4]} position={[0, 0.37, 0]} color="#8a5334" />
         <InkBox args={[1.12, 0.08, 0.5]} position={[0, 0.78, 0]} map={woodTex} />
-        <ShelfRadio position={[-0.2, 0.93, 0.05]} color="#a5653c" w={0.36} glow />
+        {/* wrapping paper + coin tray (the radio itself is already in Raka's hands) */}
+        <InkBox args={[0.3, 0.03, 0.24]} position={[-0.2, 0.835, 0.04]} rotation={[0, 0.2, 0]} color="#d9b684" />
+        <InkBox args={[0.14, 0.04, 0.1]} position={[0.06, 0.84, 0.1]} color="#8d96a8" />
         <InkCylinder args={[0.06, 0.05, 0.14, 10]} position={[0.3, 0.9, 0.06]} color="#e9ddc4" />
       </group>
 

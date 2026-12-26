@@ -1256,7 +1256,7 @@
       "characters": [
         {
           "id": "raka",
-          "x": 0.38,
+          "x": -0.85,
           "z": 0.05,
           "facing": "right",
           "outfit": "commute_2026",
@@ -1264,7 +1264,10 @@
           "heldProp": "umbrella",
           "motionStyle": "walk_bob",
           "reflect": true,
-          "rimSide": "top"
+          "rimSide": "top",
+          "moveTo": {
+            "x": 0.82
+          }
         }
       ],
       "npcs": [
@@ -1547,14 +1550,18 @@
       "characters": [
         {
           "id": "raka",
-          "x": -0.18,
-          "z": 0.1,
+          "x": -0.36,
+          "z": 1.0,
           "facing": "back",
           "outfit": "home_night",
           "armPose": "hands_down",
           "expression": "datar",
           "motionStyle": "walk_bob",
-          "rimSide": "left"
+          "rimSide": "left",
+          "moveTo": {
+            "x": -0.12,
+            "z": -0.35
+          }
         }
       ],
       "npcs": [],
@@ -1567,7 +1574,7 @@
         ],
         "lookAt": [
           -0.15,
-          1.3,
+          0.82,
           -0.6
         ],
         "dollyPercent": 7
@@ -3151,7 +3158,7 @@
             {
               "frame": 14,
               "expression": "sendu",
-              "heldProp": "umbrella",
+              "heldProp": "umbrella_closed",
               "armPose": "hold_umbrella_radio"
             }
           ]
@@ -3220,15 +3227,19 @@
       "characters": [
         {
           "id": "raka",
-          "x": -0.55,
+          "x": 0.12,
           "z": -0.9,
-          "facing": "back",
+          "facing": "left",
           "outfit": "commute_2026",
           "expression": "datar",
-          "rimSide": "left",
+          "rimSide": "right",
           "armPose": "hold_umbrella_radio",
-          "heldProp": "umbrella",
-          "motionStyle": "walk_bob"
+          "heldProp": "umbrella_closed",
+          "motionStyle": "walk_bob",
+          "moveTo": {
+            "x": -0.55,
+            "z": -1.55
+          }
         }
       ],
       "npcs": [],
@@ -3240,12 +3251,12 @@
           4.3
         ],
         "lookAt": [
-          -0.4,
-          1.35,
-          -1.5
+          -0.36,
+          1.3,
+          -1.4
         ],
         "fov": 40,
-        "dollyPercent": 7
+        "dollyPercent": 5
       },
       "atmosphere": [
         {
@@ -3280,16 +3291,19 @@
       "characters": [
         {
           "id": "raka",
-          "x": 0.0,
-          "z": 0.2,
-          "facing": "back",
+          "x": -1.0,
+          "z": 0.25,
+          "facing": "right",
           "outfit": "commute_2026",
           "expression": "datar",
-          "rimSide": "top",
+          "rimSide": "left",
           "armPose": "hold_umbrella_radio",
           "heldProp": "umbrella",
           "motionStyle": "run_bob",
-          "reflect": true
+          "reflect": true,
+          "moveTo": {
+            "x": 0.52
+          }
         }
       ],
       "npcs": [
@@ -3300,34 +3314,34 @@
           "hairOrHat": "cap",
           "outfitColor": "#3e4652",
           "position": [
-            -1.7,
+            3.2,
             0,
-            -1.55
+            -1.35
           ],
-          "facing": "right",
+          "facing": "left",
           "action": "walk_across",
           "layer": "background",
           "blurPx": 0.8,
           "opacity": 1,
           "scale": 0.84,
           "seed": 41,
-          "walkSpeed": 0.9
+          "walkSpeed": 2.2
         }
       ],
       "camera": {
         "framingPreset": "low_angle_power",
         "from": [
           0.0,
-          1.12,
-          5.65
+          1.3,
+          5.8
         ],
         "lookAt": [
           0.0,
-          1.36,
+          0.8,
           -0.2
         ],
-        "fov": 42,
-        "dollyPercent": 7
+        "fov": 40,
+        "dollyPercent": 4
       },
       "atmosphere": [
         {
@@ -3367,6 +3381,9 @@
       ],
       "fx": {
         "fadeInFrames": 10
+      },
+      "setOptions": {
+        "scrollSpeed": 1.7
       }
     },
     {
@@ -3379,7 +3396,7 @@
         {
           "id": "raka",
           "x": 0,
-          "z": 0.25,
+          "z": 1.15,
           "facing": "back",
           "outfit": "commute_2026",
           "expression": "datar",
@@ -3393,7 +3410,11 @@
               "expression": "datar",
               "motionStyle": "calm"
             }
-          ]
+          ],
+          "moveTo": {
+            "z": 0.05,
+            "endFrame": 80
+          }
         }
       ],
       "npcs": [],
@@ -3406,7 +3427,7 @@
         ],
         "lookAt": [
           0,
-          1.38,
+          0.82,
           -1.2
         ],
         "fov": 42,
@@ -3901,11 +3922,6 @@
         }
       ],
       "fx": {
-        "radioRings": {
-          "startFrame": 0,
-          "x": 0.5,
-          "y": 0.56
-        },
         "flashes": [
           {
             "frame": 0,

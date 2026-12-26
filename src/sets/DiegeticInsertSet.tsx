@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo } from "react";
 import { Easing, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
 import * as THREE from "three";
+import { drawRadioTua, RADIO_TUA } from "../props/radioTua";
 import { INK_COLOR } from "./cartoonPrimitives";
 import { rustedSignTexture, softBokehTexture } from "./cartoonTextures";
 import type { SetProps } from "./types";
@@ -195,6 +196,17 @@ const TEA_CUPS: [number, number, string, string, 1 | -1][] = [
 
 // ---------------------------------------------------------------- radio
 
+/** Placement of the canonical radio in the desk close-up (screen px) */
+const CLOSEUP = { x: 510, y: 1085, width: 760 } as const;
+/** Placement of the same radio held in the rain */
+const HELD = { x: 535, y: 1040, width: 620 } as const;
+
+/** radio units -> screen px for a given placement */
+function radioPoint(at: { x: number; y: number; width: number }, ux: number, uy: number): [number, number] {
+  const k = at.width / RADIO_TUA.unitsW;
+  return [at.x - at.width / 2 + ux * k, at.y - (RADIO_TUA.unitsH * k) / 2 + uy * k];
+}
+
 function drawRadioScene(ctx: Ctx): void {
   ctx.fillStyle = vertical(ctx, [[0, "#0c1730"], [0.6, "#1c2b4e"], [1, "#2a1c1c"]]);
   ctx.fillRect(0, 0, 1080, 1920);
@@ -202,76 +214,12 @@ function drawRadioScene(ctx: Ctx): void {
   box(ctx, 90, 470, 330, 330, 6, "#264f96", 14);
   for (const x of [200, 310]) box(ctx, x - 6, 470, 12, 330, 2, INK_COLOR, 2);
   box(ctx, 90, 629, 330, 12, 2, INK_COLOR, 2);
-  woodTable(ctx, 1330, "#6d4129");
-  // Antenna
-  ctx.lineCap = "round";
-  for (const [color, width] of [[INK_COLOR, 30], ["#d9e2ee", 13]] as const) {
-    ctx.strokeStyle = color;
-    ctx.lineWidth = width;
-    ctx.beginPath();
-    ctx.moveTo(760, 790);
-    ctx.lineTo(950, 520);
-    ctx.stroke();
-  }
-  oval(ctx, 952, 516, 16, 16, "#d9e2ee", 8);
-  // Handle
-  for (const [color, width] of [[INK_COLOR, 56], ["#7a4a2e", 30]] as const) {
-    ctx.strokeStyle = color;
-    ctx.lineWidth = width;
-    ctx.lineJoin = "round";
-    ctx.beginPath();
-    ctx.moveTo(300, 800);
-    ctx.lineTo(300, 712);
-    ctx.lineTo(780, 712);
-    ctx.lineTo(780, 800);
-    ctx.stroke();
-  }
+  woodTable(ctx, 1320, "#6d4129");
   ctx.fillStyle = "rgba(6,4,10,0.55)";
   ctx.beginPath();
-  ctx.ellipse(540, 1362, 450, 44, 0, 0, Math.PI * 2);
+  ctx.ellipse(CLOSEUP.x, 1334, 420, 42, 0, 0, Math.PI * 2);
   ctx.fill();
-  box(ctx, 110, 780, 860, 570, 52, vertical(ctx, [[0, "#a5653c"], [1, "#6c3d24"]], 780, 1350), 16);
-  box(ctx, 154, 826, 772, 478, 30, "#2c1a14", 12);
-  box(ctx, 186, 862, 300, 406, 22, "#4a2f22", 9);
-  ctx.strokeStyle = "#b08866";
-  ctx.lineWidth = 18;
-  for (let i = 0; i < 9; i++) {
-    ctx.beginPath();
-    ctx.moveTo(220, 900 + i * 41);
-    ctx.lineTo(452, 900 + i * 41);
-    ctx.stroke();
-  }
-  // Dial window
-  const g = ctx.createLinearGradient(520, 862, 894, 1090);
-  g.addColorStop(0, "#ffad3d");
-  g.addColorStop(0.5, "#ffe08a");
-  g.addColorStop(1, "#ff9b2a");
-  box(ctx, 520, 862, 374, 236, 20, g, 12);
-  ctx.fillStyle = "#4d210e";
-  ctx.font = "900 46px system-ui, sans-serif";
-  ctx.textAlign = "center";
-  ctx.fillText("FM  ·  MHz", 707, 926);
-  ctx.strokeStyle = "#3a1e10";
-  for (let i = 0; i <= 16; i++) {
-    const x = 552 + (i / 16) * 310;
-    ctx.lineWidth = i % 4 === 0 ? 7 : 4;
-    ctx.beginPath();
-    ctx.moveTo(x, i % 4 === 0 ? 958 : 972);
-    ctx.lineTo(x, 1016);
-    ctx.stroke();
-  }
-  ctx.font = "800 30px system-ui, sans-serif";
-  ["88", "92", "96", "102", "108"].forEach((n, i) => ctx.fillText(n, 556 + i * 75.5, 1066));
-  for (const kx of [612, 800]) {
-    oval(ctx, kx, 1196, 66, 66, "#d9c9ac", 12);
-    oval(ctx, kx, 1196, 36, 36, "#bba683", 7);
-    ctx.strokeStyle = INK_COLOR;
-    ctx.lineWidth = 11;
-    ctx.beginPath();
-    ctx.moveTo(kx, 1196);
-    ctx.lineTo(kx + 42, 1152);
-    ctx.stroke();
-  }
+  drawRadioTua(ctx, { ...CLOSEUP, line: 15, needle: false });
 }
 
 // ---------------------------------------------------------------- portable radio
@@ -294,61 +242,40 @@ function drawRainNight(ctx: Ctx): void {
 }
 
 function drawPortableRadioArt(ctx: Ctx): void {
-  // Strap, jacket hip and the little transistor held in a cartoon hand
-  ctx.beginPath();
-  ctx.moveTo(690, 0);
-  ctx.lineTo(800, 0);
-  ctx.lineTo(720, 760);
-  ctx.lineTo(620, 760);
-  ctx.closePath();
-  ink(ctx, "#a86a35", 14);
-  ctx.strokeStyle = INK_COLOR;
-  ctx.lineWidth = 30;
-  ctx.beginPath();
-  ctx.moveTo(700, 690);
-  ctx.lineTo(870, 420);
-  ctx.stroke();
-  ctx.strokeStyle = "#d9e2ee";
-  ctx.lineWidth = 13;
-  ctx.stroke();
-  box(ctx, 280, 690, 520, 620, 70, vertical(ctx, [[0, "#a5653c"], [1, "#6c3d24"]], 690, 1310), 18);
-  box(ctx, 334, 750, 412, 220, 30, "#ffc65e", 13);
-  ctx.strokeStyle = "#5a2a10";
-  ctx.lineWidth = 8;
-  for (let i = 0; i <= 10; i++) {
-    const x = 366 + i * 35;
-    ctx.beginPath();
-    ctx.moveTo(x, i % 5 === 0 ? 800 : 826);
-    ctx.lineTo(x, 874);
-    ctx.stroke();
+  const { handle } = RADIO_TUA;
+  const left = radioPoint(HELD, handle.x0 - 2, 4);
+  const right = radioPoint(HELD, handle.x1 + 2, 4);
+  const grip = radioPoint(HELD, (handle.x0 + handle.x1) / 2, -handle.rise);
+
+  // Strap ends hang down from the handle and follow gravity
+  for (const [from, c1, c2, to] of [
+    [left, [left[0] - 190, left[1] + 40], [60, 1260], [250, 1990]],
+    [right, [right[0] + 200, right[1] + 60], [1030, 1300], [830, 1990]],
+  ] as [number[], number[], number[], number[]][]) {
+    for (const [color, width] of [[INK_COLOR, 62], ["#a86a35", 36]] as const) {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(from[0], from[1]);
+      ctx.bezierCurveTo(c1[0], c1[1], c2[0], c2[1], to[0], to[1]);
+      ctx.stroke();
+    }
   }
-  ctx.fillStyle = "#4d210e";
-  ctx.font = "900 44px system-ui, sans-serif";
-  ctx.textAlign = "center";
-  ctx.fillText("FM", 540, 944);
-  ctx.fillStyle = "#c4352b";
-  ctx.fillRect(596, 778, 14, 116);
-  ctx.strokeStyle = "#2c1a12";
-  ctx.lineWidth = 17;
-  for (let y = 1030; y <= 1220; y += 48) {
-    ctx.beginPath();
-    ctx.moveTo(350, y);
-    ctx.lineTo(590, y);
-    ctx.stroke();
-  }
-  oval(ctx, 690, 1120, 56, 56, "#e3d3b8", 12);
-  // Hand
-  box(ctx, 196, 1180, 130, 92, 46, "#ecc4a7", 13);
-  box(ctx, 208, 1276, 130, 92, 46, "#ecc4a7", 13);
-  box(ctx, 296, 1262, 540, 250, 110, "#ecc4a7", 14);
-  box(ctx, 752, 1070, 110, 260, 55, "#ecc4a7", 14);
+
+  drawRadioTua(ctx, { ...HELD, line: 15, needle: false });
+
+  // One hand gripping the top handle, arm coming down from the upper right
   ctx.beginPath();
-  ctx.moveTo(380, 1500);
-  ctx.lineTo(800, 1500);
-  ctx.lineTo(900, 1960);
-  ctx.lineTo(300, 1960);
+  ctx.moveTo(grip[0] + 50, grip[1] - 120);
+  ctx.quadraticCurveTo(860, grip[1] - 250, 1140, grip[1] - 330);
+  ctx.lineTo(1140, grip[1] - 110);
+  ctx.quadraticCurveTo(900, grip[1] - 80, grip[0] + 110, grip[1] - 20);
   ctx.closePath();
   ink(ctx, "#48544a", 16);
+  box(ctx, grip[0] - 105, grip[1] - 122, 225, 128, 58, "#ecc4a7", 14);
+  for (let i = 0; i < 4; i++) box(ctx, grip[0] - 104 + i * 54, grip[1] - 46, 52, 86, 26, "#ecc4a7", 12);
+  box(ctx, grip[0] - 138, grip[1] - 76, 56, 98, 28, "#e3b696", 12);
 }
 
 // ---------------------------------------------------------------- phone
@@ -511,23 +438,27 @@ export const DiegeticInsertSet: React.FC<SetProps> = ({ options }) => {
           extrapolateLeft: "clamp",
           extrapolateRight: "clamp",
         });
-    const needle = ignite > 0.4 ? 707 + Math.sin(t * 2.2) * 96 + Math.sin(t * 9) * 5 : 600;
+    const { dial } = RADIO_TUA;
+    const swing = ignite > 0.4 ? Math.sin(t * 2.2) * 14 + Math.sin(t * 9) * 0.8 : -14;
+    const needleAt = radioPoint(CLOSEUP, dial.x + dial.w / 2 + 8 + swing, (dial.needleTop + dial.needleBottom) / 2);
+    const k = CLOSEUP.width / RADIO_TUA.unitsW;
+    const dialCentre = radioPoint(CLOSEUP, dial.x + dial.w / 2, dial.y + dial.h / 2);
     return (
       <group>
         {background}
-        <mesh position={toWorld(needle, 988, 0.02)}>
-          <planeGeometry args={[11 * WPP, 66 * WPP]} />
+        <mesh position={toWorld(needleAt[0], needleAt[1], 0.02)}>
+          <planeGeometry args={[2.8 * k * WPP, (dial.needleBottom - dial.needleTop) * k * WPP]} />
           <meshBasicMaterial color="#d92b24" toneMapped={false} fog={false} />
         </mesh>
         {/* Dark veil until the dial "wakes up" */}
-        <mesh position={toWorld(707, 980, 0.025)}>
-          <planeGeometry args={[362 * WPP, 224 * WPP]} />
+        <mesh position={toWorld(dialCentre[0], dialCentre[1], 0.025)}>
+          <planeGeometry args={[(dial.w - 3) * k * WPP, (dial.h - 3) * k * WPP]} />
           <meshBasicMaterial color="#1a0f08" transparent opacity={(1 - ignite) * 0.85} depthWrite={false} />
         </mesh>
         <Layer
           map={softBokehTexture("#ffaa3c")}
-          x={280}
-          y={560}
+          x={dialCentre[0] - 430}
+          y={dialCentre[1] - 430}
           w={860}
           h={860}
           z={0.03}
@@ -540,22 +471,32 @@ export const DiegeticInsertSet: React.FC<SetProps> = ({ options }) => {
   }
 
   if (insertType === "portable_radio") {
-    const jitterX = Math.sin(frame * 2.7) * 9;
-    const jitterY = Math.cos(frame * 3.4) * 6;
+    const jitterX = Math.sin(frame * 2.7) * 7;
+    const jitterY = Math.cos(frame * 3.4) * 5;
+    const { dial } = RADIO_TUA;
+    const k = HELD.width / RADIO_TUA.unitsW;
+    const dialCentre = radioPoint(HELD, dial.x + dial.w / 2, dial.y + dial.h / 2);
+    const needleAt = radioPoint(HELD, dial.x + dial.w / 2 + 8 + Math.sin(frame * 0.9) * 9, (dial.needleTop + dial.needleBottom) / 2);
+    // Sound rings are fully gone before the cut back to Naya
+    const ringFade = interpolate(frame, [10, 16], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
     return (
       <group>
         {background}
-        <Layer map={textures.art} x={jitterX} y={jitterY} w={1080} h={1920} z={0.01} order={1} />
-        <Layer map={softBokehTexture("#ffb04a")} x={180} y={500} w={720} h={720} z={0.02} additive opacity={0.42 + Math.sin(t * 14) * 0.12} order={2} />
         {[0, 1, 2].map((i) => {
-          const p = ((frame + i * 6) % 18) / 18;
+          const p = Math.max(0, Math.min(1, (frame - i * 3) / 14));
           return (
-            <mesh key={i} position={toWorld(540, 860, 0.03)} renderOrder={4}>
-              <ringGeometry args={[(230 + p * 330) * WPP, (244 + p * 330) * WPP, 64]} />
-              <meshBasicMaterial color="#ffd27a" transparent opacity={(1 - p) * 0.8} depthWrite={false} toneMapped={false} />
+            <mesh key={i} position={toWorld(dialCentre[0], dialCentre[1], 0.005)} renderOrder={0}>
+              <ringGeometry args={[(200 + p * 380) * WPP, (214 + p * 380) * WPP, 64]} />
+              <meshBasicMaterial color="#ffd27a" transparent opacity={(1 - p) * 0.85 * ringFade} depthWrite={false} toneMapped={false} />
             </mesh>
           );
         })}
+        <Layer map={textures.art} x={jitterX} y={jitterY} w={1080} h={1920} z={0.01} order={1} />
+        <mesh position={toWorld(needleAt[0] + jitterX, needleAt[1] + jitterY, 0.015)} renderOrder={2}>
+          <planeGeometry args={[2.8 * k * WPP, (dial.needleBottom - dial.needleTop) * k * WPP]} />
+          <meshBasicMaterial color="#d92b24" transparent toneMapped={false} fog={false} />
+        </mesh>
+        <Layer map={softBokehTexture("#ffb04a")} x={dialCentre[0] - 330} y={dialCentre[1] - 330} w={660} h={660} z={0.02} additive opacity={0.34 + Math.sin(t * 14) * 0.1} order={3} />
       </group>
     );
   }

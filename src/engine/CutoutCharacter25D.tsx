@@ -219,16 +219,14 @@ export const CutoutCharacter25D: React.FC<CutoutCharacter25DProps> = ({
     (forceBlink && !closedExpression && facing !== "back") ||
     shouldBlinkAtFrame(frame, fps, autoBlink, expression, facing, blinkSeed);
 
-  const gait: 0 | 1 | 2 =
-    motionStyle === "run_bob"
-      ? Math.floor(frame / 4) % 2 === 0
-        ? 1
-        : 2
-      : motionStyle === "walk_bob"
-        ? Math.floor(frame / 8) % 2 === 0
-          ? 1
-          : 2
-        : 0;
+  // 8 poses per cycle. Cycle lengths follow the footstep SFX (run: a step every
+  // 9 frames, walk: every 16.5 frames), with contact poses landing on the hits.
+  const running = motionStyle === "run_bob";
+  const cycleFrames = running ? 18 : 33;
+  const gait =
+    running || motionStyle === "walk_bob"
+      ? (Math.floor((((frame - 3 + cycleFrames) % cycleFrames) * 8) / cycleFrames) % 8) + 1
+      : 0;
 
   const talking = talkRanges?.find(([a, b]) => frame >= a && frame < b);
   const mouthOpen = Boolean(talking) && facing !== "back" && (frame - talking![0]) % 7 < 4;
@@ -246,6 +244,7 @@ export const CutoutCharacter25D: React.FC<CutoutCharacter25DProps> = ({
     armPose,
     blink,
     gait,
+    running,
     mouthOpen,
     rimSide: effectiveRimSide,
     rimColor,
@@ -297,12 +296,11 @@ export const CutoutCharacter25D: React.FC<CutoutCharacter25DProps> = ({
   let offsetX = 0;
   let offsetY = 0;
 
-  if (motionStyle === "walk_bob") {
-    offsetY = Math.abs(Math.sin((frame / 8) * Math.PI)) * 0.04;
-    swayZ = Math.sin((frame / 16) * Math.PI) * ((1.6 * Math.PI) / 180);
-  } else if (motionStyle === "run_bob") {
-    offsetY = Math.abs(Math.sin((frame / 4) * Math.PI)) * 0.1;
-    swayZ = Math.sin((frame / 8) * Math.PI) * ((3.2 * Math.PI) / 180);
+  if (motionStyle === "walk_bob" || motionStyle === "run_bob") {
+    // Bob, lean and limb swing are drawn inside the sprite's gait cycle
+    swayZ = 0;
+    scaleYMul = 1;
+    scaleXMul = 1;
   } else if (motionStyle === "tremble") {
     offsetX = Math.sin(frame * 1.93 + phaseOffset) * 0.008;
     offsetY = Math.cos(frame * 2.71 + phaseOffset) * 0.004;
