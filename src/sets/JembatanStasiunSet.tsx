@@ -29,6 +29,9 @@ const HILLS_B: [number, number][] = [
   [2.4, 0.35], [3.8, 1.05], [5, 0.6], [5, -2],
 ];
 
+/** Where the 2026 lamp beam starts: the bulb and the cone apex share this point */
+const BEAM_APEX: [number, number, number] = [1.0, 3.0, -1.2];
+
 /** Gold memory teacup with its own steam (ending ghost) */
 const GhostCup: React.FC<{ position: [number, number, number]; phase: number }> = ({ position, phase }) => {
   const frame = useCurrentFrame();
@@ -228,8 +231,8 @@ export const JembatanStasiunSet: React.FC<SetProps> = ({ mood, options }) => {
         <InkBox key={y} args={[6, 0.012, 0.012]} position={[0, y, -3.0]} rotation={[0, 0, i ? 0.03 : -0.022]} color={INK_COLOR} edgeWidth={0.6} />
       ))}
 
-      {/* Hanging station lamps */}
-      {[-1.34, 1.34].map((x, i) => {
+      {/* Hanging station lamps (in 2026 the right-hand one is the assembly below) */}
+      {(is2026 ? [-1.34] : [-1.34, 1.34]).map((x, i) => {
         const dead = is2026 && i === 0;
         const amount = dead ? 0 : lampFlicker;
         return (
@@ -249,8 +252,36 @@ export const JembatanStasiunSet: React.FC<SetProps> = ({ mood, options }) => {
           </group>
         );
       })}
-      {is2026 && lampFlicker > 0.02 && (
-        <LightPoolCone lampPosition={[1.0, 3.0, -1.2]} color="#ffb862" coneRadius={1.0} coneOpacity={0.07 * lampFlicker} floorRadius={1.5} floorOpacity={0.34 * lampFlicker} />
+      {/*
+        2026 lit lamp: shade, bulb and beam are ONE locked assembly. The group
+        origin is the bulb = cone apex, so they can never drift apart under
+        camera parallax. It does not sway, which keeps the beam where it falls.
+      */}
+      {is2026 && (
+        <group position={BEAM_APEX}>
+          {/* cord up to the canopy, in front of the sign */}
+          <InkBox args={[0.02, 0.55, 0.02]} position={[0, 0.475, 0]} color={INK_COLOR} />
+          <InkShape
+            color="#35445c"
+            points={[[-0.21, 0.05], [-0.08, 0.2], [0.08, 0.2], [0.21, 0.05]]}
+          />
+          <InkSphere position={[0, 0, 0]} radius={0.075} color={lampFlicker < 0.05 ? "#4a5466" : "#ffdf95"} unlit />
+          {lampFlicker > 0.02 && (
+            <>
+              <Glow position={[0, 0, 0.1]} size={1.25} color="#ffcb70" opacity={0.6 * Math.min(1, lampFlicker)} />
+              <pointLight position={[0, -0.15, 0.3]} color="#ffb862" intensity={3.4 * lampFlicker} distance={6.5} decay={2} />
+              <LightPoolCone
+                lampPosition={[0, 0, 0]}
+                floorY={0.012 - BEAM_APEX[1]}
+                color="#ffb862"
+                coneRadius={1.0}
+                coneOpacity={0.07 * lampFlicker}
+                floorRadius={1.5}
+                floorOpacity={0.34 * lampFlicker}
+              />
+            </>
+          )}
+        </group>
       )}
       {!is2026 && <Glow position={[0, 2.2, -2.62]} size={[4.2, 2.6]} color="#ffd08a" opacity={0.18} />}
 
