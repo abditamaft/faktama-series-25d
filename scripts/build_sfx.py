@@ -128,6 +128,78 @@ def _loop_crossfade(buf, fade_sec=0.25):
     return out[:len(buf) - n] if len(buf) > 2 * n else out
 
 
+def _lowpass(buf, cutoff_hz, passes=1):
+    """One-pole low-pass (6 dB/oct per pass)."""
+    a = 1.0 - math.exp(-2.0 * math.pi * cutoff_hz / SAMPLE_RATE)
+    out = buf
+    for _ in range(passes):
+        y = 0.0
+        nxt = []
+        append = nxt.append
+        for x in out:
+            y += a * (x - y)
+            append(y)
+        out = nxt
+    return out
+
+
+def _highpass(buf, cutoff_hz):
+    low = _lowpass(buf, cutoff_hz)
+    return [x - l for x, l in zip(buf, low)]
+
+
+def _white(n, rng):
+    rnd = rng.random
+    return [rnd() * 2.0 - 1.0 for _ in range(n)]
+
+
+def _resonator(buf, freq, q):
+    """Two-pole band-pass resonator (metal / wood body colour)."""
+    w0 = 2.0 * math.pi * freq / SAMPLE_RATE
+    alpha = math.sin(w0) / (2.0 * q)
+    a0 = 1.0 + alpha
+    b0, a1, a2 = alpha / a0, -2.0 * math.cos(w0) / a0, (1.0 - alpha) / a0
+    x1 = x2 = y1 = y2 = 0.0
+    out = []
+    for x in buf:
+        y = b0 * (x - x2) - a1 * y1 - a2 * y2
+        x2, x1, y2, y1 = x1, x, y1, y
+        out.append(y)
+    return out
+
+
+def _reverb(buf, mix=0.2, decay=0.72):
+    """Small Schroeder reverb: 4 feedback combs + 2 all-pass diffusers."""
+    wet = [0.0] * len(buf)
+    for delay in (1116, 1277, 1422, 1557):
+        line = [0.0] * delay
+        k = 0
+        for i, x in enumerate(buf):
+            y = line[k]
+            line[k] = x + y * decay
+            wet[i] += y * 0.25
+            k = (k + 1) % delay
+    for delay in (556, 225):
+        line = [0.0] * delay
+        k = 0
+        for i, x in enumerate(wet):
+            d = line[k]
+            y = d - 0.5 * x
+            line[k] = x + 0.5 * d
+            wet[i] = y
+            k = (k + 1) % delay
+    return [(1.0 - mix) * x + mix * w * 1.6 for x, w in zip(buf, wet)]
+
+
+def _level_rms(buf, rms=0.12, ceiling=0.9):
+    """Loudness-style levelling so ambience sits predictably under narration."""
+    if not buf:
+        return buf
+    current = math.sqrt(sum(x * x for x in buf) / len(buf)) or 1.0
+    gain = rms / current
+    return [max(-ceiling, min(ceiling, x * gain)) for x in buf]
+
+
 def _finish(buf, peak=0.85, fade_in=0.005, fade_out=0.02):
     if not buf:
         return buf
@@ -159,97 +231,227 @@ def _write_wav(path, samples):
 # Ambience recipes (loopable)
 # --------------------------------------------------------------------------
 
+RAIN_PROFILES = {
+    # body low-pass, low bed low-pass, droplets/sec, droplet pitch range, RMS
+    "light_indoor": (850.0, 260.0, 5.0, (520.0, 1100.0), 0.085),
+    "exterior_soft": (2100.0, 420.0, 20.0, (800.0, 2000.0), 0.115),
+    "bridge_night": (1700.0, 340.0, 26.0, (650.0, 1800.0), 0.130),
+}
+
+
 def rain_ambience(duration, params, rng):
+    """Warm rain: double low-passed body (no white-noise hiss) + soft droplets."""
     inten = _intensity(params)
-    # Two noise layers: body hiss + darker patter bed.
-    buf = _filtered_noise(duration, rng, 0.08 + 0.25 * inten, amp=0.55)
-    bed = _filtered_noise(duration, rng, 0.02, amp=0.5)
-    buf = [a + b for a, b in zip(buf, bed)]
-    # Sparse droplet ticks, denser when heavier.
-    drops = int(duration * (6 + 40 * inten))
-    for _ in range(drops):
-        t = rng.uniform(0, max(0.01, duration - 0.05))
-        _add_tone(buf, t, 0.04, rng.uniform(1800, 4200) * _pitch(params),
-                  rng.uniform(0.02, 0.08) * inten, decay=18.0,
-                  freq_end=rng.uniform(900, 1600))
-    return _finish(_loop_crossfade(buf), peak=0.35 + 0.45 * inten,
-                   fade_in=0.01, fade_out=0.01)
+    profile = str(params.get("profile") or (
+        "light_indoor" if inten <= 0.45 else "exterior_soft" if inten <= 0.75 else "bridge_night"))
+    cutoff, bed_cut, drops_per_sec, (lo, hi), rms = RAIN_PROFILES.get(
+        profile, RAIN_PROFILES["exterior_soft"])
+    n = len(_blank(duration + 0.25))  # the loop crossfade trims these 0.25 s
+    body = _highpass(_lowpass(_white(n, rng), cutoff, passes=2), 190.0)
+    bed = _lowpass(_white(n, rng), bed_cut, passes=2)
+    step = 2.0 * math.pi / SAMPLE_RATE
+    buf = [(b * 1.0 + d * 1.15) * (0.9 + 0.1 * math.sin(step * 0.11 * i))
+           for i, (b, d) in enumerate(zip(body, bed))]
+    for _ in range(int(duration * drops_per_sec)):  # soft, low-pitched droplets
+        t = rng.uniform(0, max(0.01, duration - 0.06))
+        f = rng.uniform(lo, hi) * _pitch(params)
+        _add_tone(buf, t, rng.uniform(0.018, 0.045), f, rng.uniform(0.02, 0.075),
+                  decay=7.0, freq_end=f * 0.62)
+    if profile == "bridge_night":
+        for _ in range(int(duration / 1.7)):  # fat drips from the canopy
+            t = rng.uniform(0, max(0.01, duration - 0.2))
+            _add_tone(buf, t, 0.11, rng.uniform(380.0, 620.0), 0.09,
+                      decay=6.0, freq_end=rng.uniform(760.0, 980.0))
+    buf = _lowpass(buf, cutoff * 1.7)
+    return _level_rms(_loop_crossfade(buf), rms=rms)
 
 
 def wind_night(duration, params, rng):
     inten = _intensity(params, 0.5)
-    buf = _filtered_noise(duration, rng, 0.012, amp=1.0)
+    buf = _lowpass(_white(len(_blank(duration + 0.25)), rng), 420.0, passes=2)
     out = []
-    for i, s in enumerate(buf):
+    for i, s_ in enumerate(buf):
         t = i / SAMPLE_RATE
         lfo = 0.55 + 0.45 * math.sin(2 * math.pi * 0.07 * t + 1.3 * math.sin(2 * math.pi * 0.023 * t))
-        out.append(s * lfo)
-    # Occasional soft whistle glides.
-    for _ in range(max(1, int(duration / 4))):
-        t = rng.uniform(0, max(0.1, duration - 1.2))
-        base = rng.uniform(500, 900) * _pitch(params)
-        _add_tone(out, t, rng.uniform(0.8, 1.6), base, 0.03 * inten,
-                  decay=1.2, freq_end=base * rng.uniform(1.1, 1.35))
-    return _finish(_loop_crossfade(out), peak=0.3 + 0.45 * inten,
-                   fade_in=0.01, fade_out=0.01)
+        out.append(s_ * lfo)
+    return _level_rms(_loop_crossfade(out), rms=0.06 + 0.08 * inten)
 
 
 def thunder_rumble(duration, params, rng):
     inten = _intensity(params, 0.8)
+    distance = min(1.0, max(0.0, float(params.get("distance", 0.0))))
     buf = _blank(duration)
-    # Initial crack, then long brown-noise rumble with slow swells.
-    _add_noise(buf, rng, 0.0, 0.25, 0.7 * inten, lowpass=0.5, decay=6.0)
+    _add_noise(buf, rng, 0.0, 0.25, 0.7 * inten * (1.0 - 0.7 * distance), lowpass=0.5, decay=6.0)
     brown = 0.0
     for i in range(len(buf)):
         t = i / SAMPLE_RATE
         brown += 0.02 * (rng.uniform(-1, 1) - brown)
         swell = 0.6 + 0.4 * math.sin(2 * math.pi * 0.35 * t)
-        env = math.exp(-1.6 * t / max(0.1, duration))
+        env = math.exp(-1.6 * t / max(0.1, duration)) * min(1.0, t / (0.02 + 0.5 * distance))
         buf[i] += brown * 2.4 * inten * swell * env
     _add_tone(buf, 0.02, duration * 0.7, 55 * _pitch(params), 0.25 * inten,
               decay=2.0, freq_end=38)
-    return _finish(buf, peak=0.9)
+    if distance > 0:
+        buf = _lowpass(buf, 900.0 - 620.0 * distance, passes=2)
+    return _finish(buf, peak=0.9, fade_out=0.3)
 
 
 # --------------------------------------------------------------------------
 # Action / prop recipes
 # --------------------------------------------------------------------------
 
+def _crackle(buf, rng, count, amp, start=0.0, end=None):
+    end = len(buf) / SAMPLE_RATE if end is None else end
+    for _ in range(int(count)):
+        _add_noise(buf, rng, rng.uniform(start, max(start + 0.01, end - 0.01)), 0.006,
+                   rng.uniform(0.3, 1.0) * amp, lowpass=0.45, decay=8.0)
+
+
 def radio_static(duration, params, rng):
+    """Warm analog static: band-limited, breathing, no electronic beeps."""
     inten = _intensity(params, 0.7)
-    buf = _blank(duration)
-    # Band-limited hiss in bursts (tuning), crackle impulses, heterodyne whistles.
-    t = 0.0
-    while t < duration:
-        seg = rng.uniform(0.15, 0.7)
-        _add_noise(buf, rng, t, seg, rng.uniform(0.25, 0.6) * inten,
-                   lowpass=0.35, highpass=True)
-        t += seg * rng.uniform(0.7, 1.0)
-    for _ in range(int(duration * 25 * inten)):
-        _add_noise(buf, rng, rng.uniform(0, duration), 0.008,
-                   rng.uniform(0.2, 0.7), lowpass=0.9, decay=10.0)
-    for _ in range(max(1, int(duration / 1.5))):
-        t0 = rng.uniform(0, max(0.1, duration - 0.6))
-        f = rng.uniform(800, 2400) * _pitch(params)
-        _add_tone(buf, t0, 0.5, f, 0.05, decay=2.5, freq_end=f * rng.uniform(0.6, 1.6))
-    return _finish(buf, peak=0.8)
+    n = len(_blank(duration))
+    hiss = _lowpass(_highpass(_white(n, rng), 320.0), 2500.0, passes=2)
+    wobble = rng.uniform(0, math.pi)
+    buf = []
+    for i, x in enumerate(hiss):
+        t = i / SAMPLE_RATE
+        am = 0.55 + 0.3 * math.sin(2 * math.pi * 5.3 * t + wobble) + 0.15 * math.sin(2 * math.pi * 13.7 * t)
+        buf.append(x * am * (0.9 + inten))
+    _crackle(buf, rng, duration * 18 * inten, 0.55 * inten)
+    f = rng.uniform(520.0, 860.0) * _pitch(params)
+    _add_tone(buf, 0.05, duration * 0.8, f, 0.018, decay=1.5, freq_end=f * 0.7)
+    out = _level_rms(buf, rms=0.13)
+    return _finish(out, peak=0.7, fade_in=0.02, fade_out=0.08)
+
+
+def radio_tune_on(duration, params, rng):
+    """Mechanical switch click -> warm tuning sweep -> settles into a soft hum."""
+    n = len(_blank(duration))
+    buf = [0.0] * n
+    for t0, amp in ((0.0, 1.0), (0.085, 0.55)):
+        _add_tone(buf, t0, 0.06, 165 * _pitch(params), 0.75 * amp, decay=6.0, freq_end=90)
+        _add_noise(buf, rng, t0, 0.012, 0.95 * amp, lowpass=0.35, decay=6.0)
+    # Sweeping band-pass over noise (state-variable filter)
+    low = band = 0.0
+    sweep_end = max(0.2, duration - 0.3)
+    for i in range(int(0.1 * SAMPLE_RATE), n):
+        t = i / SAMPLE_RATE
+        frac = min(1.0, (t - 0.1) / max(0.05, sweep_end - 0.1))
+        centre = 500.0 + 1500.0 * math.sin(math.pi * frac) + 90.0 * math.sin(2 * math.pi * 7 * t)
+        f = 2.0 * math.sin(math.pi * centre / SAMPLE_RATE)
+        low += f * band
+        high = (rng.random() * 2.0 - 1.0) - low - 0.28 * band
+        band += f * high
+        env = min(1.0, (t - 0.1) / 0.05) * (1.0 - 0.72 * max(0.0, frac - 0.7) / 0.3)
+        buf[i] += band * 0.16 * env
+    glide = 1180.0 * _pitch(params)
+    _add_tone(buf, 0.12, sweep_end * 0.7, glide, 0.035, decay=1.6, freq_end=glide * 0.36)
+    _crackle(buf, rng, duration * 16, 0.3, start=0.1)
+    for i in range(int(sweep_end * 0.75 * SAMPLE_RATE), n):
+        t = i / SAMPLE_RATE
+        env = min(1.0, (t - sweep_end * 0.75) / 0.2)
+        buf[i] += env * (0.07 * math.sin(2 * math.pi * 100 * t) + 0.03 * math.sin(2 * math.pi * 200 * t))
+    buf = _lowpass(buf, 3200.0)
+    return _finish(buf, peak=0.85, fade_in=0.001, fade_out=0.16)
+
+
+def radio_voice_bed(duration, params, rng):
+    """Quiet bed under Naya's lines so the voice feels like it comes from the radio."""
+    n = len(_blank(duration + 0.25))
+    hiss = _lowpass(_highpass(_white(n, rng), 450.0), 2200.0, passes=2)
+    buf = []
+    for i, x in enumerate(hiss):
+        t = i / SAMPLE_RATE
+        hum = 0.05 * math.sin(2 * math.pi * 100 * t) + 0.02 * math.sin(2 * math.pi * 150 * t)
+        buf.append(x * (0.8 + 0.2 * math.sin(2 * math.pi * 0.7 * t)) * 0.55 + hum)
+    _crackle(buf, rng, duration * 3.5, 0.35)
+    return _level_rms(_loop_crossfade(buf), rms=0.07)
 
 
 def glass_crack(duration, params, rng):
     inten = _intensity(params, 0.85)
     buf = _blank(duration)
-    _add_noise(buf, rng, 0.0, 0.06, 0.9 * inten, lowpass=0.85, decay=14.0)
-    # Spreading micro-cracks: short high ticks over the first half.
+    _add_noise(buf, rng, 0.0, 0.05, 1.0 * inten, lowpass=0.9, decay=10.0, highpass=True)
+    _add_noise(buf, rng, 0.0, 0.07, 0.6 * inten, lowpass=0.5, decay=10.0)
+    _add_tone(buf, 0.0, 0.16, 150, 0.45 * inten, decay=6.0, freq_end=55)  # body of the hit
     for _ in range(int(40 * inten) + 8):
-        t = (rng.random() ** 2) * duration * 0.55
-        _add_tone(buf, t, 0.05, rng.uniform(3000, 7500) * _pitch(params),
-                  rng.uniform(0.05, 0.3) * inten, decay=20.0)
-    # A few falling shard tinkles near the end.
+        t = (rng.random() ** 2) * duration * 0.5
+        _add_tone(buf, t, 0.045, rng.uniform(2600, 6200) * _pitch(params),
+                  rng.uniform(0.05, 0.28) * inten, decay=14.0)
+        if rng.random() < 0.35:
+            _add_noise(buf, rng, t, 0.008, 0.5 * inten, lowpass=0.9, decay=8.0, highpass=True)
     for _ in range(6):
-        t = duration * rng.uniform(0.45, 0.9)
-        _add_tone(buf, t, 0.18, rng.uniform(4200, 6800) * _pitch(params),
-                  0.12 * inten, decay=9.0)
-    return _finish(buf, peak=0.92)
+        t = duration * rng.uniform(0.3, 0.65)
+        _add_tone(buf, t, 0.14, rng.uniform(3200, 5400) * _pitch(params),
+                  0.1 * inten, decay=8.0)
+    buf = _reverb(buf, mix=0.2, decay=0.7)
+    return _finish(buf, peak=0.93, fade_out=0.15)
+
+
+def metal_creak(duration, params, rng):
+    """Rusty railing groan: stick-slip pulses ringing through metal resonances."""
+    n = len(_blank(duration))
+    excite = [0.0] * n
+    count = min(4, max(1, int(params.get("count", 2))))
+    slot = duration / count
+    for k in range(count):
+        t = k * slot + rng.uniform(0.02, 0.12)
+        stop = t + slot * rng.uniform(0.45, 0.7)
+        rate = rng.uniform(34.0, 52.0)
+        while t < stop and t < duration:
+            idx = int(t * SAMPLE_RATE)
+            if idx < n:
+                phase = 1.0 - (stop - t) / max(0.05, slot)
+                excite[idx] += rng.uniform(0.5, 1.0) * max(0.15, min(1.0, phase + 0.3))
+            rate = max(18.0, min(120.0, rate + rng.uniform(-4.0, 7.0)))
+            t += 1.0 / rate
+    parts = [_resonator(excite, f * _pitch(params), q) for f, q in ((340.0, 28.0), (715.0, 36.0), (1290.0, 42.0))]
+    buf = [a + 0.7 * b + 0.45 * c for a, b, c in zip(*parts)]
+    buf = _reverb(_lowpass(buf, 2600.0), mix=0.3, decay=0.76)
+    return _finish(buf, peak=0.8, fade_out=0.2)
+
+
+def phone_wake(duration, params, rng):
+    """Soft finger tap on glass + faint screen swell (no beep)."""
+    buf = _blank(duration)
+    _add_noise(buf, rng, 0.02, 0.014, 0.8, lowpass=0.3, decay=6.0)
+    _add_tone(buf, 0.02, 0.07, 240 * _pitch(params), 0.7, decay=7.0, freq_end=150)
+    _add_noise(buf, rng, 0.12, 0.01, 0.35, lowpass=0.4, decay=6.0)
+    n = len(buf)
+    air = _lowpass(_white(n, rng), 1500.0, passes=2)
+    for i in range(n):
+        frac = i / max(1, n)
+        buf[i] += air[i] * 0.45 * math.sin(math.pi * frac) ** 3
+    return _finish(buf, peak=0.7, fade_out=0.08)
+
+
+def splash_footsteps(duration, params, rng):
+    """Readable wet footsteps: heel thud, short splash, a few droplets."""
+    pace = str(params.get("pace", "run")).lower()
+    interval = 0.3 if pace == "run" else 0.55
+    n = len(_blank(duration))
+    splash = _lowpass(_highpass(_white(n, rng), 600.0), 3800.0, passes=2)
+    buf = [0.0] * n
+    t = 0.03
+    step = 0
+    while t < duration - 0.14:
+        side = 1.0 if step % 2 == 0 else 0.84
+        _add_tone(buf, t, 0.1, 105 * side * _pitch(params), 0.75, decay=6.0, freq_end=58)
+        start = int(t * SAMPLE_RATE)
+        length = int(0.17 * SAMPLE_RATE)
+        for i in range(length):
+            if start + i >= n:
+                break
+            env = min(1.0, i / 120.0) * math.exp(-5.0 * i / length)
+            buf[start + i] += splash[start + i] * 1.5 * side * env
+        for _ in range(rng.randint(2, 4)):
+            f = rng.uniform(1100.0, 2300.0)
+            _add_tone(buf, t + rng.uniform(0.05, 0.14), 0.025, f, rng.uniform(0.05, 0.13),
+                      decay=6.0, freq_end=f * 1.35)
+        t += interval * rng.uniform(0.94, 1.06)
+        step += 1
+    return _finish(buf, peak=0.85, fade_out=0.01)
 
 
 def door_slam(duration, params, rng):
@@ -302,15 +504,16 @@ def footsteps(duration, params, rng):
 
 
 def teacup_clink(duration, params, rng):
+    """Rounded ceramic tap (lower partials, quick decay)."""
     buf = _blank(duration)
     taps = int(params.get("count", 2))
     for k in range(min(5, max(1, taps))):
-        t = 0.03 + k * (duration / max(1, taps)) * 0.8
-        base = rng.uniform(3400, 4200) * _pitch(params)
-        for mult, amp in ((1.0, 0.5), (1.48, 0.32), (2.09, 0.2), (2.94, 0.1)):
-            _add_tone(buf, t, 0.5, base * mult, amp, decay=7.0)
-        _add_noise(buf, rng, t, 0.02, 0.15, lowpass=0.8, decay=14.0)
-    return _finish(buf, peak=0.8)
+        t = 0.03 + k * (duration / max(1, taps)) * 0.55
+        base = rng.uniform(1850, 2200) * _pitch(params)
+        for mult, amp, dec in ((1.0, 0.5, 9.0), (1.52, 0.22, 11.0), (2.31, 0.09, 14.0)):
+            _add_tone(buf, t, 0.45, base * mult, amp, decay=dec)
+        _add_noise(buf, rng, t, 0.012, 0.3, lowpass=0.5, decay=10.0)
+    return _finish(_lowpass(buf, 6500.0), peak=0.75, fade_out=0.08)
 
 
 def pour_liquid(duration, params, rng):
@@ -372,20 +575,27 @@ def station_bell(duration, params, rng):
                                (2.74, 0.22, 4.0), (3.76, 0.12, 5.0), (5.4, 0.06, 6.0)):
             _add_tone(buf, t, gap * 1.4, base * mult, amp, decay=dec)
         _add_noise(buf, rng, t, 0.03, 0.2, lowpass=0.6, decay=12.0)
-    return _finish(buf, peak=0.85)
+    distance = min(1.0, max(0.0, float(params.get("distance", 0.0))))
+    if distance > 0:
+        buf = _reverb(_lowpass(buf, 3200.0 - 2200.0 * distance, passes=2),
+                      mix=0.25 + 0.3 * distance, decay=0.8)
+    return _finish(buf, peak=0.85, fade_out=0.3)
 
 
 def chime(duration, params, rng):
-    notes = [1318.5, 1568.0, 1760.0, 2093.0, 2637.0]  # E6 G6 A6 C7 E7
+    """Organic music-box phrase (struck-comb partials, soft room tail)."""
+    notes = [783.99, 987.77, 1174.66, 880.0, 1046.5]  # G5 B5 D6 A5 C6
     count = min(10, max(1, int(params.get("count", 4))))
     buf = _blank(duration)
-    gap = duration / (count + 1.2)
+    gap = duration / (count + 1.6)
     for k in range(count):
         t = 0.03 + k * gap
         f = notes[k % len(notes)] * _pitch(params)
-        _add_tone(buf, t, gap * 2.2, f, 0.45, decay=2.6)
-        _add_tone(buf, t, gap * 1.6, f * 2, 0.12, decay=3.6)
-    return _finish(buf, peak=0.8)
+        _add_tone(buf, t, gap * 2.6, f, 0.45, decay=4.5)
+        _add_tone(buf, t, gap * 1.2, f * 2.76, 0.07, decay=8.0)
+        _add_tone(buf, t, gap * 0.6, f * 5.4, 0.018, decay=10.0)
+        _add_noise(buf, rng, t, 0.006, 0.08, lowpass=0.3, decay=8.0)
+    return _finish(_reverb(buf, mix=0.28, decay=0.78), peak=0.75, fade_out=0.4)
 
 
 def phone_vibrate(duration, params, rng):
@@ -487,6 +697,11 @@ RECIPES = {
     "wind_night": (wind_night, 12.0, "ambience"),
     "thunder_rumble": (thunder_rumble, 4.0, "ambience"),
     "radio_static": (radio_static, 3.0, "sfx"),
+    "radio_tune_on": (radio_tune_on, 1.2, "sfx"),
+    "radio_voice_bed": (radio_voice_bed, 6.0, "ambience"),
+    "metal_creak": (metal_creak, 2.4, "sfx"),
+    "phone_wake": (phone_wake, 0.7, "sfx"),
+    "splash_footsteps": (splash_footsteps, 3.0, "sfx"),
     "glass_crack": (glass_crack, 1.6, "sfx"),
     "door_slam": (door_slam, 1.2, "sfx"),
     "door_knock": (door_knock, 1.8, "sfx"),
@@ -597,7 +812,7 @@ def self_test():
             duration = min(default_dur, 2.0)
             params = {"seed": 42}
             if name == "rain_ambience":
-                params["intensity"] = "heavy"
+                params["profile"] = "bridge_night"
             if name == "footsteps":
                 params.update({"surface": "wet_pavement", "pace": "walk"})
             samples, _ = generate(name, duration, params)

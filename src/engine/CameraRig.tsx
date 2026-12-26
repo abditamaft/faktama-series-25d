@@ -86,6 +86,17 @@ export const CameraRig: React.FC<CameraRigProps> = ({
 
     const startVec = new THREE.Vector3(...startPos);
     const targetVec = new THREE.Vector3(...target);
+
+    // Pan-reveal: ease from the prop framing into the hero framing
+    if (config?.panFrom || config?.panLookAt) {
+      const k = interpolate(frame, [0, config.panFrames ?? 36], [0, 1], {
+        extrapolateLeft: "clamp",
+        extrapolateRight: "clamp",
+        easing: Easing.inOut(Easing.cubic),
+      });
+      if (config.panFrom) startVec.lerpVectors(new THREE.Vector3(...config.panFrom), startVec.clone(), k);
+      if (config.panLookAt) targetVec.lerpVectors(new THREE.Vector3(...config.panLookAt), targetVec.clone(), k);
+    }
     const toTarget = targetVec.clone().sub(startVec);
 
     const dollyOffset = toTarget.multiplyScalar((dollyPct / 100) * progress);
@@ -96,8 +107,23 @@ export const CameraRig: React.FC<CameraRigProps> = ({
       dollyPct > 0 ? -progress * 2.1 : dollyPct < 0 ? progress * 1.7 : 0;
     const effectiveFov = baseFov + fovDelta;
 
+    // Deterministic decaying shake on impacts
+    let shakeX = 0;
+    let shakeY = 0;
+    for (const hit of config?.shake ?? []) {
+      const d = frame - hit.frame;
+      const len = hit.durationFrames ?? 12;
+      if (d >= 0 && d < len) {
+        const amp = (hit.strength ?? 1) * 0.04 * (1 - d / len);
+        shakeX += Math.sin(d * 2.9) * amp;
+        shakeY += Math.cos(d * 4.1) * amp * 0.7;
+      }
+    }
+
     camera.position.copy(currentPos);
-    camera.lookAt(targetVec);
+    camera.position.x += shakeX;
+    camera.position.y += shakeY;
+    camera.lookAt(targetVec.x + shakeX * 0.5, targetVec.y + shakeY * 0.5, targetVec.z);
 
     if (Math.abs(rollDeg) > 0.01) {
       camera.rotateZ((rollDeg * Math.PI) / 180);
@@ -109,7 +135,7 @@ export const CameraRig: React.FC<CameraRigProps> = ({
         camera.updateProjectionMatrix();
       }
     }
-  }, [frame, durationInFrames, camera, startPos, target, baseFov, dollyPct, rollDeg]);
+  }, [frame, durationInFrames, camera, startPos, target, baseFov, dollyPct, rollDeg, config]);
 
   return null;
 };

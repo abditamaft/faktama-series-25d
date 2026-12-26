@@ -1,7 +1,7 @@
-import React from "react";
+import React, { useEffect, useMemo } from "react";
 import { Edges } from "@react-three/drei";
 import * as THREE from "three";
-import { contactShadowTexture, lightPoolTexture } from "./cartoonTextures";
+import { contactShadowTexture, lightPoolTexture, softBokehTexture } from "./cartoonTextures";
 
 export const INK_COLOR = "#1b161e";
 
@@ -186,3 +186,99 @@ export const LightPoolCone: React.FC<{
     </group>
   );
 };
+
+/** Soft additive billboard glow (lamps, windows, radio dial) */
+export const Glow: React.FC<{
+  position: [number, number, number];
+  size: number | [number, number];
+  color?: string;
+  opacity?: number;
+}> = ({ position, size, color = "#ffcb70", opacity = 0.45 }) => {
+  const dims: [number, number] = Array.isArray(size) ? size : [size, size];
+  return (
+    <mesh position={position}>
+      <planeGeometry args={dims} />
+      <meshBasicMaterial
+        map={softBokehTexture(color)}
+        transparent
+        opacity={opacity}
+        blending={THREE.AdditiveBlending}
+        depthWrite={false}
+        toneMapped={false}
+      />
+    </mesh>
+  );
+};
+
+/** Flat cel-colored 2D polygon with a crisp ink boundary (roofs, hills, leaves) */
+export const InkShape: React.FC<{
+  points: [number, number][];
+  position?: [number, number, number];
+  rotation?: [number, number, number];
+  color: string;
+  opacity?: number;
+  edgeWidth?: number;
+  fog?: boolean;
+}> = ({ points, position, rotation, color, opacity = 1, edgeWidth = 1.8, fog = true }) => {
+  const geometry = useMemo(() => {
+    const shape = new THREE.Shape(points.map(([x, y]) => new THREE.Vector2(x, y)));
+    return new THREE.ShapeGeometry(shape);
+  }, [points]);
+  useEffect(() => () => geometry.dispose(), [geometry]);
+  return (
+    <mesh position={position} rotation={rotation} geometry={geometry}>
+      <meshBasicMaterial
+        color={color}
+        transparent={opacity < 1}
+        opacity={opacity}
+        side={THREE.DoubleSide}
+        fog={fog}
+        toneMapped={false}
+      />
+      <Edges threshold={18} color={INK_COLOR} lineWidth={edgeWidth} />
+    </mesh>
+  );
+};
+
+/** Sphere with a backface-hull ink outline (lanterns, pots, bushes) */
+export const InkSphere: React.FC<{
+  position?: [number, number, number];
+  radius: number;
+  scale?: [number, number, number];
+  color: string;
+  unlit?: boolean;
+  outline?: number;
+}> = ({ position, radius, scale = [1, 1, 1], color, unlit = false, outline = 0.016 }) => (
+  <group position={position} scale={scale}>
+    <mesh>
+      <sphereGeometry args={[radius, 16, 12]} />
+      {unlit ? (
+        <meshBasicMaterial color={color} toneMapped={false} />
+      ) : (
+        <meshStandardMaterial color={color} roughness={0.85} />
+      )}
+    </mesh>
+    <mesh scale={1 + outline / radius}>
+      <sphereGeometry args={[radius, 16, 12]} />
+      <meshBasicMaterial color={INK_COLOR} side={THREE.BackSide} />
+    </mesh>
+  </group>
+);
+
+/** Flat textured card (signs, calendar, clock) framed by an ink box */
+export const InkCard: React.FC<{
+  position: [number, number, number];
+  size: [number, number];
+  map: THREE.Texture;
+  rotation?: [number, number, number];
+  frame?: string;
+  tint?: string;
+}> = ({ position, size, map, rotation, frame = INK_COLOR, tint = "#ffffff" }) => (
+  <group position={position} rotation={rotation}>
+    <InkBox args={[size[0] + 0.04, size[1] + 0.04, 0.04]} color={frame} />
+    <mesh position={[0, 0, 0.026]}>
+      <planeGeometry args={size} />
+      <meshBasicMaterial map={map} color={tint} toneMapped={false} />
+    </mesh>
+  </group>
+);

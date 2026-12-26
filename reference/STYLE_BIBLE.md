@@ -1,6 +1,6 @@
 # Faktama Series 2.5D — Style Bible (Peta Indeks)
 
-Dokumen ini adalah peta indeks kanonis **Faktama Series 2.5D**. Seluruh aturan teknis dan kreatif telah dipecah menjadi 6 modul ringkas di `reference/rules/` agar mudah dibaca agen AI maupun kontributor.
+Dokumen ini adalah peta indeks kanonis **Faktama Series 2.5D**. Seluruh aturan teknis dan kreatif telah dipecah menjadi 8 modul ringkas (`01`–`08`) di `reference/rules/` agar mudah dibaca agen AI maupun kontributor.
 
 ## Spesifikasi Inti & Anggaran Hardware
 | Parameter | Standar |
@@ -18,7 +18,9 @@ Dokumen ini adalah peta indeks kanonis **Faktama Series 2.5D**. Seluruh aturan t
 3. [03_sets_props_and_density.md](rules/03_sets_props_and_density.md) — Kedalaman 3-layer, minimal 8–12 micro-props akrab lokal Indonesia per set, dan 4 set inti Episode 1.
 4. [04_lighting_and_atmosphere.md](rules/04_lighting_and_atmosphere.md) — Dual-tone warm-vs-cool, gobo moonlight lattice, volumetric door spill, `rimSide`, `lightingDimOut`, lantai reflektif, retakan kaca `#d8efff`, dan `AtmosphereFX`.
 5. [05_typography_and_diegetic_ui.md](rules/05_typography_and_diegetic_ui.md) — Watermark `FAKTAMA`, `DualFontSubtitle` (tanpa delay fade-in), `HookTitleCard`, Diegetic UI Insert, serta alur `transcribe_vo.py -> align_subtitles.py --timings`.
-6. [06_audio_and_autosfx.md](rules/06_audio_and_autosfx.md) — VO (`-14 LUFS`), BGM manual `.mp3`, `AudioTrackLayer.tsx`, dan SOP `scripts/build_sfx.py`.
+6. [06_audio_and_autosfx.md](rules/06_audio_and_autosfx.md) — VO (`-14 LUFS`), BGM manual `.mp3`, `AudioTrackLayer.tsx`, dan SOP `scripts/build_sfx.py`, mixing anti-hiss, radio analog.
+7. [07_cartoon_diorama_style.md](rules/07_cartoon_diorama_style.md) — Gaya **3D Cartoon Diorama**: ink outline `#1b161e`, primitif & tekstur kartun, komposisi 9:16, cahaya & pantulan.
+8. [08_motion_and_interactive_micro_animation.md](rules/08_motion_and_interactive_micro_animation.md) — *Action-reaction*, pose & gerak bibir, siklus jalan/lari, kamera sinematik, properti interaktif.
 
 ## Kontrak Data Episode
 - `episodes/<slug>/cast.json` — definisi tokoh & outfit cerita (anti-terkunci ke Naya/Raka).

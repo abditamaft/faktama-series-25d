@@ -1,26 +1,53 @@
 import React, { useMemo } from "react";
 import { useCurrentFrame, useVideoConfig } from "remotion";
 import * as THREE from "three";
-import { ContactShadow, INK_COLOR, InkBox, InkCylinder } from "./cartoonPrimitives";
 import {
-  kedaiMenuTexture,
-  softBokehTexture,
-  woodPlankTexture,
-} from "./cartoonTextures";
+  ContactShadow,
+  Glow,
+  INK_COLOR,
+  InkBox,
+  InkCylinder,
+  InkShape,
+  InkSphere,
+} from "./cartoonPrimitives";
+import { kedaiMenuTexture, softBokehTexture, woodPlankTexture } from "./cartoonTextures";
 import type { SetProps } from "./types";
 
-function hash01(seed: number): number {
-  const x = Math.sin(seed * 73.1 + 19.7) * 43758.5453;
-  return x - Math.floor(x);
-}
+const HILL_FAR: [number, number][] = [
+  [-4.2, -1], [-4.2, 0.9], [-3.1, 1.75], [-2.1, 1.15], [-0.9, 1.95], [0.4, 1.05],
+  [1.5, 1.7], [2.7, 1.1], [4.2, 1.6], [4.2, -1],
+];
+const HILL_NEAR: [number, number][] = [
+  [-3.6, -1], [-3.6, 1.0], [-2.2, 0.55], [-1.3, 0.95], [-0.2, 0.3], [1.2, 0.85],
+  [2.1, 0.5], [3.6, 0.95], [3.6, -1],
+];
+
+/** Small five-petal flower used as warm foreground framing */
+const Flower: React.FC<{ position: [number, number, number]; color: string; size: number; sway: number }> = ({
+  position,
+  color,
+  size,
+  sway,
+}) => (
+  <group position={position} rotation={[0, 0, sway]}>
+    <InkBox args={[0.016, size * 3.4, 0.01]} position={[0, -size * 1.7, -0.01]} color="#5f7f3e" edgeWidth={0.6} />
+    {[0, 1, 2, 3, 4].map((i) => (
+      <mesh key={i} position={[Math.cos(i * 1.257) * size * 0.72, Math.sin(i * 1.257) * size * 0.72, 0]}>
+        <circleGeometry args={[size * 0.55, 14]} />
+        <meshBasicMaterial color={color} toneMapped={false} />
+      </mesh>
+    ))}
+    <mesh position={[0, 0, 0.004]}>
+      <circleGeometry args={[size * 0.42, 12]} />
+      <meshBasicMaterial color="#ffc94a" toneMapped={false} />
+    </mesh>
+  </group>
+);
 
 /**
- * KedaiNayaSet — 3D Cartoon Diorama hillside tea-shop matching `reference/frames/`:
- * - Outlined wood plank deck & rustic railing (`woodPlankTexture` + `InkBox`)
- * - Simple layered dusk silhouette hills + soft glowing sun orb
- * - Outlined round lanterns, cream swaying curtain, small chalkboard menu
- * - Wooden table with clay teapot + 2 outlined ceramic teacups with handles & saucers
- * - Soft radial-gradient bokeh circles (NO sharp polygons!) framing corners clear of Naya's face
+ * KedaiNayaSet — hillside tea stall at dusk: layered ink hills, plank deck and
+ * railing, eaves with round lanterns and noren, chalkboard, tea table and soft
+ * foreground flowers/bokeh that stay in the bottom corners.
  */
 export const KedaiNayaSet: React.FC<SetProps> = ({ mood }) => {
   const frame = useCurrentFrame();
@@ -28,184 +55,137 @@ export const KedaiNayaSet: React.FC<SetProps> = ({ mood }) => {
   const t = frame / fps;
   const isNight = mood.id === "midnight_teal";
 
-  const woodTex = useMemo(
-    () => woodPlankTexture(isNight ? "#3a2c2b" : "#966039", INK_COLOR, 2, 2),
+  const deckTex = useMemo(
+    () => woodPlankTexture(isNight ? "#4a3430" : "#b47446", INK_COLOR, 2, 2),
     [isNight]
   );
   const tableTex = useMemo(
-    () => woodPlankTexture(isNight ? "#44302c" : "#a86d42", INK_COLOR, 1, 1),
+    () => woodPlankTexture(isNight ? "#54382e" : "#b87a48", INK_COLOR, 1, 1),
     [isNight]
   );
   const menuTex = useMemo(() => kedaiMenuTexture(), []);
-  const bokehGold = useMemo(() => softBokehTexture("#ffe08e"), []);
-  const bokehPink = useMemo(() => softBokehTexture("#f7a8be"), []);
-  const bokehCool = useMemo(() => softBokehTexture("#5d8cd4"), []);
-
-  const woodDark = isNight ? "#241b1f" : "#5a371f";
-
-  const fgPetals = useMemo(
-    () =>
-      Array.from({ length: 10 }, (_, i) => ({
-        // Keep bokeh strictly around bottom/edge framing — NEVER over center face!
-        x0: i % 2 === 0 ? -1.4 + hash01(i * 3.1) * 0.8 : 0.6 + hash01(i * 5.7) * 0.9,
-        y0: i < 6 ? 0.35 + hash01(i * 2.3) * 0.68 : 2.35 + hash01(i * 4.3) * 0.65,
-        z: 1.45 + hash01(i * 1.9) * 0.85,
-        size: 0.28 + hash01(i * 7.1) * 0.24,
-        pink: i % 3 === 0,
-      })),
-    []
-  );
+  const bokeh = useMemo(() => softBokehTexture("#ffe6a4"), []);
+  const wood = isNight ? "#3a2622" : "#76452a";
 
   return (
     <group>
-      {/* Simple layered cartoon hills */}
-      <mesh position={[-3.0, -0.5, -9.5]} scale={[5.6, 2.1, 2.8]}>
-        <sphereGeometry args={[1, 24, 14]} />
-        <meshStandardMaterial color={isNight ? "#0e1d3f" : "#b3806d"} roughness={0.98} />
-      </mesh>
-      <mesh position={[3.2, -0.5, -10.8]} scale={[5.8, 2.4, 3.0]}>
-        <sphereGeometry args={[1, 24, 14]} />
-        <meshStandardMaterial color={isNight ? "#0a152e" : "#8f6168"} roughness={0.98} />
+      <InkShape position={[0, 0, -9]} color={isNight ? "#1c2a58" : "#c07c84"} points={HILL_FAR} fog={false} />
+      <InkShape position={[0, -0.25, -7.4]} color={isNight ? "#121f44" : "#8c5670"} points={HILL_NEAR} fog={false} />
+      {[[-2.3, 0.7], [-1.95, 0.5], [2.2, 0.62], [2.55, 0.45]].map(([x, y], i) => (
+        <group key={i} position={[x, y, -7.2]}>
+          <InkShape color={isNight ? "#0e1a38" : "#6c3f58"} points={[[-0.22, 0], [0.22, 0], [0, 0.62]]} fog={false} />
+        </group>
+      ))}
+
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.01, -0.3]} receiveShadow>
+        <planeGeometry args={[7, 4.2]} />
+        <meshStandardMaterial map={deckTex} roughness={0.85} />
       </mesh>
 
-      {/* Outlined wooden terrace plank deck */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.01, -0.5]} receiveShadow>
-        <planeGeometry args={[7.5, 5.2]} />
-        <meshStandardMaterial map={woodTex} roughness={0.86} />
-      </mesh>
-
-      {/* Outlined wooden railing along back edge */}
-      <group position={[0, 0, -1.92]}>
-        <InkBox args={[6.4, 0.09, 0.12]} position={[0, 0.86, 0]} color={woodDark} />
-        <InkBox args={[6.4, 0.06, 0.08]} position={[0, 0.44, 0]} color={woodDark} />
-        {[-2.4, -1.2, 0, 1.2, 2.4].map((rx, i) => (
-          <InkBox key={`rp-${i}`} args={[0.1, 0.92, 0.1]} position={[rx, 0.46, 0]} color={woodDark} />
+      <group position={[0, 0, -1.95]}>
+        <InkBox args={[5.6, 0.1, 0.13]} position={[0, 0.9, 0]} color={wood} />
+        <InkBox args={[5.6, 0.06, 0.08]} position={[0, 0.46, 0]} color={wood} />
+        {[-1.8, -0.9, 0, 0.9, 1.8].map((x) => (
+          <InkBox key={x} args={[0.1, 0.96, 0.1]} position={[x, 0.48, 0]} color={wood} />
         ))}
-      </group>
-
-      {/* Small outlined chalkboard menu standing left-back */}
-      <group position={[-1.12, 0, -1.38]} rotation={[0, 0.3, 0]}>
-        <ContactShadow position={[0, 0.01, 0]} size={[0.7, 0.42]} opacity={0.44} />
-        <InkBox args={[0.56, 0.82, 0.05]} position={[0, 0.64, 0]} color={woodDark} />
-        <mesh position={[0, 0.64, 0.028]}>
-          <planeGeometry args={[0.52, 0.78]} />
-          <meshBasicMaterial map={menuTex} />
-        </mesh>
-        <InkBox args={[0.055, 0.44, 0.055]} position={[-0.2, 0.22, 0]} color={woodDark} />
-        <InkBox args={[0.055, 0.44, 0.055]} position={[0.2, 0.22, 0]} color={woodDark} />
-      </group>
-
-      {/* Terracotta flower pots on rear railing */}
-      <group position={[-0.6, 0.92, -1.9]}>
-        {[-0.24, 0, 0.24].map((px, i) => (
-          <group key={`pot-${i}`} position={[px, 0.08, 0]}>
-            <InkCylinder args={[0.082, 0.06, 0.15, 10]} color="#c46642" />
-            <mesh position={[0, 0.12, 0]}>
-              <sphereGeometry args={[0.092, 10, 8]} />
-              <meshStandardMaterial color={i === 1 ? "#5a8248" : "#4b7042"} roughness={0.9} />
-            </mesh>
+        {[-0.62, -0.36, -0.1].map((x, i) => (
+          <group key={x} position={[x, 1.03, 0]}>
+            <InkCylinder args={[0.08, 0.058, 0.15, 10]} color="#cf6c44" />
+            <InkSphere position={[0, 0.12, 0]} radius={0.085} color={i === 1 ? "#6d9650" : "#557f44"} />
           </group>
         ))}
       </group>
 
-      {/* Wooden table + outlined clay teapot + 2 teacups w/ saucers & handles */}
-      <group position={[0.92, 0, -0.78]}>
-        <ContactShadow position={[0, 0.01, 0]} size={[1.18, 0.68]} opacity={0.48} />
-        <InkBox args={[1.0, 0.075, 0.62]} position={[0, 0.7, 0]} map={tableTex} />
-        {[
-          [-0.42, 0.34, -0.22],
-          [0.42, 0.34, -0.22],
-          [-0.42, 0.34, 0.22],
-          [0.42, 0.34, 0.22],
-        ].map(([lx, ly, lz], i) => (
-          <InkBox key={`tl-${i}`} args={[0.065, 0.68, 0.065]} position={[lx, ly, lz]} color={woodDark} />
-        ))}
-        {/* Clay teapot */}
-        <group position={[0.24, 0.85, -0.06]}>
-          <mesh>
-            <sphereGeometry args={[0.115, 12, 10]} />
-            <meshStandardMaterial color="#9e563a" roughness={0.78} />
-          </mesh>
-          <mesh position={[0, 0.115, 0]}>
-            <sphereGeometry args={[0.036, 8, 8]} />
-            <meshStandardMaterial color="#753d28" />
+      {/* Posts, eaves roof, noren and lanterns framing the top */}
+      {[-1.5, 1.5].map((x) => (
+        <InkBox key={x} args={[0.14, 3.2, 0.14]} position={[x, 1.6, -1.7]} color={wood} />
+      ))}
+      <InkShape
+        position={[0, 3.06, -1.6]}
+        color={isNight ? "#4a2634" : "#9c4a38"}
+        points={[[-1.95, 0], [1.95, 0], [1.45, 0.66], [-1.45, 0.66]]}
+      />
+      <InkBox args={[3.7, 0.11, 0.16]} position={[0, 3.04, -1.56]} color={wood} />
+      {[-0.72, -0.24, 0.24, 0.72].map((x, i) => (
+        <group key={x} position={[x, 2.98, -1.52]} rotation={[Math.sin(t * 1.4 + i * 0.8) * 0.09, 0, 0]}>
+          <InkShape color={isNight ? "#2b2f55" : "#7e3b40"} points={[[-0.22, 0], [0.22, 0], [0.22, -0.3], [-0.22, -0.3]]} />
+          <mesh position={[0, -0.24, 0.004]}>
+            <planeGeometry args={[0.44, 0.04]} />
+            <meshBasicMaterial color="#e9c98f" toneMapped={false} />
           </mesh>
         </group>
-        {/* Two ceramic teacups */}
-        {[-0.26, -0.02].map((cx, ci) => (
-          <group key={`tc-${ci}`} position={[cx, 0.75, ci === 0 ? 0.08 : 0.02]}>
-            <InkCylinder args={[0.098, 0.078, 0.022, 12]} color="#f5ebe0" />
-            <InkCylinder
-              args={[0.065, 0.052, 0.12, 12]}
-              position={[0, 0.07, 0]}
-              color={ci === 0 ? "#8ea393" : "#d9b08c"}
-            />
-          </group>
-        ))}
-      </group>
-
-      {/* Outlined wooden tea-stall roof framing right edge + plain cream curtain + round lanterns */}
-      <group position={[1.55, 0, -1.05]}>
-        <InkBox args={[0.13, 2.75, 0.13]} position={[0.12, 1.38, 0]} color={woodDark} />
-        <InkBox
-          args={[1.65, 0.12, 0.92]}
-          position={[-0.58, 2.66, 0.1]}
-          rotation={[0.05, 0, 0.16]}
-          color={woodDark}
-        />
-        {/* Plain swaying cream noren curtain */}
-        <mesh
-          position={[-0.58, 2.34, 0.34]}
-          rotation={[Math.sin(t * 1.4) * 0.05, 0, 0]}
-        >
-          <planeGeometry args={[1.05, 0.4]} />
-          <meshStandardMaterial color="#f2e4cf" roughness={0.95} side={THREE.DoubleSide} />
-        </mesh>
-        {[-1.08, -0.45].map((lx, i) => (
-          <group
-            key={`ln-${i}`}
-            position={[lx, 2.26 + i * 0.06, 0.25]}
-            rotation={[0, 0, Math.sin(t * 1.1 + i) * 0.04]}
-          >
-            <InkBox args={[0.02, 0.34, 0.02]} position={[0, 0.17, 0]} color={INK_COLOR} />
-            <mesh>
-              <sphereGeometry args={[0.14, 14, 12]} />
-              <meshBasicMaterial color={isNight ? "#ffbe5c" : "#ffe29c"} />
-            </mesh>
-            <mesh position={[0, 0, 0.04]}>
-              <planeGeometry args={[0.72, 0.72]} />
-              <meshBasicMaterial
-                map={bokehGold}
-                transparent
-                opacity={isNight ? 0.4 : 0.46}
-                blending={THREE.AdditiveBlending}
-                depthWrite={false}
-              />
-            </mesh>
-          </group>
-        ))}
-      </group>
-
-      {/* Soft radial bokeh circles in corners/bottom (ZERO sharp polygons, NEVER over Naya's face!) */}
-      {fgPetals.map((p, i) => (
-        <mesh
-          key={`bk-${i}`}
-          position={[
-            p.x0 + Math.sin(t * 0.65 + i) * 0.12,
-            p.y0 + Math.cos(t * 0.45 + i * 1.3) * 0.08,
-            p.z,
-          ]}
-        >
-          <planeGeometry args={[p.size * 2, p.size * 2]} />
-          <meshBasicMaterial
-            map={isNight ? bokehCool : p.pink ? bokehPink : bokehGold}
-            transparent
-            opacity={isNight ? 0.26 : 0.48}
-            blending={THREE.AdditiveBlending}
-            depthWrite={false}
-          />
-        </mesh>
       ))}
+      {[-1.12, 1.12].map((x, i) => (
+        <group key={x} position={[x, 3.0, -1.35]} rotation={[0, 0, Math.sin(t * 1.1 + i * 2) * 0.06]}>
+          <InkBox args={[0.016, 0.34, 0.016]} position={[0, -0.17, 0]} color={INK_COLOR} />
+          <InkSphere position={[0, -0.5, 0]} radius={0.18} scale={[1, 0.92, 1]} color={isNight ? "#ffb257" : "#ff9d5c"} unlit />
+          <InkBox args={[0.16, 0.05, 0.1]} position={[0, -0.33, 0]} color="#5a2a22" />
+          <InkBox args={[0.16, 0.05, 0.1]} position={[0, -0.68, 0]} color="#5a2a22" />
+          <Glow position={[0, -0.5, 0.22]} size={0.95} color="#ffd27a" opacity={0.42} />
+        </group>
+      ))}
+
+      <group position={[-1.02, 0, -1.3]} rotation={[0, 0.22, 0]}>
+        <ContactShadow position={[0, 0.01, 0]} size={[0.66, 0.4]} opacity={0.45} />
+        <InkBox args={[0.52, 0.76, 0.05]} position={[0, 0.66, 0]} color={wood} />
+        <mesh position={[0, 0.66, 0.028]}>
+          <planeGeometry args={[0.48, 0.72]} />
+          <meshBasicMaterial map={menuTex} toneMapped={false} />
+        </mesh>
+        <InkBox args={[0.05, 0.4, 0.05]} position={[-0.2, 0.2, 0]} color={wood} />
+        <InkBox args={[0.05, 0.4, 0.05]} position={[0.2, 0.2, 0]} color={wood} />
+      </group>
+
+      <group position={[0.94, 0, -0.95]}>
+        <ContactShadow position={[0, 0.01, 0]} size={[1.0, 0.62]} opacity={0.5} />
+        <InkBox args={[0.86, 0.075, 0.56]} position={[0, 0.7, 0]} map={tableTex} />
+        {[[-0.36, -0.2], [0.36, -0.2], [-0.36, 0.2], [0.36, 0.2]].map(([x, z], i) => (
+          <InkBox key={i} args={[0.065, 0.68, 0.065]} position={[x, 0.34, z]} color={wood} />
+        ))}
+        <InkSphere position={[0.2, 0.85, -0.06]} radius={0.12} scale={[1, 0.86, 1]} color="#b4623e" />
+        <InkSphere position={[0.2, 0.98, -0.06]} radius={0.034} color="#7d4028" />
+        <InkBox args={[0.14, 0.035, 0.035]} position={[0.35, 0.87, -0.06]} rotation={[0, 0, 0.5]} color="#b4623e" />
+        {[-0.24, -0.02].map((x, i) => (
+          <group key={x} position={[x, 0.75, 0.1 - i * 0.05]}>
+            <InkCylinder args={[0.095, 0.076, 0.02, 14]} color="#fbf0dc" />
+            <InkCylinder args={[0.062, 0.048, 0.11, 14]} position={[0, 0.065, 0]} color={i === 0 ? "#8fae97" : "#e0a877"} />
+          </group>
+        ))}
+      </group>
+
+      {/* Foreground flowers: bottom corners only, never over a face */}
+      {[
+        [-0.78, 0.42, "#ffd7e2", 0.062],
+        [-0.6, 0.2, "#fff0d2", 0.05],
+        [-0.92, 0.2, "#f7a0b6", 0.048],
+        [0.8, 0.36, "#fff0d2", 0.064],
+        [0.62, 0.16, "#f7a0b6", 0.05],
+        [0.96, 0.6, "#ffd7e2", 0.042],
+      ].map(([x, y, color, size], i) => (
+        <Flower
+          key={i}
+          position={[x as number, y as number, 1.25]}
+          color={color as string}
+          size={size as number}
+          sway={Math.sin(t * 1.6 + i * 1.7) * 0.1}
+        />
+      ))}
+      {Array.from({ length: 8 }, (_, i) => {
+        const side = i % 2 === 0 ? -1 : 1;
+        return (
+          <mesh
+            key={i}
+            position={[
+              side * (0.8 + (i % 3) * 0.12) + Math.sin(t * 0.6 + i) * 0.07,
+              0.25 + (i % 4) * 0.22 + Math.cos(t * 0.5 + i) * 0.05,
+              1.5,
+            ]}
+          >
+            <planeGeometry args={[0.34, 0.34]} />
+            <meshBasicMaterial map={bokeh} transparent opacity={isNight ? 0.14 : 0.34} blending={THREE.AdditiveBlending} depthWrite={false} />
+          </mesh>
+        );
+      })}
     </group>
   );
 };

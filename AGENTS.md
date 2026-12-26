@@ -1,6 +1,6 @@
 # AGENTS.md — Faktama Series 2.5D
 
-Index wajib untuk agen AI (Muse / kontributor). **Baca ketujuh file di `reference/rules/` sebelum membuat/mengubah episode, karakter, set, atau kode engine.**
+Index wajib untuk agen AI (Muse / kontributor). **Baca kedelapan file (`01`–`08`) di `reference/rules/` sebelum membuat/mengubah episode, karakter, set, atau kode engine.**
 
 ## Peta Aturan Wajib (`reference/STYLE_BIBLE.md`)
 1. `reference/rules/01_characters_and_wardrobe.md` — Karakter & outfit parametrik (`cast.json`), anti-terkunci, SOP lanjutan vs cerita baru, dan `shot.npcs[]`.
@@ -10,6 +10,7 @@ Index wajib untuk agen AI (Muse / kontributor). **Baca ketujuh file di `referenc
 5. `reference/rules/05_typography_and_diegetic_ui.md` — Watermark `FAKTAMA`, `DualFontSubtitle`, `HookTitleCard`, diegetic UI, alur `transcribe_vo.py -> align_subtitles.py --timings`.
 6. `reference/rules/06_audio_and_autosfx.md` — VO, BGM manual `.mp3`, dan SOP `scripts/build_sfx.py`.
 7. `reference/rules/07_cartoon_diorama_style.md` — Gaya wajib **3D Cartoon Diorama** (ink outline `#1b161e`, `cartoonPrimitives.tsx`, `cartoonTextures.ts`, tanpa latar PNG anime detail).
+8. `reference/rules/08_motion_and_interactive_micro_animation.md` — *Action-reaction*, variasi `armPose`, gerak bibir `talkRanges`, kamera sinematik, `shot.fx`, properti interaktif.
 
 ## Larangan & Standar Keras
 - Jangan mengkloning karakter referensi; jaga identitas orisinal tiap cerita.

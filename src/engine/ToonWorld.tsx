@@ -35,7 +35,7 @@ const SKY_FRAG = /* glsl */ `
   }
 `;
 
-/** Soft multi-layer atmospheric dusk bloom (NO hard flat circle!) */
+/** Low dusk sun: a small soft disc inside a gentle halo (never a blown-out blob) */
 function makeSunBloomCanvas(coreHex: string, glowHex: string): HTMLCanvasElement {
   const c = document.createElement("canvas");
   c.width = 512;
@@ -43,16 +43,19 @@ function makeSunBloomCanvas(coreHex: string, glowHex: string): HTMLCanvasElement
   const ctx = c.getContext("2d");
   if (!ctx) return c;
 
-  // Wide diffused atmospheric haze
-  const g1 = ctx.createRadialGradient(256, 256, 8, 256, 256, 256);
-  g1.addColorStop(0.0, "rgba(255, 246, 218, 0.95)");
-  g1.addColorStop(0.14, coreHex);
-  g1.addColorStop(0.28, glowHex);
-  g1.addColorStop(0.54, "rgba(240, 173, 112, 0.34)");
-  g1.addColorStop(0.8, "rgba(185, 117, 126, 0.10)");
-  g1.addColorStop(1.0, "rgba(185, 117, 126, 0.0)");
-  ctx.fillStyle = g1;
+  const halo = ctx.createRadialGradient(256, 256, 30, 256, 256, 256);
+  halo.addColorStop(0.0, `${glowHex}a8`);
+  halo.addColorStop(0.35, `${glowHex}55`);
+  halo.addColorStop(1.0, `${glowHex}00`);
+  ctx.fillStyle = halo;
   ctx.fillRect(0, 0, 512, 512);
+  const disc = ctx.createRadialGradient(256, 256, 24, 256, 256, 46);
+  disc.addColorStop(0, `${coreHex}d8`);
+  disc.addColorStop(1, `${coreHex}00`);
+  ctx.fillStyle = disc;
+  ctx.beginPath();
+  ctx.arc(256, 256, 46, 0, Math.PI * 2);
+  ctx.fill();
   return c;
 }
 
@@ -97,29 +100,9 @@ const SoftSunBloom: React.FC<{ mood: MoodTheme }> = ({ mood }) => {
 
   return (
     <group position={mood.sunPosition}>
-      {/* Wide warm horizon glow spilling behind Naya's shoulder */}
       <mesh>
-        <planeGeometry args={[13.5, 10.5]} />
-        <meshBasicMaterial
-          map={bloomTex}
-          transparent
-          opacity={0.78}
-          blending={THREE.AdditiveBlending}
-          depthWrite={false}
-          fog={false}
-        />
-      </mesh>
-      {/* Softer mid bloom core */}
-      <mesh position={[0, 0, 0.05]}>
-        <planeGeometry args={[6.2, 6.2]} />
-        <meshBasicMaterial
-          map={bloomTex}
-          transparent
-          opacity={0.86}
-          blending={THREE.AdditiveBlending}
-          depthWrite={false}
-          fog={false}
-        />
+        <planeGeometry args={[7.4, 7.4]} />
+        <meshBasicMaterial map={bloomTex} transparent depthWrite={false} fog={false} toneMapped={false} />
       </mesh>
     </group>
   );
@@ -167,6 +150,7 @@ export const ToonWorld: React.FC<ToonWorldProps> = ({
         width={width}
         height={height}
         shadows="percentage"
+        flat
         dpr={1}
         camera={{ fov: 38, near: 0.1, far: 100, position: [0, 1.48, 5.4] }}
         gl={{

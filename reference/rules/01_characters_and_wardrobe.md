@@ -30,8 +30,9 @@ Acuan wajib karakter **Faktama Series 2.5D**: tidak ada karakter atau outfit yan
 
 ## 4. Placement, Facing, Properti & Micro-Motion
 - `facing`: `"front" | "left" | "right" | "back"` (siluet belakang rambut, pita/syal/kerah/tali tas tetap terlihat).
-- `heldProp`: `"none" | "teacup" | "radio" | "sketchbook" | "umbrella" | "phone" | "cold_coffee"`.
-- Ekspresi: `senyum`, `merem_tenang`, `tertawa` (alias lama `merem`), `datar`, `sedih`, `kaget`, `marah`, `bicara_O`, `menangis`, `berkacak_pinggang`.
+- `heldProp`: `"none" | "teacup" | "radio" | "sketchbook" | "umbrella" | "phone" | "cold_coffee" | "portable_radio"` (radio saku amber bertali selempang).
+- `armPose`: `default_calm` (lengan rileks di samping), `hands_down`, `hands_chest`, `hand_reach`, `crossed`, `run_swing`, `hold_prop`, `hold_umbrella_radio` (payung + radio saku).
+- Ekspresi: `senyum`, `merem_tenang`, `tertawa` (alias lama `merem`), `datar`, `sedih`, `sendu`, `kaget`, `kaget_tertahan`, `marah`, `bicara_O` (singkat saja), `menangis`, `berkacak_pinggang`.
 - `autoBlink` (default `true`): kedip deterministik tiap ~3.0–4.5 detik (durasi 3–4 frame), mati saat `merem_tenang`/`tertawa`/`menangis`.
 - `motionStyle` (anti-mantul kartun):
   - `calm`: sway `±1.3°` + napas `±1.4%`

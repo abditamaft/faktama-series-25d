@@ -47,7 +47,8 @@ export type AtmosphereEffectType =
   | "petals"
   | "dust_motes"
   | "steam"
-  | "fireworks";
+  | "fireworks"
+  | "splashes";
 
 export interface ExpressionKeyframe {
   /** Frame relative to the start of the shot (0-indexed) */
@@ -57,6 +58,9 @@ export interface ExpressionKeyframe {
   heldProp?: HeldProp;
   /** Legacy prop override alias */
   prop?: LegacyProp;
+  /** Optional body language change on cue */
+  armPose?: ArmPose;
+  motionStyle?: MotionStyle;
 }
 
 export interface CharacterPlacement {
@@ -112,6 +116,12 @@ export interface CharacterPlacement {
   reflect?: boolean;
   /** Phase offset in radians so multiple characters don't move identically */
   phaseOffset?: number;
+  /** Shot-local [start, end) frames where the mouth moves (from word timings) */
+  talkRanges?: [number, number][];
+  /** Shot-local frame where a soft tear starts rolling down */
+  tearStartFrame?: number;
+  /** "gold" = warm transparent memory silhouette */
+  ghost?: "gold";
 }
 
 export interface CameraConfig {
@@ -132,6 +142,13 @@ export interface CameraConfig {
   otsBlur?: boolean;
   /** Side of the blurred foreground edge when otsBlur is true */
   otsBlurSide?: "left" | "right" | "both";
+  /** Pan-reveal: camera starts here and eases into `from` / `lookAt` */
+  panFrom?: [number, number, number];
+  panLookAt?: [number, number, number];
+  /** Duration of the pan-reveal (default 36 frames) */
+  panFrames?: number;
+  /** Deterministic impact shakes, shot-local frames */
+  shake?: { frame: number; durationFrames?: number; strength?: number }[];
 }
 
 export interface AtmosphereConfig {
@@ -234,6 +251,11 @@ export interface AudioSfxEvent {
   durationFrames?: number;
   /** Procedural recipe name in scripts/build_sfx.py */
   recipe?: string;
+  /** Linear volume ramps at the start / end of the cue */
+  fadeInFrames?: number;
+  fadeOutFrames?: number;
+  /** Volume multiplier while narration is speaking (see audio.speech) */
+  duck?: number;
   /** Generated clip length in seconds (build_sfx.py) */
   durationSec?: number;
   /** Recipe parameters: intensity, pitch, seed, surface, pace, ... */
@@ -246,6 +268,8 @@ export interface EpisodeAudioConfig {
   vo?: AudioVoConfig;
   bgm?: AudioBgmConfig;
   sfx?: AudioSfxEvent[];
+  /** Global [start, end) frames with narration, used to duck SFX */
+  speech?: [number, number][];
 }
 
 export type SetId =
@@ -255,7 +279,28 @@ export type SetId =
   | "minimarket"
   | "kedai_naya"
   | "jembatan_stasiun"
+  | "toko_radio"
   | "diegetic_insert";
+
+export interface ShotFxConfig {
+  /** Dip from black over N frames at the start of the shot */
+  fadeInFrames?: number;
+  /** Dip to black over the last N frames of the shot */
+  fadeOutFrames?: number;
+  /** Lightning / lamp / radio-ignite light pulses */
+  flashes?: {
+    frame: number;
+    durationFrames?: number;
+    color?: string;
+    opacity?: number;
+  }[];
+  /** Foreground petals sweeping across at the start (memory transition) */
+  petalWipeFrames?: number;
+  /** Expanding radio-wave rings, anchor in 0..1 screen space */
+  radioRings?: { startFrame: number; x?: number; y?: number; color?: string };
+  /** Warm faded flashback color grade */
+  grade?: "memory";
+}
 
 export interface ShotConfig {
   id: string;
@@ -285,6 +330,8 @@ export interface ShotConfig {
   hookTitle?: HookTitleConfig;
   /** Hide episode-level HookTitleCard during this shot to avoid overlap */
   hideHookTitle?: boolean;
+  /** Transitions and light reactions layered above the 3D world */
+  fx?: ShotFxConfig;
   /** Optional per-shot set props (e.g. { era: "2023" | "2026" }) */
   setOptions?: Record<string, unknown>;
 }

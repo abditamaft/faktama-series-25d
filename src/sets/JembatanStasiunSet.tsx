@@ -1,249 +1,274 @@
 import React, { useMemo } from "react";
 import { useCurrentFrame, useVideoConfig } from "remotion";
 import * as THREE from "three";
-import { ContactShadow, INK_COLOR, InkBox, InkCylinder } from "./cartoonPrimitives";
+import {
+  ContactShadow,
+  Glow,
+  INK_COLOR,
+  InkBox,
+  InkCylinder,
+  InkShape,
+  InkSphere,
+  LightPoolCone,
+} from "./cartoonPrimitives";
 import {
   rustedSignTexture,
   softBokehTexture,
   verticalReflectionTexture,
+  wallClockTexture,
   woodPlankTexture,
 } from "./cartoonTextures";
 import type { SetProps } from "./types";
 
+const HILLS_A: [number, number][] = [
+  [-6, -2], [-6, 0.8], [-4.4, 2.0], [-3.0, 1.1], [-1.4, 1.8], [0.2, 0.8],
+  [1.8, 2.1], [3.4, 1.0], [4.8, 1.7], [6, 1.0], [6, -2],
+];
+const HILLS_B: [number, number][] = [
+  [-5, -2], [-5, 0.9], [-3.4, 0.5], [-2.0, 1.15], [-0.6, 0.3], [1.0, 0.9],
+  [2.4, 0.35], [3.8, 1.05], [5, 0.6], [5, -2],
+];
+
+/** Gold memory teacup with its own steam (ending ghost) */
+const GhostCup: React.FC<{ position: [number, number, number]; phase: number }> = ({ position, phase }) => {
+  const frame = useCurrentFrame();
+  const bob = Math.sin(frame / 18 + phase) * 0.025;
+  const puff = softBokehTexture("#ffedc4");
+  return (
+    <group position={[position[0], position[1] + bob, position[2]]}>
+      <Glow position={[0, 0.03, -0.02]} size={0.62} color="#ffd27a" opacity={0.55} />
+      <InkShape
+        color="#ffe2a6"
+        opacity={0.82}
+        points={[[-0.12, 0.08], [0.12, 0.08], [0.09, -0.06], [0.04, -0.09], [-0.04, -0.09], [-0.09, -0.06]]}
+      />
+      <mesh position={[0.135, 0.015, -0.005]}>
+        <ringGeometry args={[0.032, 0.052, 18]} />
+        <meshBasicMaterial color="#ffe2a6" transparent opacity={0.8} />
+      </mesh>
+      <InkShape color="#ffdf9c" opacity={0.7} points={[[-0.17, -0.1], [0.17, -0.1], [0.12, -0.13], [-0.12, -0.13]]} />
+      {[0, 1, 2, 3].map((i) => {
+        const life = (frame / 46 + i / 4 + phase) % 1;
+        return (
+          <mesh key={i} position={[Math.sin(life * 6 + i) * 0.05, 0.14 + life * 0.42, 0.02]}>
+            <planeGeometry args={[0.1 + life * 0.1, 0.16 + life * 0.12]} />
+            <meshBasicMaterial map={puff} transparent opacity={Math.sin(life * Math.PI) * 0.75} depthWrite={false} blending={THREE.AdditiveBlending} />
+          </mesh>
+        );
+      })}
+    </group>
+  );
+};
+
 /**
- * JembatanStasiunSet — 3D Cartoon Diorama two-era station bridge (`reference/frames/`):
- * - Sized accurately for 9:16 vertical frustum so `JALUR 3` stays 100% uncropped even in split-screen!
- * - `era: "2023"` (`golden_hour`): warm wood planks w/ dark seams, twin glowing round lamps,
- *   neat outlined iron/wood railing, bench, dusk hill silhouettes, crisp `JALUR 3` sign.
- * - `era: "2026"` (`midnight_teal`): rain-wet plank deck + stretched blurred lamp reflections,
- *   rusted tilted outlined fence, 1 dead lamp + 1 dim flickering yellow lamp,
- *   clean 3-line sign `"JALUR 3 / DITUTUP PERMANEN / SEJAK 2023"` w/ 4 bolts,
- *   simple outlined night city buildings w/ lit window dots, and optional `foregroundFence`.
+ * JembatanStasiunSet — two-era station bridge:
+ * - 2023: warm planks, two round lamps, iron railing, "JALUR 3" on iron posts, dusk hills.
+ * - 2026: rain-wet planks with stretched reflections, rusted fence, one dead and one
+ *   flickering lamp, "JALUR 3 / DITUTUP PERMANEN / SEJAK 2023", moon and night town.
+ *
+ * options: era, foregroundFence, lampDieFrame, signScale, signY, hideSign, ghostCups.
  */
 export const JembatanStasiunSet: React.FC<SetProps> = ({ mood, options }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = frame / fps;
 
-  const era =
-    options?.era === "2026"
-      ? "2026"
-      : options?.era === "2023"
-        ? "2023"
-        : mood.id === "midnight_teal"
-          ? "2026"
-          : "2023";
-  const is2026 = era === "2026";
+  const is2026 =
+    options?.era === "2026" || (options?.era !== "2023" && mood.id === "midnight_teal");
   const showForegroundBars = Boolean(options?.foregroundFence);
+  const signScale = typeof options?.signScale === "number" ? (options.signScale as number) : 1;
+  // 2026 sign hangs high enough to stay readable above Raka's umbrella
+  const signY =
+    typeof options?.signY === "number" ? (options.signY as number) : is2026 ? 3.04 : 2.62;
+  const lampDieFrame =
+    typeof options?.lampDieFrame === "number" ? (options.lampDieFrame as number) : null;
 
   const plankTex = useMemo(
-    () =>
-      woodPlankTexture(
-        is2026 ? "#2a3342" : "#966039",
-        INK_COLOR,
-        1,
-        3
-      ),
+    () => woodPlankTexture(is2026 ? "#3d4c6c" : "#b47446", INK_COLOR, 1, 3),
     [is2026]
   );
   const signTex = useMemo(() => rustedSignTexture(is2026, false), [is2026]);
-  const vReflTex = useMemo(() => verticalReflectionTexture("bridge_2026"), []);
-  const lampGlowTex = useMemo(() => softBokehTexture("#ffcb70"), []);
+  const reflTex = useMemo(() => verticalReflectionTexture("bridge_2026"), []);
+  const clockTex = useMemo(() => wallClockTexture(), []);
 
-  const railCol = is2026 ? "#422b26" : "#613d24";
-  const lampFlicker = is2026
-    ? Math.sin(t * 11.4) > 0.72
-      ? 0.25
-      : 0.65 + Math.sin(t * 2.4) * 0.16
-    : 1.0;
+  // Uneven electrical stutter; after lampDieFrame the lamp goes out
+  let lampFlicker = 1;
+  if (is2026) {
+    const stutter = Math.sin(t * 23) + Math.sin(t * 7.3) * 0.8;
+    lampFlicker = stutter > 1.15 ? 0.18 : 0.82 + Math.sin(t * 2.4) * 0.12;
+    if (lampDieFrame !== null) {
+      if (frame >= lampDieFrame) lampFlicker = 0;
+      else if (frame >= lampDieFrame - 16) lampFlicker = Math.floor(frame / 3) % 2 === 0 ? 1.25 : 0.1;
+    }
+  }
+
+  const rail = is2026 ? "#8a4f38" : "#7b4a2a";
+  const iron = is2026 ? "#48566a" : "#59616c";
+  const signW = (is2026 ? 2.0 : 1.82) * signScale;
+  const signH = signW / (1024 / 440);
 
   return (
     <group>
-      {/* Distant simple cartoon city skyline (2026) or warm dusk hills (2023) */}
-      {is2026 ? (
-        <group position={[0, 0, -9.5]}>
-          {[
-            [-2.4, 1.5, 1.2, 3.2],
-            [-1.1, 1.2, 1.1, 2.5],
-            [1.0, 1.7, 1.2, 3.6],
-            [2.3, 1.1, 1.1, 2.4],
-          ].map(([bx, by, bw, bh], bi) => (
-            <group key={`ct-${bi}`} position={[bx, by, 0]}>
-              <InkBox args={[bw, bh, 0.3]} color="#0f1d3b" edgeColor="#080d1a" />
-              {[0, 1, 2].map((wy) =>
-                [0, 1].map((wx) => (
-                  <mesh
-                    key={`cw-${wy}-${wx}`}
-                    position={[-0.25 + wx * 0.5, 0.45 - wy * 0.55, 0.16]}
-                  >
-                    <planeGeometry args={[0.14, 0.18]} />
-                    <meshBasicMaterial
-                      color={(bi + wy + wx) % 2 === 0 ? "#ffd47a" : "#7cb8ff"}
-                      transparent
-                      opacity={0.75}
-                    />
-                  </mesh>
-                ))
-              )}
-            </group>
+      {/* Distance: dusk hills (2023) or moonlit hills with a few lit windows (2026) */}
+      <InkShape position={[0, -0.2, -10]} color={is2026 ? "#14244c" : "#c07c84"} points={HILLS_A} fog={false} />
+      <InkShape position={[0, -0.55, -8.4]} color={is2026 ? "#0d1938" : "#8c5670"} points={HILLS_B} fog={false} />
+      {is2026 && (
+        <group>
+          <mesh position={[-1.5, 4.6, -9.6]}>
+            <circleGeometry args={[0.42, 32]} />
+            <meshBasicMaterial color="#fff2cc" fog={false} toneMapped={false} />
+          </mesh>
+          <Glow position={[-1.5, 4.6, -9.55]} size={2.6} color="#bcd4ff" opacity={0.5} />
+          {Array.from({ length: 26 }, (_, i) => (
+            <mesh key={i} position={[-2.9 + ((i * 1.37) % 5.8), 0.05 + ((i * 0.53) % 0.85), -8.3]}>
+              <planeGeometry args={[0.07, 0.09]} />
+              <meshBasicMaterial color={i % 3 === 0 ? "#8fc0ff" : "#ffcf75"} fog={false} toneMapped={false} />
+            </mesh>
           ))}
         </group>
-      ) : (
-        <group>
-          <mesh position={[-2.6, -0.4, -9.8]} scale={[5.2, 2.0, 2.4]}>
-            <sphereGeometry args={[1, 20, 12]} />
-            <meshStandardMaterial color="#b3806d" roughness={0.98} />
-          </mesh>
-          <mesh position={[2.8, -0.4, -10.8]} scale={[5.4, 2.2, 2.6]}>
-            <sphereGeometry args={[1, 20, 12]} />
-            <meshStandardMaterial color="#8f6168" roughness={0.98} />
-          </mesh>
-        </group>
       )}
 
-      {/* Outlined wood plank deck + wet stretched lamp reflection in 2026 */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.01, -1.8]} receiveShadow>
-        <planeGeometry args={[5.8, 9.6]} />
-        <meshStandardMaterial
-          map={plankTex}
-          roughness={is2026 ? 0.32 : 0.88}
-          metalness={is2026 ? 0.45 : 0.04}
-        />
+      {/* Deck */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.01, 0.9]} receiveShadow>
+        <planeGeometry args={[5.8, 7.2]} />
+        <meshStandardMaterial map={plankTex} roughness={is2026 ? 0.34 : 0.88} metalness={is2026 ? 0.35 : 0.02} />
       </mesh>
+      <InkBox args={[5.8, 0.14, 0.16]} position={[0, -0.02, -2.7]} color={rail} />
       {is2026 && (
-        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0.15, 0.008, 0.3]} renderOrder={1}>
-          <planeGeometry args={[3.4, 4.2]} />
-          <meshBasicMaterial
-            map={vReflTex}
-            transparent
-            opacity={0.65 * lampFlicker}
-            blending={THREE.AdditiveBlending}
-            depthWrite={false}
-          />
-        </mesh>
+        <>
+          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0.2, 0.008, 0.2]} renderOrder={1}>
+            <planeGeometry args={[3.2, 4.4]} />
+            <meshBasicMaterial map={reflTex} transparent opacity={0.25 + 0.6 * Math.min(1, lampFlicker)} blending={THREE.AdditiveBlending} depthWrite={false} />
+          </mesh>
+          {[[-0.7, 0.9, 0.55], [0.8, -0.4, 0.42], [0.15, 1.7, 0.34]].map(([x, z, r], i) => (
+            <mesh key={i} rotation={[-Math.PI / 2, 0, 0]} position={[x, 0.01 + i * 0.001, z]} scale={[1, 0.5, 1]} renderOrder={1}>
+              <circleGeometry args={[r, 28]} />
+              <meshBasicMaterial color="#7fa8ff" transparent opacity={0.14} blending={THREE.AdditiveBlending} depthWrite={false} />
+            </mesh>
+          ))}
+        </>
       )}
-      {/* Yellow safety line */}
-      <InkBox
-        args={[5.6, 0.02, 0.12]}
-        position={[0, 0.005, -1.72]}
-        color={is2026 ? "#6c6244" : "#f0c24b"}
-        edgeWidth={1.0}
-      />
+      <InkBox args={[5.6, 0.014, 0.13]} position={[0, 0.004, -1.68]} color={is2026 ? "#8a7c4a" : "#f0c24b"} edgeWidth={1.0} />
 
-      {/* Outlined canopy posts & roof beam (sized cleanly inside 9:16!) */}
-      {[-1.38, 1.38].map((px, i) => (
-        <InkBox
-          key={`post-${i}`}
-          args={[0.14, 3.2, 0.14]}
-          position={[px, 1.6, -2.06]}
-          color={is2026 ? "#222a36" : "#613d24"}
-        />
+      {/* Canopy posts, roof and beam */}
+      {[-1.6, 1.6].map((x) => (
+        <InkBox key={x} args={[0.12, 3.6, 0.12]} position={[x, 1.8, -2.35]} color={is2026 ? "#35445c" : "#7b4a2a"} />
       ))}
-      <InkBox
-        args={[3.6, 0.2, 1.05]}
-        position={[0, 3.12, -1.96]}
-        color={is2026 ? "#18212f" : "#4e311f"}
+      <InkBox args={[3.9, 0.16, 0.5]} position={[0, 3.58, -2.2]} color={is2026 ? "#2a3850" : "#6b3e24"} />
+      <InkShape
+        position={[0, 3.66, -1.94]}
+        color={is2026 ? "#40303e" : "#a85440"}
+        points={[[-2.05, 0], [2.05, 0], [1.6, 0.56], [-1.6, 0.56]]}
       />
 
-      {/* Proportional Signboard: width 2.26 fits 100% UNCROPPED in wide & split-screen shots! */}
-      <group position={[0, 2.46, -1.98]} rotation={[0, 0, is2026 ? -0.03 : 0]}>
-        <InkBox args={[2.32, 0.78, 0.08]} color={is2026 ? "#1e272e" : "#3a251a"} />
-        <mesh position={[0, 0, 0.045]}>
-          <planeGeometry args={[2.24, 0.72]} />
-          <meshBasicMaterial map={signTex} />
+      {options?.hideSign !== true && (
+        <>
+      {/* Signboard on twin iron posts */}
+      {[-0.66 * signScale, 0.66 * signScale].map((x) => (
+        <InkBox key={x} args={[0.075, signY, 0.06]} position={[x, signY / 2, -2.24]} color={iron} />
+      ))}
+      <group position={[0, signY, -2.16]} rotation={[0, 0, is2026 ? -0.022 : 0]}>
+        <InkBox args={[signW + 0.07, signH + 0.07, 0.06]} color={is2026 ? "#26333e" : "#4a2f1e"} />
+        <mesh position={[0, 0, 0.034]}>
+          <planeGeometry args={[signW, signH]} />
+          <meshBasicMaterial map={signTex} color={is2026 ? "#dce4f0" : "#ffffff"} toneMapped={false} />
         </mesh>
       </group>
 
-      {/* Outlined platform railing (neat in 2023, tilted/rusted in 2026) */}
-      <group position={[0, 0, -2.08]}>
-        <InkBox
-          args={[5.4, is2026 ? 0.06 : 0.085, is2026 ? 0.06 : 0.085]}
-          position={[0, 0.98, 0]}
-          rotation={[0, 0, is2026 ? 0.015 : 0]}
-          color={railCol}
-        />
-        <InkBox args={[5.4, 0.055, 0.06]} position={[0, 0.54, 0]} color={railCol} />
-        {Array.from({ length: 13 }, (_, i) => {
-          const rx = -2.4 + i * 0.4;
-          const tilt = is2026 && i === 5 ? 0.1 : is2026 && i === 8 ? -0.08 : 0;
+        </>
+      )}
+
+      {/* Iron railing (straight in 2023, bent and rusty in 2026) */}
+      <group position={[0, 0, -2.46]}>
+        <InkBox args={[5.4, 0.075, 0.08]} position={[0, 1.0, 0]} rotation={[0, 0, is2026 ? 0.012 : 0]} color={rail} />
+        <InkBox args={[5.4, 0.05, 0.06]} position={[0, 0.34, 0]} color={rail} />
+        {Array.from({ length: 17 }, (_, i) => {
+          const x = -2.4 + i * 0.3;
+          const bent = is2026 && (i === 6 || i === 11);
           return (
             <InkBox
-              key={`bar-${i}`}
-              args={[is2026 ? 0.045 : 0.065, 1.0, 0.045]}
-              position={[rx, 0.5, 0]}
-              rotation={[0, 0, tilt]}
-              color={railCol}
+              key={i}
+              args={[0.045, bent ? 0.8 : 1.02, 0.045]}
+              position={[x, bent ? 0.42 : 0.51, 0]}
+              rotation={[0, 0, bent ? (i === 6 ? 0.22 : -0.16) : 0]}
+              color={rail}
+              edgeWidth={1.1}
             />
           );
         })}
       </group>
 
-      {/* Outlined bench right-back & trash bin left-back */}
-      <group position={[1.15, 0, -1.62]}>
-        <ContactShadow position={[0, 0.008, 0]} size={[1.1, 0.48]} opacity={0.45} />
-        <InkBox args={[1.0, 0.065, 0.36]} position={[0, 0.42, 0]} color={is2026 ? "#2b3340" : "#805030"} />
-        <InkBox args={[1.0, 0.24, 0.05]} position={[0, 0.66, -0.15]} color={is2026 ? "#2b3340" : "#805030"} />
-        <InkBox args={[0.07, 0.42, 0.32]} position={[-0.4, 0.21, 0]} color={railCol} />
-        <InkBox args={[0.07, 0.42, 0.32]} position={[0.4, 0.21, 0]} color={railCol} />
+      {/* Station clock, bench, bin, forgotten suitcase, paper schedule */}
+      <group position={[-1.34, 2.12, -2.24]}>
+        <InkCylinder args={[0.19, 0.19, 0.07, 24]} rotation={[Math.PI / 2, 0, 0]} color={iron} />
+        <mesh position={[0, 0, 0.042]}>
+          <circleGeometry args={[0.165, 24]} />
+          <meshBasicMaterial map={clockTex} color={is2026 ? "#9aa8c0" : "#ffffff"} toneMapped={false} />
+        </mesh>
       </group>
-      <InkCylinder
-        args={[0.15, 0.13, 0.62, 10]}
-        position={[-1.28, 0.31, -1.64]}
-        color={is2026 ? "#283038" : "#3a564e"}
-      />
+      <group position={[1.14, 0, -1.98]}>
+        <ContactShadow position={[0, 0.008, 0]} size={[1.0, 0.46]} opacity={0.5} />
+        <InkBox args={[0.86, 0.065, 0.34]} position={[0, 0.42, 0]} color={is2026 ? "#4a5670" : "#9a6234"} />
+        <InkBox args={[0.86, 0.22, 0.045]} position={[0, 0.68, -0.15]} color={is2026 ? "#4a5670" : "#9a6234"} />
+        {[-0.34, 0.34].map((x) => (
+          <InkBox key={x} args={[0.06, 0.42, 0.3]} position={[x, 0.21, 0]} color={iron} />
+        ))}
+      </group>
+      <InkCylinder args={[0.13, 0.11, 0.52, 12]} position={[-1.34, 0.26, -1.95]} color={is2026 ? "#40525c" : "#4a7a5c"} />
+      <group position={[-0.98, 0.13, -2.08]}>
+        <InkBox args={[0.34, 0.24, 0.14]} color={is2026 ? "#5a4652" : "#b05a3c"} />
+        <InkBox args={[0.12, 0.04, 0.03]} position={[0, 0.15, 0]} color={INK_COLOR} />
+      </group>
+      <InkBox args={[0.22, 0.3, 0.02]} position={[1.34, 1.5, -2.3]} color={is2026 ? "#8d96a8" : "#f4ebd8"} />
+      {[-0.06, 0, 0.06].map((y) => (
+        <InkBox key={y} args={[0.16, 0.012, 0.01]} position={[1.34, 1.5 + y, -2.285]} color={INK_COLOR} edgeWidth={0.5} />
+      ))}
+      {/* Overhead cables */}
+      {[3.34, 3.46].map((y, i) => (
+        <InkBox key={y} args={[6, 0.012, 0.012]} position={[0, y, -3.0]} rotation={[0, 0, i ? 0.03 : -0.022]} color={INK_COLOR} edgeWidth={0.6} />
+      ))}
 
-      {/* Hanging round station lamps (2 steady warm in 2023, 1 dead + 1 flickering in 2026) */}
-      {[-0.92, 0.92].map((lx, i) => {
-        const isDead = is2026 && i === 0;
-        const glowAmt = isDead ? 0 : is2026 ? lampFlicker : 1.0;
+      {/* Hanging station lamps */}
+      {[-1.34, 1.34].map((x, i) => {
+        const dead = is2026 && i === 0;
+        const amount = dead ? 0 : lampFlicker;
         return (
-          <group
-            key={`lmp-${i}`}
-            position={[lx, 2.86, -1.65]}
-            rotation={[0, 0, Math.sin(t * 1.1 + i) * 0.03]}
-          >
-            <InkBox args={[0.025, 0.34, 0.025]} position={[0, 0.16, 0]} color={INK_COLOR} />
-            <mesh>
-              <coneGeometry args={[0.24, 0.12, 12]} />
-              <meshStandardMaterial color={is2026 ? "#212933" : "#3b291c"} />
-            </mesh>
-            <mesh position={[0, -0.07, 0]}>
-              <sphereGeometry args={[0.085, 12, 10]} />
-              <meshBasicMaterial
-                color={isDead ? "#313a46" : is2026 ? "#e0a960" : "#ffe69e"}
-              />
-            </mesh>
-            {!isDead && (
+          <group key={x} position={[x, 3.18, -1.78]} rotation={[0, 0, Math.sin(t * 1.3 + i) * (is2026 ? 0.07 : 0.03)]}>
+            <InkBox args={[0.02, 0.36, 0.02]} position={[0, 0.2, 0]} color={INK_COLOR} />
+            <InkShape
+              color={is2026 ? "#35445c" : "#6a4128"}
+              points={[[-0.21, -0.05], [-0.08, 0.1], [0.08, 0.1], [0.21, -0.05]]}
+            />
+            <InkSphere position={[0, -0.1, 0]} radius={0.075} color={dead || amount < 0.05 ? "#4a5466" : "#ffdf95"} unlit />
+            {amount > 0.02 && (
               <>
-                <mesh position={[0, -0.07, 0.04]}>
-                  <planeGeometry args={[is2026 ? 0.95 : 1.35, is2026 ? 0.95 : 1.35]} />
-                  <meshBasicMaterial
-                    map={lampGlowTex}
-                    transparent
-                    opacity={(is2026 ? 0.38 : 0.48) * glowAmt}
-                    blending={THREE.AdditiveBlending}
-                    depthWrite={false}
-                  />
-                </mesh>
-                <pointLight
-                  position={[0, -0.2, 0.25]}
-                  color={is2026 ? "#ffb45e" : "#ffcb72"}
-                  intensity={(is2026 ? 2.2 : 3.6) * glowAmt}
-                  distance={7}
-                  decay={2}
-                />
+                <Glow position={[0, -0.1, 0.1]} size={is2026 ? 1.25 : 1.4} color="#ffcb70" opacity={0.6 * Math.min(1, amount)} />
+                <pointLight position={[0, -0.25, 0.3]} color="#ffb862" intensity={(is2026 ? 3.4 : 3.0) * amount} distance={6.5} decay={2} />
               </>
             )}
           </group>
         );
       })}
+      {is2026 && lampFlicker > 0.02 && (
+        <LightPoolCone lampPosition={[1.0, 3.0, -1.2]} color="#ffb862" coneRadius={1.0} coneOpacity={0.07 * lampFlicker} floorRadius={1.5} floorOpacity={0.34 * lampFlicker} />
+      )}
+      {!is2026 && <Glow position={[0, 2.2, -2.62]} size={[4.2, 2.6]} color="#ffd08a" opacity={0.18} />}
 
-      {/* Foreground framing railing bars for frame-in-frame shots */}
+      {Array.isArray(options?.ghostCups) && (
+        <>
+          {(options!.ghostCups as [number, number, number][]).map((p, i) => (
+            <GhostCup key={i} position={p} phase={i * 0.43} />
+          ))}
+        </>
+      )}
+
       {showForegroundBars && (
         <group position={[0, 1.3, 2.3]}>
-          <InkBox args={[0.08, 3.2, 0.08]} position={[-0.78, 0, 0]} color="#161214" />
-          <InkBox args={[0.08, 3.2, 0.08]} position={[0.78, 0, 0]} color="#161214" />
-          <InkBox args={[2.1, 0.075, 0.08]} position={[0, 0.95, 0]} color="#161214" />
+          {[-0.74, 0.74].map((x) => (
+            <InkBox key={x} args={[0.07, 3.6, 0.07]} position={[x, 0, 0]} color="#17121c" />
+          ))}
+          <InkBox args={[2.1, 0.07, 0.08]} position={[0, 1.44, 0]} color="#17121c" />
+          <InkBox args={[2.1, 0.07, 0.08]} position={[0, -0.86, 0]} color="#17121c" />
         </group>
       )}
     </group>

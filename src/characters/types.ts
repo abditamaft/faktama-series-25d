@@ -8,6 +8,8 @@ export type CharacterExpression =
   | "kaget"
   | "marah"
   | "bicara_O"
+  | "kaget_tertahan"
+  | "sendu"
   | "menangis"
   | "berkacak_pinggang";
 
@@ -102,7 +104,8 @@ export type HeldProp =
   | "sketchbook"
   | "umbrella"
   | "phone"
-  | "cold_coffee";
+  | "cold_coffee"
+  | "portable_radio";
 
 export type LegacyProp =
   | HeldProp
@@ -150,7 +153,8 @@ export type ArmPose =
   | "hands_chest"
   | "hand_reach"
   | "run_swing"
-  | "crossed";
+  | "crossed"
+  | "hold_umbrella_radio";
 
 export type NpcArchetype =
   | "casual"
@@ -204,10 +208,15 @@ export interface CharacterRenderOptions {
   blink?: boolean;
   /** Optional cached Gaussian blur in canvas px (for OTS foreground / distant NPCs) */
   blurPx?: number;
-  /** Include optional thick white die-cut sticker rim (default FALSE) */
-  dieCutBorder?: boolean;
-  /** Die-cut border thickness in canvas px when dieCutBorder is true */
-  borderWidthPx?: number;
+  /** Walk/run cycle pose: 0 = standing, 1 / 2 = alternating steps */
+  gait?: 0 | 1 | 2;
+  /** Small open mouth for lip movement while this character is speaking */
+  mouthOpen?: boolean;
+  /** Thin one-sided rim light baked next to the ink outline */
+  rimSide?: RimSide;
+  rimColor?: string;
+  /** Warm transparent memory silhouette (ending ghost) */
+  goldSilhouette?: boolean;
 }
 
 // Backward-compatibility type aliases

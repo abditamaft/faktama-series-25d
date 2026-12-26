@@ -3,17 +3,20 @@ import { useCurrentFrame, useVideoConfig } from "remotion";
 import * as THREE from "three";
 import {
   renderChibiReflectionCanvas,
-  renderChibiSilhouetteCanvas,
   renderChibiSpriteCanvas,
   SPRITE_ASPECT,
   SPRITE_FEET_BOTTOM_FRAC,
+  SPRITE_VIEW_H,
+  SPRITE_VIEW_W,
 } from "../characters/spriteBuilder";
-import { ContactShadow, INK_COLOR } from "../sets/cartoonPrimitives";
+import { ContactShadow } from "../sets/cartoonPrimitives";
+import { softBokehTexture, tearTexture } from "../sets/cartoonTextures";
 import type {
   ArmPose,
   CharacterDefinition,
   CharacterExpression,
   CharacterFacing,
+  CharacterRenderOptions,
   HeldProp,
   LegacyProp,
   MotionStyle,
@@ -37,6 +40,8 @@ export interface CutoutCharacter25DProps {
   swayDeg?: number;
   /** Deterministic auto-blink (~3.0–4.5s, 3–4 frame duration, off on closed/crying expressions) */
   autoBlink?: boolean;
+  /** Force closed eyes (used to hide expression swaps) */
+  forceBlink?: boolean;
   /** Subtle deterministic micro-motion profile (default "calm") */
   motionStyle?: MotionStyle;
   /** Shot-local frame for one-shot impact_pop (1.0 -> 1.035 -> 1.0 over 5 frames) */
@@ -51,7 +56,7 @@ export interface CutoutCharacter25DProps {
   phaseOffset?: number;
   /** Render real softly-blurred mirrored floor reflection below feet */
   reflect?: boolean;
-  /** Opacity of mirrored reflection (default 0.58) */
+  /** Opacity of mirrored reflection */
   reflectionOpacity?: number;
   /** Base height of standee in world units (default 2.38) */
   baseHeight?: number;
@@ -59,10 +64,15 @@ export interface CutoutCharacter25DProps {
   renderOrderBase?: number;
   /** Optional tint color multiply for atmospheric desaturation/depth */
   tintColor?: string;
+  /** Soft memory glow behind the standee (main cast only, never NPCs) */
+  glowColor?: string;
+  /** Shot-local [start, end) frames where the mouth moves */
+  talkRanges?: [number, number][];
+  /** Shot-local frame where a soft tear starts rolling */
+  tearStartFrame?: number;
+  /** Warm transparent memory silhouette */
+  ghost?: "gold";
 }
-
-const EXTRUSION_SLICES = 4;
-const EXTRUSION_DEPTH = 0.036;
 
 function hash01(seed: number): number {
   const x = Math.sin(seed * 127.1 + 311.7) * 43758.5453123;
@@ -112,12 +122,56 @@ function makeTexture(canvas: HTMLCanvasElement): THREE.CanvasTexture {
   return tex;
 }
 
+/** Cartoon tear rolling from the eye to the chin */
+const Tear: React.FC<{
+  startFrame: number;
+  width: number;
+  height: number;
+  centerY: number;
+}> = ({ startFrame, width, height, centerY }) => {
+  const frame = useCurrentFrame();
+  const local = frame - startFrame;
+  if (local < 0) return null;
+  const tex = tearTexture();
+  const at = (vx: number, vy: number): [number, number, number] => [
+    (vx / SPRITE_VIEW_W - 0.5) * width,
+    centerY + (0.5 - vy / SPRITE_VIEW_H) * height,
+    0.012,
+  ];
+  return (
+    <>
+      {[
+        { delay: 0, x: 198 },
+        { delay: 26, x: 316 },
+      ].map((drop) => {
+        const l = local - drop.delay;
+        if (l < 0) return null;
+        const p = Math.min(1, l / 46);
+        const eased = p * p * (3 - 2 * p);
+        const grow = Math.min(1, l / 10);
+        const fade = l > 40 ? Math.max(0, 1 - (l - 40) / 12) : 1;
+        return (
+          <mesh
+            key={drop.x}
+            position={at(drop.x - 4 * eased, 274 + 66 * eased)}
+            scale={[0.6 + 0.4 * grow, 0.5 + 0.5 * grow, 1]}
+            renderOrder={8}
+          >
+            <planeGeometry args={[0.062, 0.096]} />
+            <meshBasicMaterial map={tex} transparent opacity={fade} depthWrite={false} toneMapped={false} />
+          </mesh>
+        );
+      })}
+    </>
+  );
+};
+
 /**
- * 2.5D Parametric Character Standee (NO thick white sticker border):
- * - Deterministic autoBlink, realistic non-cartoony micro-motion profiles
- * - Directional mood-synced rim edge (`rimSide`: left | right | top | both)
- * - Ghost memory opacity & cached OTS/depth blur
- * - Real alpha-tested shadow casting & optional blurred floor reflection
+ * 2.5D Parametric Character Standee:
+ * - Flat cartoon colors (unlit) with #1b161e ink outline + thin ONE-SIDE rim baked in the sprite
+ * - Walk/run cycle, lip movement, blink on expression change, rolling tear
+ * - Warm gold memory silhouette, ghost opacity, cached OTS/depth blur
+ * - Alpha-tested shadow casting & optional blurred floor reflection
  */
 export const CutoutCharacter25D: React.FC<CutoutCharacter25DProps> = ({
   profile,
@@ -132,6 +186,7 @@ export const CutoutCharacter25D: React.FC<CutoutCharacter25DProps> = ({
   scale = 1,
   swayDeg = 1.3,
   autoBlink = true,
+  forceBlink = false,
   motionStyle = "calm",
   motionTriggerFrame,
   opacity = 1,
@@ -139,78 +194,69 @@ export const CutoutCharacter25D: React.FC<CutoutCharacter25DProps> = ({
   rimSide,
   phaseOffset = 0,
   reflect = false,
-  reflectionOpacity = 0.58,
+  reflectionOpacity = 0.46,
   baseHeight = 2.38,
   renderOrderBase = 4,
   tintColor = "#ffffff",
+  glowColor,
+  talkRanges,
+  tearStartFrame,
+  ghost,
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = frame / fps;
+  const isNight = mood.id === "midnight_teal";
 
   const resolvedOutfit = outfit ?? profile.defaultOutfit;
   const blinkSeed = useMemo(
     () => stringSeed(profile.id) + Math.round(phaseOffset * 100),
     [profile.id, phaseOffset]
   );
-  const blink = shouldBlinkAtFrame(
-    frame,
-    fps,
-    autoBlink,
+  const closedExpression =
+    expression === "merem_tenang" || expression === "tertawa" || expression === "merem";
+  const blink =
+    (forceBlink && !closedExpression && facing !== "back") ||
+    shouldBlinkAtFrame(frame, fps, autoBlink, expression, facing, blinkSeed);
+
+  const gait: 0 | 1 | 2 =
+    motionStyle === "run_bob"
+      ? Math.floor(frame / 4) % 2 === 0
+        ? 1
+        : 2
+      : motionStyle === "walk_bob"
+        ? Math.floor(frame / 8) % 2 === 0
+          ? 1
+          : 2
+        : 0;
+
+  const talking = talkRanges?.find(([a, b]) => frame >= a && frame < b);
+  const mouthOpen = Boolean(talking) && facing !== "back" && (frame - talking![0]) % 7 < 4;
+
+  const effectiveRimSide: RimSide =
+    rimSide ?? (mood.rimPosition[0] < 0 ? "left" : "right");
+  const rimColor = ghost === "gold" ? "#fff0c4" : isNight ? "#a9c8f5" : "#ffe4ab";
+
+  const renderOptions: CharacterRenderOptions = {
+    outfit: resolvedOutfit,
     expression,
     facing,
-    blinkSeed
-  );
-
-  const spriteCanvas = useMemo(
-    () =>
-      renderChibiSpriteCanvas(profile, {
-        outfit: resolvedOutfit,
-        expression,
-        facing,
-        heldProp,
-        prop,
-        armPose,
-        blink,
-        blurPx,
-        dieCutBorder: false,
-      }),
-    [profile, resolvedOutfit, expression, facing, heldProp, prop, armPose, blink, blurPx]
-  );
-
-  const silCanvas = useMemo(
-    () =>
-      renderChibiSilhouetteCanvas(profile, {
-        outfit: resolvedOutfit,
-        expression,
-        facing,
-        heldProp,
-        prop,
-        armPose,
-        blink,
-        blurPx,
-        dieCutBorder: false,
-      }),
-    [profile, resolvedOutfit, expression, facing, heldProp, prop, armPose, blink, blurPx]
-  );
-
-  const reflCanvas = useMemo(() => {
-    if (!reflect) return null;
-    return renderChibiReflectionCanvas(profile, {
-      outfit: resolvedOutfit,
-      expression,
-      facing,
-      heldProp,
-      prop,
-      armPose,
-      blink,
-      blurPx,
-      dieCutBorder: false,
-    });
-  }, [profile, resolvedOutfit, expression, facing, heldProp, prop, armPose, blink, blurPx, reflect]);
+    heldProp,
+    prop,
+    armPose,
+    blink,
+    gait,
+    mouthOpen,
+    rimSide: effectiveRimSide,
+    rimColor,
+    goldSilhouette: ghost === "gold",
+    blurPx,
+  };
+  // renderChibiSpriteCanvas is cached per full state, so this is cheap per frame
+  const spriteCanvas = renderChibiSpriteCanvas(profile, renderOptions);
+  const reflCanvas = reflect ? renderChibiReflectionCanvas(profile, renderOptions) : null;
 
   const spriteTexture = useMemo(() => makeTexture(spriteCanvas), [spriteCanvas]);
-  const silTexture = useMemo(() => makeTexture(silCanvas), [silCanvas]);
   const reflTexture = useMemo(
     () => (reflCanvas ? makeTexture(reflCanvas) : null),
     [reflCanvas]
@@ -227,111 +273,70 @@ export const CutoutCharacter25D: React.FC<CutoutCharacter25DProps> = ({
   );
 
   useEffect(() => () => spriteTexture.dispose(), [spriteTexture]);
-  useEffect(() => () => silTexture.dispose(), [silTexture]);
   useEffect(() => () => reflTexture?.dispose(), [reflTexture]);
   useEffect(() => () => depthMaterial.dispose(), [depthMaterial]);
+
+  // Flat cartoon colors with a gentle mood multiply (deterministic, never washed out)
+  const surfaceColor = useMemo(() => {
+    const base = new THREE.Color(ghost === "gold" ? "#ffffff" : isNight ? "#c6d0ea" : "#fff3e6");
+    return base.multiply(new THREE.Color(tintColor));
+  }, [ghost, isNight, tintColor]);
 
   const width = baseHeight * SPRITE_ASPECT;
   const centerY = baseHeight * (0.5 - SPRITE_FEET_BOTTOM_FRAC);
 
-  // Subtle realistic deterministic micro-motion (NO cartoony bouncing!)
   const clampedOpacity = Math.max(0, Math.min(1, opacity));
   const isGhost = clampedOpacity < 0.98;
   const isBlurred = blurPx > 0.05;
 
-  let swayRad = (Math.max(0.4, Math.min(2.4, swayDeg)) * Math.PI) / 180;
+  const swayRad = (Math.max(0.4, Math.min(2.4, swayDeg)) * Math.PI) / 180;
   let swayZ = Math.sin(t * 1.4 + phaseOffset) * swayRad;
   const breathWave = Math.sin(t * 2.15 + phaseOffset);
-  let scaleYMul = 1 + breathWave * 0.014;
-  let scaleXMul = 1 - breathWave * 0.005;
+  let scaleYMul = 1 + breathWave * 0.012;
+  let scaleXMul = 1 - breathWave * 0.004;
   let offsetX = 0;
   let offsetY = 0;
 
   if (motionStyle === "walk_bob") {
-    offsetY = Math.abs(Math.sin(t * 5.2 + phaseOffset)) * 0.048;
-    swayZ = Math.sin(t * 5.2 + phaseOffset) * ((1.9 * Math.PI) / 180);
+    offsetY = Math.abs(Math.sin((frame / 8) * Math.PI)) * 0.04;
+    swayZ = Math.sin((frame / 16) * Math.PI) * ((1.6 * Math.PI) / 180);
   } else if (motionStyle === "run_bob") {
-    offsetY = Math.abs(Math.sin(t * 9.6 + phaseOffset)) * 0.088;
-    swayZ = Math.sin(t * 9.6 + phaseOffset) * ((2.6 * Math.PI) / 180);
+    offsetY = Math.abs(Math.sin((frame / 4) * Math.PI)) * 0.1;
+    swayZ = Math.sin((frame / 8) * Math.PI) * ((3.2 * Math.PI) / 180);
   } else if (motionStyle === "tremble") {
-    // Subtle ±1.5px deterministic tremor (~0.008 world units)
     offsetX = Math.sin(frame * 1.93 + phaseOffset) * 0.008;
     offsetY = Math.cos(frame * 2.71 + phaseOffset) * 0.004;
     swayZ *= 0.4;
   } else if (motionStyle === "impact_pop") {
-    const trig = motionTriggerFrame ?? 0;
-    const d = frame - trig;
-    if (d >= 0 && d < 5) {
-      // One-shot 5-frame pop: 1.0 -> 1.035 -> 1.0
-      const pop = Math.sin((d / 4) * Math.PI) * 0.035;
-      scaleXMul *= 1 + pop;
+    const d = frame - (motionTriggerFrame ?? 0);
+    if (d >= 0 && d < 8) {
+      // One-shot squash & pop
+      const pop = Math.sin((d / 7) * Math.PI) * 0.045;
+      scaleXMul *= 1 + pop * 0.5;
       scaleYMul *= 1 + pop;
     }
   }
 
-  const effectiveRimSide: RimSide =
-    rimSide ?? (mood.rimPosition[0] < 0 ? "left" : "right");
-
-  const rimOffsets = useMemo((): Array<[number, number]> => {
-    switch (effectiveRimSide) {
-      case "left":
-        return [[-0.015, 0.004]];
-      case "right":
-        return [[0.015, 0.004]];
-      case "top":
-        return [[0, 0.016]];
-      case "both":
-        return [
-          [-0.014, 0.004],
-          [0.014, 0.004],
-        ];
-    }
-  }, [effectiveRimSide]);
-
-  // Clean dark #1b161e standee extrusion edge (NO thick glowing blue/white night halo!)
-  const slices = useMemo(() => {
-    const out: Array<{ z: number; shade: string }> = [];
-    const inkBase = new THREE.Color(INK_COLOR);
-    for (let i = 1; i <= EXTRUSION_SLICES; i++) {
-      const frac = i / EXTRUSION_SLICES;
-      const c = inkBase.clone().multiplyScalar(1.0 - frac * 0.25);
-      out.push({
-        z: -EXTRUSION_DEPTH * frac,
-        shade: `#${c.getHexString()}`,
-      });
-    }
-    return out;
-  }, []);
-
-  const isWarmGhost = isGhost && tintColor.toLowerCase() !== "#ffffff";
-  const effectiveRimColor = isWarmGhost ? tintColor : mood.characterRimTint;
-  const effectiveRimOpacity = isGhost
-    ? clampedOpacity * 0.35
-    : mood.id === "midnight_teal"
-      ? 0.42
-      : 0.56;
-
   return (
     <group position={[position[0] + offsetX, position[1] + offsetY, position[2]]}>
-      {/* Ground contact shadow ellipse right under feet (matches reference frames!) */}
       {!isGhost && !isBlurred && position[1] <= 0.05 && (
         <ContactShadow
           position={[0, 0.01 - offsetY, 0.02]}
-          size={[1.05 * scale, 0.46 * scale]}
-          opacity={mood.id === "midnight_teal" ? 0.68 : 0.52}
+          size={[1.12 * scale, 0.5 * scale]}
+          opacity={isNight ? 0.78 : 0.6}
         />
       )}
 
-      {/* Subtle warm nostalgic glow aura behind warm ghost memories */}
-      {isWarmGhost && (
-        <mesh position={[0, centerY * scale, -0.04]} renderOrder={renderOrderBase - 1}>
-          <circleGeometry args={[1.05 * scale, 20]} />
+      {(glowColor || ghost === "gold") && (
+        <mesh position={[0, centerY * scale, -0.05]} renderOrder={renderOrderBase - 1}>
+          <planeGeometry args={[2.3 * scale, 2.9 * scale]} />
           <meshBasicMaterial
-            color={tintColor}
+            map={softBokehTexture(glowColor ?? "#ffd98a")}
             transparent
-            opacity={clampedOpacity * 0.28}
+            opacity={clampedOpacity * (0.5 + Math.sin(t * 2.4) * 0.06)}
             blending={THREE.AdditiveBlending}
             depthWrite={false}
+            toneMapped={false}
           />
         </mesh>
       )}
@@ -340,75 +345,28 @@ export const CutoutCharacter25D: React.FC<CutoutCharacter25DProps> = ({
         rotation={[0, 0, swayZ]}
         scale={[scale * scaleXMul, scale * scaleYMul, scale]}
       >
-        {/* Front crisp artwork */}
         <mesh
           position={[0, centerY, 0]}
           castShadow={!isGhost && !isBlurred}
-          receiveShadow={!isGhost && !isBlurred}
           customDepthMaterial={!isGhost && !isBlurred ? depthMaterial : undefined}
           renderOrder={renderOrderBase}
         >
           <planeGeometry args={[width, baseHeight]} />
-          <meshStandardMaterial
+          <meshBasicMaterial
             map={spriteTexture}
-            color={tintColor}
+            color={surfaceColor}
             alphaTest={isGhost || isBlurred ? 0.02 : 0.5}
             transparent={isGhost || isBlurred}
             opacity={clampedOpacity}
             depthWrite={!isGhost && !isBlurred}
-            roughness={0.86}
-            metalness={0.02}
-            emissive={tintColor}
-            emissiveMap={spriteTexture}
-            emissiveIntensity={
-              isWarmGhost ? 0.85 : mood.characterEmissiveIntensity
-            }
+            toneMapped={false}
           />
         </mesh>
-
-        {/* Razor-thin directional highlight rim on ONE light side only */}
-        {!isBlurred &&
-          rimOffsets.map(([rx, ry], idx) => (
-            <mesh
-              key={`rim-${idx}`}
-              position={[rx * 0.72, centerY + ry * 0.72, -0.005]}
-              renderOrder={renderOrderBase - 1}
-            >
-              <planeGeometry args={[width * 1.001, baseHeight * 1.001]} />
-              <meshBasicMaterial
-                map={silTexture}
-                color={effectiveRimColor}
-                alphaTest={isGhost ? 0.08 : 0.5}
-                transparent
-                opacity={effectiveRimOpacity}
-                depthWrite={false}
-              />
-            </mesh>
-          ))}
-
-        {/* Thin #1b161e dark standee extrusion slices */}
-        {!isGhost &&
-          !isBlurred &&
-          slices.map((s, idx) => (
-            <mesh
-              key={`slice-${idx}`}
-              position={[0, centerY, s.z]}
-              renderOrder={renderOrderBase - 1}
-            >
-              <planeGeometry args={[width, baseHeight]} />
-              <meshStandardMaterial
-                map={silTexture}
-                color={s.shade}
-                alphaTest={0.5}
-                roughness={0.95}
-                metalness={0.0}
-                side={THREE.DoubleSide}
-              />
-            </mesh>
-          ))}
+        {typeof tearStartFrame === "number" && facing === "front" && (
+          <Tear startFrame={tearStartFrame} width={width} height={baseHeight} centerY={centerY} />
+        )}
       </group>
 
-      {/* Blurred mirrored floor reflection */}
       {reflect && reflTexture && !isGhost && (
         <group
           position={[0, -0.015, 0.04]}
@@ -421,8 +379,10 @@ export const CutoutCharacter25D: React.FC<CutoutCharacter25DProps> = ({
               map={reflTexture}
               transparent
               opacity={reflectionOpacity * clampedOpacity}
-              color={mood.id === "midnight_teal" ? "#9cb9e6" : "#ffdfba"}
+              color={isNight ? "#8fabd8" : "#ffdfba"}
+              depthTest={false}
               depthWrite={false}
+              toneMapped={false}
             />
           </mesh>
         </group>

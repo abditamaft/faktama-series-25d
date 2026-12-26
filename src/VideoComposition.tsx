@@ -4,12 +4,15 @@ import { NpcFigure } from "./characters/NpcFigure";
 import { resolveCharacter, resolveCharacterOutfit } from "./characters/registry";
 import type {
   CharacterDefinition,
+  ArmPose,
   CharacterExpression,
   HeldProp,
   LegacyProp,
+  MotionStyle,
   NpcPlacement,
 } from "./characters/types";
 import { AtmosphereFX } from "./engine/AtmosphereFX";
+import { ShotFx } from "./engine/ShotFx";
 import { AudioTrackLayer } from "./engine/AudioTrackLayer";
 import { CameraRig, OtsForegroundBlur } from "./engine/CameraRig";
 import { CutoutCharacter25D } from "./engine/CutoutCharacter25D";
@@ -37,10 +40,21 @@ function resolveExpressionAndProp(
   expression: CharacterExpression;
   heldProp: HeldProp | undefined;
   prop: LegacyProp | undefined;
+  forceBlink: boolean;
+  armPose: ArmPose | undefined;
+  motionStyle: MotionStyle | undefined;
 } {
   let expression = placement.expression;
+  let armPose = placement.armPose;
+  let motionStyle = placement.motionStyle;
   let heldProp = placement.heldProp;
   let prop = placement.prop;
+  // A 3-frame blink right before an expression swap makes the change feel natural
+  const forceBlink = Boolean(
+    placement.expressionKeyframes?.some(
+      (kf) => localFrame >= kf.frame - 3 && localFrame < kf.frame
+    )
+  );
 
   if (placement.expressionKeyframes && placement.expressionKeyframes.length > 0) {
     const sorted = [...placement.expressionKeyframes].sort(
@@ -51,10 +65,12 @@ function resolveExpressionAndProp(
         expression = kf.expression;
         if (kf.heldProp !== undefined) heldProp = kf.heldProp;
         if (kf.prop !== undefined) prop = kf.prop;
+        if (kf.armPose !== undefined) armPose = kf.armPose;
+        if (kf.motionStyle !== undefined) motionStyle = kf.motionStyle;
       }
     }
   }
-  return { expression, heldProp, prop };
+  return { expression, heldProp, prop, forceBlink, armPose, motionStyle };
 }
 
 const LightingDimOutOverlay: React.FC<{ config?: LightingDimOutConfig }> = ({
@@ -176,10 +192,8 @@ const ScenePane: React.FC<ScenePaneProps> = ({
           placement.outfitOverride
         );
 
-        const { expression, heldProp, prop } = resolveExpressionAndProp(
-          placement,
-          localFrame
-        );
+        const { expression, heldProp, prop, forceBlink, armPose, motionStyle } =
+          resolveExpressionAndProp(placement, localFrame);
 
         return (
           <CutoutCharacter25D
@@ -190,14 +204,23 @@ const ScenePane: React.FC<ScenePaneProps> = ({
             facing={placement.facing ?? "front"}
             heldProp={heldProp}
             prop={prop}
-            armPose={placement.armPose}
+            armPose={armPose}
             tintColor={placement.tintColor}
+            forceBlink={forceBlink}
+            talkRanges={placement.talkRanges}
+            tearStartFrame={placement.tearStartFrame}
+            ghost={placement.ghost}
+            glowColor={
+              (placement.opacity ?? 1) < 0.9 && placement.tintColor
+                ? placement.tintColor
+                : undefined
+            }
             mood={mood}
             position={[placement.x, placement.y ?? 0, placement.z]}
             scale={placement.scale ?? 1}
             swayDeg={placement.swayDeg ?? 1.3}
             autoBlink={placement.autoBlink ?? true}
-            motionStyle={placement.motionStyle ?? "calm"}
+            motionStyle={motionStyle ?? "calm"}
             motionTriggerFrame={placement.motionTriggerFrame}
             opacity={placement.opacity ?? 1}
             blurPx={placement.blurPx ?? 0}
@@ -336,6 +359,7 @@ const ShotRenderer: React.FC<{
           }}
         />
         <LightingDimOutOverlay config={shot.lightingDimOut} />
+        <ShotFx fx={shot.fx} durationInFrames={shot.durationInFrames} />
         <HookTitleCard
           config={shot.hookTitle}
           durationInFrames={shot.durationInFrames}
@@ -360,6 +384,7 @@ const ShotRenderer: React.FC<{
         storySlug={storySlug}
       />
       <LightingDimOutOverlay config={shot.lightingDimOut} />
+      <ShotFx fx={shot.fx} durationInFrames={shot.durationInFrames} />
       <HookTitleCard
         config={shot.hookTitle}
         durationInFrames={shot.durationInFrames}

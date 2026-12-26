@@ -34,6 +34,7 @@ VALID_SETS = {
     "minimarket",
     "kedai_naya",
     "jembatan_stasiun",
+    "toko_radio",
     "diegetic_insert",
 }
 
@@ -49,6 +50,8 @@ VALID_EXPRESSIONS = {
     "kaget",
     "marah",
     "bicara_O",
+    "kaget_tertahan",
+    "sendu",
     "menangis",
     "berkacak_pinggang",
 }
@@ -63,6 +66,7 @@ VALID_HELD_PROPS = {
     "umbrella",
     "phone",
     "cold_coffee",
+    "portable_radio",
 }
 
 VALID_LEGACY_PROPS = VALID_HELD_PROPS | {
@@ -151,6 +155,7 @@ VALID_ARM_POSES = {
     "hand_reach",
     "run_swing",
     "crossed",
+    "hold_umbrella_radio",
 }
 
 VALID_NPC_ARCHETYPES = {
@@ -420,6 +425,29 @@ def _validate_character_list(
             kf_held = kf.get("heldProp")
             if kf_held is not None and kf_held not in VALID_HELD_PROPS:
                 errors.append(f"[{sid}] char '{cid}' invalid keyframe heldProp '{kf_held}'.")
+            kf_arm = kf.get("armPose")
+            if kf_arm is not None and kf_arm not in VALID_ARM_POSES:
+                errors.append(f"[{sid}] char '{cid}' invalid keyframe armPose '{kf_arm}'.")
+            kf_motion = kf.get("motionStyle")
+            if kf_motion is not None and kf_motion not in VALID_MOTION_STYLES:
+                errors.append(f"[{sid}] char '{cid}' invalid keyframe motionStyle '{kf_motion}'.")
+
+        for rng in char.get("talkRanges", []) or []:
+            if (
+                not isinstance(rng, list)
+                or len(rng) != 2
+                or not all(isinstance(v, int) for v in rng)
+                or rng[0] < 0
+                or rng[1] <= rng[0]
+                or rng[1] > dur
+            ):
+                errors.append(f"[{sid}] char '{cid}' invalid talkRanges item {rng!r} (dur {dur}).")
+        tear = char.get("tearStartFrame")
+        if tear is not None and (not isinstance(tear, int) or tear < 0 or tear >= dur):
+            errors.append(f"[{sid}] char '{cid}' tearStartFrame {tear!r} outside [0, {dur}).")
+        ghost = char.get("ghost")
+        if ghost is not None and ghost != "gold":
+            errors.append(f"[{sid}] char '{cid}' ghost must be \"gold\", got {ghost!r}.")
 
 
 def _validate_npcs(
@@ -512,6 +540,31 @@ def _validate_camera(cam: Any, sid: str, errors: list[str]) -> None:
         )
 
 
+def _validate_fx(fx: Any, sid: str, dur: int, errors: list[str]) -> None:
+    if fx is None:
+        return
+    if not isinstance(fx, dict):
+        errors.append(f"[{sid}] fx must be an object.")
+        return
+    for key in ("fadeInFrames", "fadeOutFrames", "petalWipeFrames"):
+        val = fx.get(key)
+        if val is not None and (not isinstance(val, int) or val <= 0 or val > dur):
+            errors.append(f"[{sid}] fx.{key} {val!r} outside (0, {dur}].")
+    for flash in fx.get("flashes", []) or []:
+        f = flash.get("frame")
+        if not isinstance(f, int) or f < 0 or f >= dur:
+            errors.append(f"[{sid}] fx.flashes frame {f!r} outside [0, {dur}).")
+        if flash.get("color") is not None:
+            _check_hex(flash.get("color"), f"[{sid}] fx.flashes.color", errors)
+    rings = fx.get("radioRings")
+    if rings is not None:
+        f = rings.get("startFrame")
+        if not isinstance(f, int) or f < 0 or f >= dur:
+            errors.append(f"[{sid}] fx.radioRings.startFrame {f!r} outside [0, {dur}).")
+    if fx.get("grade") not in (None, "memory"):
+        errors.append(f"[{sid}] fx.grade must be 'memory'.")
+
+
 def validate_episode(
     data: dict[str, Any],
     allow_empty: bool = False,
@@ -579,6 +632,8 @@ def validate_episode(
         _validate_camera(shot.get("camera"), sid, errors)
         _validate_character_list(shot.get("characters", []), sid, dur, cast_map, errors, warnings)
         _validate_npcs(shot.get("npcs"), sid, errors, warnings)
+
+        _validate_fx(shot.get("fx"), sid, dur, errors)
 
         dim = shot.get("lightingDimOut")
         if dim is not None:
@@ -662,6 +717,13 @@ def validate_episode(
                     f"audio.sfx '{sfx.get('id', '?')}' durationSec {duration_sec!r} "
                     f"harus angka positif (detik)."
                 )
+            for key in ("fadeInFrames", "fadeOutFrames"):
+                val = sfx.get(key)
+                if val is not None and (not isinstance(val, int) or val < 0):
+                    errors.append(f"audio.sfx '{sfx.get('id', '?')}' {key} harus integer >= 0.")
+            duck = sfx.get("duck")
+            if duck is not None and (not _is_number(duck) or duck < 0 or duck > 1):
+                errors.append(f"audio.sfx '{sfx.get('id', '?')}' duck harus dalam [0, 1].")
             params = sfx.get("params")
             if params is not None and not isinstance(params, dict):
                 errors.append(
