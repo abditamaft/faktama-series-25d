@@ -45,6 +45,8 @@ export const KamarRakaSet: React.FC<SetProps> = ({ mood, options }) => {
   const { fps } = useVideoConfig();
   const t = frame / fps;
   const isNight = mood.id === "midnight_teal";
+  // Pagi teduh tanpa hujan: jendela langit cerah, lampu padam, kalender 25 Des
+  const morning = options?.morning === true && !isNight;
   const radioGlowOn = options?.radioOn !== false;
   const radioTakenAt =
     typeof options?.radioTakenFrame === "number" ? (options.radioTakenFrame as number) : null;
@@ -92,15 +94,19 @@ export const KamarRakaSet: React.FC<SetProps> = ({ mood, options }) => {
     () =>
       isNight
         ? wallPlasterTexture("#2b3552", "#4a3f4d", "#141022", 1)
-        : wallPlasterTexture("#f0d49a", "#dcae6e", "#594836", 1),
-    [isNight]
+        : morning
+          ? wallPlasterTexture("#e9e6da", "#cfccc0", "#6a6a66", 1)
+          : wallPlasterTexture("#f0d49a", "#dcae6e", "#594836", 1),
+    [isNight, morning]
   );
   const sideTex = useMemo(
     () =>
       isNight
         ? wallPlasterTexture("#202944", "#342d3e", "#141022", 2)
-        : wallPlasterTexture("#dcbc82", "#c3955c", "#594836", 2),
-    [isNight]
+        : morning
+          ? wallPlasterTexture("#d5d3c9", "#bbb9b0", "#6a6a66", 2)
+          : wallPlasterTexture("#dcbc82", "#c3955c", "#594836", 2),
+    [isNight, morning]
   );
   const woodTex = useMemo(
     () => woodPlankTexture(isNight ? "#7a4a30" : "#a86c40", INK_COLOR, 1, 1),
@@ -111,8 +117,8 @@ export const KamarRakaSet: React.FC<SetProps> = ({ mood, options }) => {
   const woodBump = useMemo(() => bumpTexture("wood", 1, 1), []);
   const goboTex = useMemo(() => windowGoboTexture(), []);
   const spillTex = useMemo(() => doorSpillTexture(), []);
-  const calTex = useMemo(() => calendarTexture(), []);
-  const clockTex = useMemo(() => wallClockTexture(), []);
+  const calTex = useMemo(() => calendarTexture(morning ? "25" : "24", morning ? "JUMAT • PAGI" : "KAMIS • MALAM"), [morning]);
+  const clockTex = useMemo(() => wallClockTexture(morning ? "07:10" : "22:14"), [morning]);
   const crackTex = useMemo(() => {
     if (burst === null) return null;
     const tex = new THREE.CanvasTexture(createSharpCracksTexture("#d8efff", "#8cd0ff"));
@@ -176,7 +182,7 @@ export const KamarRakaSet: React.FC<SetProps> = ({ mood, options }) => {
       <group position={[-0.98, 0, BACK_Z + 0.02]}>
         <mesh position={[0, 1.03, 0]}>
           <planeGeometry args={[0.66, 2.04]} />
-          <meshBasicMaterial color="#ffd882" toneMapped={false} />
+          <meshBasicMaterial color={morning ? "#f3ead6" : "#ffd882"} toneMapped={false} />
         </mesh>
         <InkBox args={[0.08, 2.14, 0.08]} position={[-0.37, 1.07, 0.02]} color={woodDark} />
         <InkBox args={[0.08, 2.14, 0.08]} position={[0.37, 1.07, 0.02]} color={woodDark} />
@@ -191,14 +197,14 @@ export const KamarRakaSet: React.FC<SetProps> = ({ mood, options }) => {
         {/* Transom */}
         <mesh position={[0, 2.33, 0]}>
           <planeGeometry args={[0.66, 0.3]} />
-          <meshBasicMaterial color="#ffcc6e" toneMapped={false} />
+          <meshBasicMaterial color={morning ? "#e6dfcc" : "#ffcc6e"} toneMapped={false} />
         </mesh>
         {[-0.22, -0.07, 0.08, 0.23].map((x) => (
           <InkBox key={x} args={[0.035, 0.32, 0.03]} position={[x, 2.33, 0.02]} color={woodDark} />
         ))}
         <InkBox args={[0.74, 0.05, 0.05]} position={[0, 2.5, 0.02]} color={woodDark} />
-        <Glow position={[0.02, 1.3, 0.3]} size={[1.7, 2.9]} color="#ffb552" opacity={(isNight ? 0.3 : 0.14) + doorOpen * 0.18} />
-        <pointLight position={[0.2, 1.3, 0.55]} color="#ffb052" intensity={(isNight ? 2.2 : 0.8) * (0.5 + doorOpen)} distance={4.5} decay={2} />
+        <Glow position={[0.02, 1.3, 0.3]} size={[1.7, 2.9]} color="#ffb552" opacity={morning ? 0.05 : (isNight ? 0.3 : 0.14) + doorOpen * 0.18} />
+        <pointLight position={[0.2, 1.3, 0.55]} color="#ffb052" intensity={morning ? 0.15 : (isNight ? 2.2 : 0.8) * (0.5 + doorOpen)} distance={4.5} decay={2} />
       </group>
       {/* Volumetric amber trapezoid spilling across the tiles */}
       <mesh rotation={[-Math.PI / 2, 0, 0.2]} position={[-0.74, 0.014, -1.02]} renderOrder={1}>
@@ -206,7 +212,7 @@ export const KamarRakaSet: React.FC<SetProps> = ({ mood, options }) => {
         <meshBasicMaterial
           map={spillTex}
           transparent
-          opacity={(isNight ? 0.46 : 0.2) + doorOpen * 0.28}
+          opacity={morning ? 0 : (isNight ? 0.46 : 0.2) + doorOpen * 0.28}
           blending={THREE.AdditiveBlending}
           depthWrite={false}
           toneMapped={false}
@@ -217,8 +223,24 @@ export const KamarRakaSet: React.FC<SetProps> = ({ mood, options }) => {
       <group position={[0.1, 2.06, BACK_Z + 0.02]}>
         <mesh>
           <planeGeometry args={[0.96, 1.02]} />
-          <meshBasicMaterial color={isNight ? "#2f5fb6" : "#ffd68a"} toneMapped={false} />
+          <meshBasicMaterial color={isNight ? "#2f5fb6" : morning ? "#bfe4fb" : "#ffd68a"} toneMapped={false} />
         </mesh>
+        {morning && (
+          <group>
+            {[[-0.24, 0.24, 0.11], [-0.11, 0.21, 0.08], [0.18, -0.06, 0.09], [0.28, -0.08, 0.07]].map(([cx, cy, r], i) => (
+              <mesh key={i} position={[cx + Math.sin(t * 0.25) * 0.025, cy, 0.005]}>
+                <circleGeometry args={[r, 20]} />
+                <meshBasicMaterial color="#ffffff" toneMapped={false} />
+              </mesh>
+            ))}
+            {[[-0.3, -0.34, 0.2], [0.04, -0.4, 0.26], [0.34, -0.36, 0.18]].map(([cx, cy, r], i) => (
+              <mesh key={`r-${i}`} position={[cx, cy, 0.006]}>
+                <circleGeometry args={[r, 3, Math.PI / 6]} />
+                <meshBasicMaterial color={i === 1 ? "#8a9aa6" : "#a7776a"} toneMapped={false} />
+              </mesh>
+            ))}
+          </group>
+        )}
         {isNight && (
           <>
             <mesh position={[0.2, 0.24, 0.004]}>
@@ -302,24 +324,24 @@ export const KamarRakaSet: React.FC<SetProps> = ({ mood, options }) => {
             [0.27, -0.06],
           ]}
         />
-        <InkSphere position={[0, -0.11, 0]} radius={0.065} color="#fff0c2" unlit />
-        <Glow position={[0, -0.11, 0.05]} size={0.95} color="#ffd27a" opacity={0.6 * lampDim} />
-        <Glow position={[0, -0.11, 0.08]} size={0.34} color="#fff1c6" opacity={0.8 * lampDim} />
+        <InkSphere position={[0, -0.11, 0]} radius={0.065} color={morning ? "#cfc9b8" : "#fff0c2"} unlit />
+        <Glow position={[0, -0.11, 0.05]} size={0.95} color="#ffd27a" opacity={morning ? 0 : 0.6 * lampDim} />
+        <Glow position={[0, -0.11, 0.08]} size={0.34} color="#fff1c6" opacity={morning ? 0 : 0.8 * lampDim} />
         {/* soft fill only: the shadow-casting key sits in this bulb (dioramaLighting) */}
-        <pointLight position={[0, -0.3, 0.25]} color="#ffc677" intensity={(isNight ? 1.5 : 0.8) * lampDim} distance={7} decay={2} />
+        <pointLight position={[0, -0.3, 0.25]} color="#ffc677" intensity={morning ? 0.1 : (isNight ? 1.5 : 0.8) * lampDim} distance={7} decay={2} />
       </group>
       <LightPoolCone
         lampPosition={[0.02, 3.01, -0.85]}
         color="#ffb75e"
         coneRadius={1.25}
-        coneOpacity={(isNight ? 0.045 : 0.025) * lampDim}
+        coneOpacity={morning ? 0 : (isNight ? 0.045 : 0.025) * lampDim}
         floorRadius={1.6}
-        floorOpacity={(isNight ? 0.42 : 0.16) * lampDim}
+        floorOpacity={morning ? 0 : (isNight ? 0.42 : 0.16) * lampDim}
       />
 
       {/* stylized SSS: thin curtain against the moon window, door edge against the hallway */}
-      <SssGlow position={[0.46, 2.0, BACK_Z + 0.14]} size={[0.44, 1.3]} color={isNight ? "#8fb4ff" : "#ffd08a"} opacity={0.3} />
-      <SssGlow position={[-1.22, 1.15, BACK_Z + 0.5]} size={[0.34, 2.0]} color="#ffb45c" opacity={isNight ? 0.34 : 0.16} />
+      <SssGlow position={[0.46, 2.0, BACK_Z + 0.14]} size={[0.44, 1.3]} color={isNight ? "#8fb4ff" : morning ? "#d6efff" : "#ffd08a"} opacity={0.3} />
+      <SssGlow position={[-1.22, 1.15, BACK_Z + 0.5]} size={[0.34, 2.0]} color="#ffb45c" opacity={morning ? 0 : isNight ? 0.34 : 0.16} />
 
       {/* Desk + radio + coffee can + books */}
       <group position={[0.92, 0, -1.78]}>

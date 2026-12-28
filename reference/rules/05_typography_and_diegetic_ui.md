@@ -19,8 +19,10 @@ Tipografi menjaga identitas editorial **Faktama Series 2.5D** agar tajam di laya
 - Kata biasa: sans putih tebal `#ffffff`; kata kunci emosi (`highlightWords`): serif italic emas hangat **`#f8cf4e`**.
 - Shadow berlapis bersih tanpa stroke hitam kaku.
 
-## 4. Opening Title / `HookTitleCard` (Wajib untuk Cerita Baru & Episode Awal)
-- Setiap **cerita baru** dan **episode awal** (dan sangat disarankan sebagai pengait pembuka episode lanjutan) **wajib** memakai `EpisodeData.hookTitle` (`HookTitleCard` di `src/engine/DualFontSubtitle.tsx`).
+## 4. Opening Title / `HookTitleCard` (Wajib di Setiap Episode, 0–4 Detik)
+- **Setiap episode** (cerita baru maupun lanjutan) **wajib** memakai `EpisodeData.hookTitle` (`HookTitleCard` di `src/engine/DualFontSubtitle.tsx`) pada **0–4 detik pertama** (`startFrame: 0`, `endFrame ≤ 120`, `subRevealFrame` ±60).
+- Contoh episode lanjutan (Eps 2): `"dua tahun lalu / kupikir selesai"` → `"malam ini / jalur tiga menjawab"`.
+- Latar di belakang kartu harus bersih: hindari papan/teks set di sepertiga atas (mis. `setOptions.hideSign`).
 - **Pola kontras dua blok kanonis (acuan Episode 1):**
   - Blok atas (masa lalu / premis): `kicker: "dua tahun lalu"`, `mainLead: "hujan di"`, `mainHighlight: "bukit"`
   - Blok bawah (masa kini / konflik): `subKicker: "malam ini"`, `subLead: "radio itu"`, `subHighlight: "menyala"`
@@ -30,6 +32,7 @@ Tipografi menjaga identitas editorial **Faktama Series 2.5D** agar tajam di laya
 - Bila dipasang di level `EpisodeData.hookTitle`, kartu **bertahan melintasi *hard-cut*** dan baris kontras kedua muncul **tepat di `subRevealFrame`** tanpa delay fade. Gunakan `shot.hideHookTitle: true` pada shot yang membutuhkan ruang atas bersih.
 
 ## 5. `EndingCard` Sinematik — 3 Mode Wajib (`src/engine/EndingCard.tsx`)
+- **Pemilihan mode per seri (6–8 episode):** `continue` untuk Eps 1 sampai sebelum terakhir, `finale` di episode terakhir seri, `oneshot` untuk cerita lepas.
 - Setiap episode & cerita wajib menutup video memakai `EpisodeData.endingCard` (opsional di skema TypeScript untuk backward-compat demo/preview, namun standar produksi semua episode & cerita baru).
 - **Hanya memakai 2 font resmi komposisi:** `Playfair Display` (Bold upright + Italic) dan `Plus Jakarta Sans` — jangan menambah font baru.
 - **3 mode resmi (`EndingCardMode`) dengan skala hero setara di kanvas `1080×1920`:**
@@ -57,6 +60,7 @@ Gunakan `framingPreset: "prop_insert_macro"` untuk menyisipkan informasi langsun
 - Layar HP (pesan singkat / jam malam / notifikasi) dengan cahaya dingin lembut.
 - Papan stasiun / peron (contoh `"JALUR 3"`, `"02:14"`).
 - Skala frekuensi radio tua bercahaya amber saat `radio_static` aktif.
+- Insert tambahan (`src/sets/Eps02Inserts.tsx`): `fence_post` (`era`, `zoom`, `drawAt`, `litAt`, `handFrame`), `station_clock` (`time`, `dimFrame`), `key_spin`, `phone_news` (`mode: search | list | article | photo`), `ribbon_photo` (`compact`), `ticket_2023`. Teks berita/tiket di dalamnya khusus cerita *Hujan di Dua Tahun*.
 
 ## 7. Alur Wajib Sinkronisasi Subtitle
 1. Ekstrak timestamp kata dari VO final lewat **`scripts/transcribe_vo.py`** (dijalankan lokal bila tersedia Whisper/ASR).

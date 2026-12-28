@@ -5,6 +5,8 @@ import demoDataRaw from "./data/demo_scenes.json";
 import setsPreviewRaw from "./data/sets_preview_v2.json";
 import eps01CastRaw from "../episodes/eps-01-hujan-dua-tahun/cast.json";
 import eps01DataRaw from "../episodes/eps-01-hujan-dua-tahun/scenes.json";
+import eps02CastRaw from "../episodes/eps-02-hujan-dua-tahun/cast.json";
+import eps02DataRaw from "../episodes/eps-02-hujan-dua-tahun/scenes.json";
 import type { EpisodeData } from "./types/scene";
 import { VideoComposition } from "./VideoComposition";
 
@@ -18,6 +20,12 @@ const eps01Episode: EpisodeData = {
   ...(eps01DataRaw as unknown as EpisodeData),
   storySlug: "hujan_dua_tahun",
   cast: eps01Cast,
+};
+const eps02Cast = eps02CastRaw as unknown as Record<string, CharacterDefinition>;
+const eps02Episode: EpisodeData = {
+  ...(eps02DataRaw as unknown as EpisodeData),
+  storySlug: "hujan_dua_tahun",
+  cast: eps02Cast,
 };
 const setsPreviewV2: EpisodeData = {
   ...(setsPreviewRaw as unknown as EpisodeData),
@@ -62,6 +70,18 @@ export const RemotionRoot: React.FC = () => {
         defaultProps={{
           episode: eps01Episode,
           cast: eps01Cast,
+        }}
+      />
+      <Composition
+        id="Eps02HujanDuaTahun"
+        component={VideoComposition}
+        durationInFrames={eps02Episode.durationInFrames}
+        fps={eps02Episode.fps}
+        width={eps02Episode.width}
+        height={eps02Episode.height}
+        defaultProps={{
+          episode: eps02Episode,
+          cast: eps02Cast,
         }}
       />
     </>

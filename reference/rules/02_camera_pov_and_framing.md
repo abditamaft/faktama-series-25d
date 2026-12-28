@@ -3,7 +3,7 @@
 Semua shot di `scenes.json` **wajib** memakai variasi sudut, komposisi, dan pergerakan deterministik (`CameraRig.tsx`).
 
 ## 1. Ritme Cut & Larangan Komposisi Monoton
-- **Ritme cut target:** `2.5–4.0 detik` (`75–120 frame` @ 30fps). Hindari satu shot statis panjang > 5 detik kecuali klimaks emosional terencana.
+- **Ritme cut target:** `2–4 detik` (`60–120 frame` @ 30fps). Hindari satu shot statis panjang > 5 detik kecuali klimaks emosional terencana.
 - **Dilarang menaruh karakter selalu di tengah!** Silangkan `off_center_left`, `off_center_right`, `ots_left`/`ots_right`, `back_view`, `frame_in_frame`, dan `prop_insert_macro`.
 - **Foreground bokeh occlusion (`otsBlur: true`):** gunakan `otsBlurSide: "left" | "right" | "both"` hanya untuk membingkai bahu/objek depan yang kabur; subjek utama wajib tetap 100% tajam.
 

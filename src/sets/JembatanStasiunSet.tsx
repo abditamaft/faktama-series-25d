@@ -52,6 +52,77 @@ const BULB_LIGHT: ShadowLightSpec = {
   penumbra: 0.6,
 };
 
+/** Langit malam 2023: gradasi indigo dengan bintang (kata Naya, "di sana berbintang") */
+function starrySkyTexture(): THREE.CanvasTexture {
+  const c = document.createElement("canvas");
+  c.width = 1024;
+  c.height = 1024;
+  const ctx = c.getContext("2d");
+  if (ctx) {
+    const g = ctx.createLinearGradient(0, 0, 0, 1024);
+    g.addColorStop(0, "#0b1238");
+    g.addColorStop(0.5, "#26306a");
+    g.addColorStop(0.72, "#6a4a7c");
+    g.addColorStop(1, "#c98270");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 1024, 1024);
+    for (let i = 0; i < 420; i++) {
+      const x = (i * 373.7) % 1024;
+      const y = (i * 211.3 + (i % 7) * 31) % 700;
+      ctx.globalAlpha = 0.45 + (i % 5) * 0.13;
+      ctx.fillStyle = i % 9 === 0 ? "#ffe9b8" : "#eef4ff";
+      ctx.beginPath();
+      ctx.arc(x, y, i % 23 === 0 ? 3.4 : 1.1 + (i % 3) * 0.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+/** Bintang empat sudut yang berkelip */
+const TwinkleStar: React.FC<{ position: [number, number, number]; phase: number }> = ({ position, phase }) => {
+  const frame = useCurrentFrame();
+  const k = 0.55 + 0.45 * Math.sin(frame / 7 + phase);
+  return (
+    <group position={position} scale={[0.6 + k * 0.6, 0.6 + k * 0.6, 1]}>
+      {[[0.26, 0.022], [0.022, 0.26]].map(([w, h], i) => (
+        <mesh key={i}>
+          <planeGeometry args={[w, h]} />
+          <meshBasicMaterial color="#fff6da" transparent opacity={k} fog={false} toneMapped={false} depthWrite={false} />
+        </mesh>
+      ))}
+      <Glow position={[0, 0, 0.01]} size={0.34} color="#ffe9b0" opacity={0.6 * k} />
+    </group>
+  );
+};
+
+/** X tiang pagar (kiri ke kanan); yang ketiga menyimpan guratan */
+export const FENCE_POST_X: [number, number, number] = [-0.95, -0.3, 0.36];
+
+/** Guratan kecil "N R 23" untuk dipasang di muka tiang ketiga */
+function scratchTexture(fresh: boolean): THREE.CanvasTexture {
+  const c = document.createElement("canvas");
+  c.width = 128;
+  c.height = 256;
+  const ctx = c.getContext("2d");
+  if (ctx) {
+    ctx.textAlign = "center";
+    ctx.font = "900 78px system-ui, sans-serif";
+    ["N", "R", "23"].forEach((mark, i) => {
+      ctx.lineWidth = 8;
+      ctx.strokeStyle = "#1b161e";
+      ctx.strokeText(mark, 64, 76 + i * 80);
+      ctx.fillStyle = fresh ? "#fff3d0" : "#e79a5c";
+      ctx.fillText(mark, 64, 76 + i * 80);
+    });
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
 /** Gold memory teacup with its own steam (ending ghost) */
 const GhostCup: React.FC<{ position: [number, number, number]; phase: number }> = ({ position, phase }) => {
   const frame = useCurrentFrame();
@@ -116,6 +187,13 @@ export const JembatanStasiunSet: React.FC<SetProps> = ({ mood, options }) => {
   const maskTex = useMemo(() => puddleMaskTexture(8), []);
   const bumpTex = useMemo(() => bumpTexture("wood", 1, 3), []);
   const clockTex = useMemo(() => wallClockTexture(), []);
+  const starry = options?.starry === true && !is2026;
+  const thirdPost = options?.thirdPost === "scratched" || options?.thirdPost === "plain" ? options.thirdPost : null;
+  const skyTex = useMemo(() => (starry ? starrySkyTexture() : null), [starry]);
+  const scratchTex = useMemo(
+    () => (thirdPost === "scratched" ? scratchTexture(!is2026) : null),
+    [thirdPost, is2026]
+  );
 
   // Uneven electrical stutter; after lampDieFrame the lamp goes out
   let lampFlicker = 1;
@@ -137,8 +215,45 @@ export const JembatanStasiunSet: React.FC<SetProps> = ({ mood, options }) => {
   return (
     <group>
       {/* Distance: dusk hills (2023) or moonlit hills with a few lit windows (2026) */}
-      <InkShape position={[0, -0.2, -10]} color={is2026 ? "#14244c" : "#c07c84"} points={HILLS_A} />
-      <InkShape position={[0, -0.55, -8.4]} color={is2026 ? "#0d1938" : "#8c5670"} points={HILLS_B} />
+      {skyTex && (
+        <group>
+          <mesh position={[0, 4.4, -10.8]}>
+            <planeGeometry args={[18, 13]} />
+            <meshBasicMaterial map={skyTex} fog={false} toneMapped={false} />
+          </mesh>
+          {Array.from({ length: 16 }, (_, i) => (
+            <TwinkleStar key={i} position={[-2.7 + ((i * 1.71) % 5.4), 2.5 + ((i * 0.97) % 3.4), -9.4]} phase={i * 1.9} />
+          ))}
+        </group>
+      )}
+      <InkShape position={[0, -0.2, -10]} color={is2026 ? "#14244c" : starry ? "#3a3266" : "#c07c84"} points={HILLS_A} />
+      <InkShape position={[0, -0.55, -8.4]} color={is2026 ? "#0d1938" : starry ? "#2a2250" : "#8c5670"} points={HILLS_B} />
+
+      {thirdPost && (
+        <group>
+          {FENCE_POST_X.map((x, i) => (
+            <group key={x} position={[x, 0, -2.34]}>
+              <ContactAO position={[0, 0.017, 0.06]} size={[0.34, 0.24]} />
+              <InkBox args={[0.17, 1.22, 0.12]} position={[0, 0.61, 0]} color={is2026 ? "#6e4436" : "#8a5a34"} rim={rimTint} />
+              <InkBox args={[0.23, 0.09, 0.17]} position={[0, 1.27, 0]} color={is2026 ? "#4a5670" : "#c08a4a"} rim={rimTint} />
+              {i === 2 && typeof options?.glowFrame === "number" && (
+                <Glow
+                  position={[0, 0.86, 0.1]}
+                  size={1.15}
+                  color="#ffc46a"
+                  opacity={0.55 * Math.max(0, Math.min(1, (frame - (options.glowFrame as number)) / 10))}
+                />
+              )}
+              {i === 2 && scratchTex && (
+                <mesh position={[0, 0.72, 0.064]}>
+                  <planeGeometry args={[0.15, 0.3]} />
+                  <meshBasicMaterial map={scratchTex} transparent toneMapped={false} />
+                </mesh>
+              )}
+            </group>
+          ))}
+        </group>
+      )}
       {is2026 && (
         <group>
           <mesh position={[-1.5, 4.6, -9.6]}>
@@ -188,12 +303,16 @@ export const JembatanStasiunSet: React.FC<SetProps> = ({ mood, options }) => {
       {[-1.6, 1.6].map((x) => (
         <InkBox key={x} args={[0.12, 3.6, 0.12]} position={[x, 1.8, -2.35]} color={is2026 ? "#35445c" : "#7b4a2a"} rim={rimTint} />
       ))}
-      <InkBox args={[3.9, 0.16, 0.5]} position={[0, 3.58, -2.2]} color={is2026 ? "#2a3850" : "#6b3e24"} />
-      <InkShape
-        position={[0, 3.66, -1.94]}
-        color={is2026 ? "#40303e" : "#a85440"}
-        points={[[-2.05, 0], [2.05, 0], [1.6, 0.56], [-1.6, 0.56]]}
-      />
+      {options?.openSky !== true && (
+        <>
+        <InkBox args={[3.9, 0.16, 0.5]} position={[0, 3.58, -2.2]} color={is2026 ? "#2a3850" : "#6b3e24"} />
+        <InkShape
+          position={[0, 3.66, -1.94]}
+          color={is2026 ? "#40303e" : "#a85440"}
+          points={[[-2.05, 0], [2.05, 0], [1.6, 0.56], [-1.6, 0.56]]}
+        />
+        </>
+      )}
 
       {options?.hideSign !== true && (
         <>

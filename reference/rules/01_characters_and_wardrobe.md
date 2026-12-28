@@ -8,6 +8,7 @@ Acuan wajib karakter **Faktama Series 2.5D**: tidak ada karakter atau outfit yan
 
 ## 2. SOP Wajib Agen (3 Aturan Inti)
 1. **Episode lanjutan dari cerita sama:** jaga identitas inti tokoh (`faceShape`, `eyeColors`, `skinTone`, `hair`), tetapi **wajib sesuaikan outfit (`outfit` / `outfitOverride`)** sesuai waktu, cuaca, atau lokasi baru — pilih warna pakaian yang tetap kontras terhadap pencahayaan latar adegan, dan catat perubahannya di `series_state.json`.
+   - **Sambungan langsung (*direct continuation*):** bila episode lanjutan **persis menyambung waktu, cuaca, dan lokasi yang sama** dengan akhir episode sebelumnya (mis. Raka masih di `JALUR 3`, hujan, pukul `22:14`), **JANGAN ganti outfit dulu** — tetap pakai preset terakhir (`commute_2026`), termasuk properti di tangannya. Outfit baru diganti **begitu adegan berpindah hari, waktu, cuaca, atau lokasi** (boleh di tengah episode).
 2. **Cerita/serial baru:** **JANGAN memaksa pakai Naya/Raka** — buat entri tokoh utama baru sepenuhnya di `episodes/<slug>/cast.json`, dengan siluet yang mudah dibedakan satu sama lain (potongan rambut, *outer*, dan palet warna) agar tetap terbaca pada bingkai kecil `9:16` maupun tampak belakang. Bila naskah membutuhkan gaya rambut, pakaian, aksesori, atau proporsi usia yang belum ada di `src/characters/spriteBuilder.tsx`, wajib tambahkan preset parametriknya sekalian.
 3. **NPC wajib di setiap episode baru:** isi `shot.npcs[]` pada tiap shot:
    - Adegan sepi / kamar / kosong eksplisit → `npcs: []`

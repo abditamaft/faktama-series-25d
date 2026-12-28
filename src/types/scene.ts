@@ -323,6 +323,8 @@ export interface ShotFxConfig {
   petalWipeFrames?: number;
   /** Expanding radio-wave rings, anchor in 0..1 screen space */
   radioRings?: { startFrame: number; x?: number; y?: number; color?: string };
+  /** Derau radio: bintik dan garis putih yang "menelan" gambar, deterministik */
+  staticNoise?: { startFrame: number; durationFrames?: number; opacity?: number };
   /** Warm faded flashback color grade */
   grade?: "memory";
 }

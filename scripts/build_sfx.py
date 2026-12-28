@@ -692,6 +692,54 @@ def tension_riser(duration, params, rng):
 
 
 # name -> (function, default duration seconds, kind)
+def metal_scratch(duration, params, rng):
+    """Key dragged across rusty iron: gritty stick-slip hiss + thin metal ring.
+
+    params: count (strokes), radio (band-limited, as heard through the old radio).
+    """
+    n = len(_blank(duration))
+    excite = [0.0] * n
+    count = min(4, max(1, int(params.get("count", 1))))
+    slot = duration / count
+    grit = _highpass(_white(n, rng), 1200.0)
+    for k in range(count):
+        start = int((k * slot + 0.03) * SAMPLE_RATE)
+        length = int(slot * rng.uniform(0.55, 0.72) * SAMPLE_RATE)
+        chatter = rng.uniform(58.0, 86.0)
+        for j in range(length):
+            i = start + j
+            if i >= n:
+                break
+            env = math.sin(math.pi * j / length) ** 0.6
+            stick = 0.45 + 0.55 * abs(math.sin(math.pi * chatter * j / SAMPLE_RATE))
+            excite[i] += grit[i] * env * stick
+    ring = [_resonator(excite, f * _pitch(params), q) for f, q in ((2150.0, 22.0), (3420.0, 30.0))]
+    buf = [0.55 * e + 0.5 * a + 0.3 * b for e, a, b in zip(excite, *ring)]
+    if params.get("radio"):
+        buf = _lowpass(_highpass(buf, 700.0), 3400.0, passes=2)
+        _crackle(buf, rng, duration * 9, 0.08)
+    buf = _reverb(buf, mix=0.14, decay=0.6)
+    return _finish(buf, peak=0.75, fade_out=0.06)
+
+
+def morning_birds(duration, params, rng):
+    """Calm post-rain morning: soft air, sparse sparrow chirps, a few drips."""
+    n = len(_blank(duration))
+    air = _lowpass(_white(n, rng), 700.0, passes=2)
+    buf = [0.35 * x for x in air]
+    t = rng.uniform(0.3, 0.9)
+    while t < duration - 0.6:
+        base = rng.uniform(2600.0, 3900.0) * _pitch(params)
+        for k in range(rng.randint(2, 4)):
+            _add_tone(buf, t + k * 0.11, 0.07, base, 0.16, decay=3.0, freq_end=base * rng.uniform(1.15, 1.45))
+        t += rng.uniform(0.9, 2.1)
+    drip = rng.uniform(0.6, 1.4)
+    while drip < duration - 0.3:
+        _add_tone(buf, drip, 0.05, rng.uniform(900.0, 1300.0), 0.07, decay=9.0, freq_end=500.0)
+        drip += rng.uniform(1.6, 3.2)
+    return _finish(buf, peak=0.6, fade_in=0.2, fade_out=0.3)
+
+
 RECIPES = {
     "rain_ambience": (rain_ambience, 12.0, "ambience"),
     "wind_night": (wind_night, 12.0, "ambience"),
@@ -718,6 +766,8 @@ RECIPES = {
     "heartbeat": (heartbeat, 4.0, "sfx"),
     "sub_impact": (sub_impact, 1.8, "sfx"),
     "tension_riser": (tension_riser, 3.0, "sfx"),
+    "metal_scratch": (metal_scratch, 0.8, "sfx"),
+    "morning_birds": (morning_birds, 12.0, "ambience"),
 }
 
 RECIPE_NAMES = sorted(RECIPES.keys())

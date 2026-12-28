@@ -106,7 +106,8 @@ export type HeldProp =
   | "phone"
   | "cold_coffee"
   | "portable_radio"
-  | "umbrella_closed";
+  | "umbrella_closed"
+  | "motor_key";
 
 export type LegacyProp =
   | HeldProp

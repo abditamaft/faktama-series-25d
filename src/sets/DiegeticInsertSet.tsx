@@ -5,6 +5,7 @@ import { drawRadioTua, RADIO_TUA } from "../props/radioTua";
 import { INK_COLOR } from "./cartoonPrimitives";
 import { rustedSignTexture, softBokehTexture } from "./cartoonTextures";
 import type { SetProps } from "./types";
+import { Eps02Insert, EPS02_INSERTS } from "./Eps02Inserts";
 
 type InsertType =
   | "radio_closeup"
@@ -27,7 +28,7 @@ const toWorld = (x: number, y: number, z = 0): [number, number, number] => [
   z,
 ];
 
-function makeCanvasTex(
+export function makeCanvasTex(
   w: number,
   h: number,
   draw: (ctx: CanvasRenderingContext2D, w: number, h: number) => void
@@ -45,7 +46,7 @@ function makeCanvasTex(
 }
 
 /** A canvas layer placed by its screen rectangle */
-const Layer: React.FC<{
+export const Layer: React.FC<{
   map: THREE.Texture;
   x: number;
   y: number;
@@ -73,7 +74,7 @@ const Layer: React.FC<{
 
 type Ctx = CanvasRenderingContext2D;
 
-function ink(ctx: Ctx, fill: string | CanvasGradient, width = 12): void {
+export function ink(ctx: Ctx, fill: string | CanvasGradient, width = 12): void {
   ctx.fillStyle = fill;
   ctx.fill();
   ctx.lineWidth = width;
@@ -82,19 +83,19 @@ function ink(ctx: Ctx, fill: string | CanvasGradient, width = 12): void {
   ctx.stroke();
 }
 
-function box(ctx: Ctx, x: number, y: number, w: number, h: number, r: number, fill: string | CanvasGradient, width = 12): void {
+export function box(ctx: Ctx, x: number, y: number, w: number, h: number, r: number, fill: string | CanvasGradient, width = 12): void {
   ctx.beginPath();
   ctx.roundRect(x, y, w, h, r);
   ink(ctx, fill, width);
 }
 
-function oval(ctx: Ctx, x: number, y: number, rx: number, ry: number, fill: string, width = 12): void {
+export function oval(ctx: Ctx, x: number, y: number, rx: number, ry: number, fill: string, width = 12): void {
   ctx.beginPath();
   ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
   ink(ctx, fill, width);
 }
 
-function vertical(ctx: Ctx, stops: [number, string][], y0 = 0, y1 = 1920): CanvasGradient {
+export function vertical(ctx: Ctx, stops: [number, string][], y0 = 0, y1 = 1920): CanvasGradient {
   const g = ctx.createLinearGradient(0, y0, 0, y1);
   stops.forEach(([o, c]) => g.addColorStop(o, c));
   return g;
@@ -353,7 +354,16 @@ function drawNotification(ctx: Ctx): void {
  * DiegeticInsertSet — flat, thick-outlined macro inserts with live layers:
  * steam, radio needle + glow, sign drips, living phone screen, radio waves.
  */
-export const DiegeticInsertSet: React.FC<SetProps> = ({ options }) => {
+export const DiegeticInsertSet: React.FC<SetProps> = (props) => {
+  const type = String(props.options?.insertType);
+  return (EPS02_INSERTS as readonly string[]).includes(type) ? (
+    <Eps02Insert options={props.options as Record<string, unknown>} />
+  ) : (
+    <ClassicInsert {...props} />
+  );
+};
+
+const ClassicInsert: React.FC<SetProps> = ({ options }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = frame / fps;
@@ -478,7 +488,18 @@ export const DiegeticInsertSet: React.FC<SetProps> = ({ options }) => {
     const dialCentre = radioPoint(HELD, dial.x + dial.w / 2, dial.y + dial.h / 2);
     const needleAt = radioPoint(HELD, dial.x + dial.w / 2 + 8 + Math.sin(frame * 0.9) * 9, (dial.needleTop + dial.needleBottom) / 2);
     // Sound rings are fully gone before the cut back to Naya
-    const ringFade = interpolate(frame, [10, 16], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+    const ringFade =
+      options?.rings === false
+        ? 0
+        : interpolate(frame, [10, 16], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+    // "Lampu dial meredup": pendar padam perlahan lalu seluruh gambar menggelap
+    const dim =
+      typeof options?.dimFrame === "number"
+        ? interpolate(frame, [options.dimFrame as number, (options.dimFrame as number) + 26], [0, 1], {
+            extrapolateLeft: "clamp",
+            extrapolateRight: "clamp",
+          })
+        : 0;
     return (
       <group>
         {background}
@@ -496,7 +517,19 @@ export const DiegeticInsertSet: React.FC<SetProps> = ({ options }) => {
           <planeGeometry args={[2.8 * k * WPP, (dial.needleBottom - dial.needleTop) * k * WPP]} />
           <meshBasicMaterial color="#d92b24" transparent toneMapped={false} fog={false} />
         </mesh>
-        <Layer map={softBokehTexture("#ffb04a")} x={dialCentre[0] - 330} y={dialCentre[1] - 330} w={660} h={660} z={0.02} additive opacity={0.34 + Math.sin(t * 14) * 0.1} order={3} />
+        <Layer map={softBokehTexture("#ffb04a")} x={dialCentre[0] - 330} y={dialCentre[1] - 330} w={660} h={660} z={0.02} additive opacity={(0.34 + Math.sin(t * 14) * 0.1) * (1 - dim * (frame % 5 === 0 ? 0.6 : 0.96))} order={3} />
+        {dim > 0 && (
+          <>
+            <mesh position={toWorld(dialCentre[0] + jitterX, dialCentre[1] + jitterY, 0.03)} renderOrder={4}>
+              <planeGeometry args={[(dial.w - 3) * k * WPP, (dial.h - 3) * k * WPP]} />
+              <meshBasicMaterial color="#120a06" transparent opacity={dim * 0.82} depthWrite={false} />
+            </mesh>
+            <mesh position={toWorld(540, 960, 0.04)} renderOrder={5}>
+              <planeGeometry args={[1400 * WPP, 2300 * WPP]} />
+              <meshBasicMaterial color="#02030a" transparent opacity={dim * 0.45} depthWrite={false} />
+            </mesh>
+          </>
+        )}
       </group>
     );
   }

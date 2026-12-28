@@ -31,6 +31,13 @@ export const ShotFx: React.FC<{ fx?: ShotFxConfig; durationInFrames: number }> =
   const black = Math.max(fadeIn, fadeOut);
   const wipeFrames = fx.petalWipeFrames ?? 0;
   const rings = fx.radioRings;
+  const noise = fx.staticNoise;
+  const noiseAge = noise ? frame - noise.startFrame : -1;
+  const noiseLen = noise?.durationFrames ?? durationInFrames;
+  const noiseGain =
+    noise && noiseAge >= 0 && noiseAge < noiseLen
+      ? (noise.opacity ?? 0.6) * Math.min(1, (noiseAge + 1) / 14)
+      : 0;
 
   return (
     <div style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
@@ -86,6 +93,34 @@ export const ShotFx: React.FC<{ fx?: ShotFxConfig; durationInFrames: number }> =
               />
             );
           })}
+        </svg>
+      )}
+
+      {noiseGain > 0 && (
+        <svg width={width} height={height} style={{ position: "absolute", inset: 0, opacity: noiseGain }}>
+          <rect width={width} height={height} fill="#c9d4e4" opacity={0.16} />
+          {Array.from({ length: 1100 }, (_, i) => (
+            <rect
+              key={i}
+              x={hash01(i * 3.1 + frame * 17.3) * width}
+              y={hash01(i * 5.7 + frame * 29.1) * height}
+              width={6 + hash01(i * 1.9 + frame) * 16}
+              height={4 + (i % 3) * 3}
+              fill={i % 4 === 0 ? "#0a0e18" : "#f4f8ff"}
+              opacity={0.75}
+            />
+          ))}
+          {Array.from({ length: 7 }, (_, i) => (
+            <rect
+              key={`band-${i}`}
+              x={0}
+              y={(hash01(i * 8.8) * height + frame * (19 + i * 7)) % height}
+              width={width}
+              height={8 + hash01(i + frame * 3.3) * 46}
+              fill="#e8f0fc"
+              opacity={0.22}
+            />
+          ))}
         </svg>
       )}
 

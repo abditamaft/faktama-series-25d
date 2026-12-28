@@ -1,0 +1,42 @@
+{
+  "series": "Faktama Series 2.5D",
+  "storyArc": "Hujan di Dua Tahun",
+  "episode": 2,
+  "slug": "eps-02-hujan-dua-tahun",
+  "status": "eps02_ready_for_preview",
+  "seriesPlan": {
+    "minEpisodes": 6,
+    "maxEpisodes": 8,
+    "minDurationFrames": 3600,
+    "idealDuration": "02:05–02:25"
+  },
+  "timeline": {
+    "part1": "24 Desember 2026, 22:14–22:20 — Jalur 3, hujan (sambungan langsung Episode 1, outfit commute_2026)",
+    "part2": "25 Desember 2026 pagi — kamar Raka, hujan berhenti (outfit morning_2026)"
+  },
+  "facts": [
+    "Naya (25 Desember 2023 adalah esok malam di garis waktunya) masih di Jalur 3 yang berbintang dengan lampu peron terang",
+    "Naya menggores tiang pagar ketiga dengan kunci motornya; Raka menemukan guratan berkarat N, R, 23 pada 2026",
+    "Berita 26 Desember 2023: Gangguan di Jalur Tiga — Malam 25 Desember — 1 Penumpang Hilang",
+    "Foto berita memperlihatkan jepit pita terakota yang sama dengan milik Naya"
+  ],
+  "continuityMotifs": [
+    "radio_tua (prop kanonis) dengan lampu dial amber",
+    "Guratan N, R, 23 di tiang pagar ketiga Jalur 3",
+    "Jepit pita terakota Naya",
+    "Kunci motor Naya bergantungan terakota"
+  ],
+  "episode3Hooks": [
+    "Malam 25 Desember: apakah radio tua menyala lagi dan Raka sempat memperingatkan Naya?",
+    "Kereta terakhir malam besok di garis waktu Naya",
+    "Siapa penumpang yang hilang di Jalur 3"
+  ],
+  "production": {
+    "compositionId": "Eps02HujanDuaTahun",
+    "fps": 30,
+    "width": 1080,
+    "height": 1920,
+    "durationInFrames": 4096,
+    "vo": "public/vo/narasi_eps2_fix.mp3"
+  }
+}

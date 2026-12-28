@@ -1,0 +1,2502 @@
+{
+ "audio": "public/vo/narasi_eps2_fix.mp3",
+ "script": "episodes/eps-02-hujan-dua-tahun/naskah.txt",
+ "model": "omnilingual-asr-300M-ctc int8 (CTC forced alignment)",
+ "language": "id",
+ "duration": 135.024,
+ "fps": 30,
+ "scriptWordCount": 249,
+ "matchedWordCount": 249,
+ "words": [
+  {
+   "word": "Dua",
+   "start": 0.12,
+   "end": 0.24,
+   "startFrame": 3,
+   "endFrame": 8,
+   "clip": "01_raka_hook",
+   "matched": true,
+   "probability": 0.997
+  },
+  {
+   "word": "tahun",
+   "start": 0.361,
+   "end": 0.741,
+   "startFrame": 10,
+   "endFrame": 23,
+   "clip": "01_raka_hook",
+   "matched": true,
+   "probability": 0.986
+  },
+  {
+   "word": "yang",
+   "start": 1.683,
+   "end": 1.803,
+   "startFrame": 50,
+   "endFrame": 55,
+   "clip": "01_raka_hook",
+   "matched": true,
+   "probability": 0.992
+  },
+  {
+   "word": "kukira",
+   "start": 1.843,
+   "end": 2.144,
+   "startFrame": 55,
+   "endFrame": 65,
+   "clip": "01_raka_hook",
+   "matched": true,
+   "probability": 0.994
+  },
+  {
+   "word": "kenangan…",
+   "start": 2.204,
+   "end": 2.625,
+   "startFrame": 66,
+   "endFrame": 79,
+   "clip": "01_raka_hook",
+   "matched": true,
+   "probability": 0.986
+  },
+  {
+   "word": "ternyata",
+   "start": 3.527,
+   "end": 3.907,
+   "startFrame": 105,
+   "endFrame": 118,
+   "clip": "01_raka_hook",
+   "matched": true,
+   "probability": 0.996
+  },
+  {
+   "word": "tiga",
+   "start": 4.909,
+   "end": 5.09,
+   "startFrame": 147,
+   "endFrame": 153,
+   "clip": "01_raka_hook",
+   "matched": true,
+   "probability": 0.993
+  },
+  {
+   "word": "tahun",
+   "start": 5.19,
+   "end": 5.41,
+   "startFrame": 155,
+   "endFrame": 163,
+   "clip": "01_raka_hook",
+   "matched": true,
+   "probability": 0.983
+  },
+  {
+   "word": "yang",
+   "start": 5.45,
+   "end": 5.53,
+   "startFrame": 163,
+   "endFrame": 166,
+   "clip": "01_raka_hook",
+   "matched": true,
+   "probability": 0.995
+  },
+  {
+   "word": "belum",
+   "start": 5.57,
+   "end": 5.731,
+   "startFrame": 167,
+   "endFrame": 172,
+   "clip": "01_raka_hook",
+   "matched": true,
+   "probability": 0.989
+  },
+  {
+   "word": "selesai.",
+   "start": 5.791,
+   "end": 6.212,
+   "startFrame": 173,
+   "endFrame": 187,
+   "clip": "01_raka_hook",
+   "matched": true,
+   "probability": 0.996
+  },
+  {
+   "word": "Malam",
+   "start": 7.194,
+   "end": 7.434,
+   "startFrame": 215,
+   "endFrame": 224,
+   "clip": "01_raka_hook",
+   "matched": true,
+   "probability": 0.998
+  },
+  {
+   "word": "itu,",
+   "start": 7.494,
+   "end": 7.634,
+   "startFrame": 224,
+   "endFrame": 230,
+   "clip": "01_raka_hook",
+   "matched": true,
+   "probability": 0.997
+  },
+  {
+   "word": "aku",
+   "start": 8.656,
+   "end": 8.756,
+   "startFrame": 259,
+   "endFrame": 263,
+   "clip": "01_raka_hook",
+   "matched": true,
+   "probability": 0.995
+  },
+  {
+   "word": "masih",
+   "start": 8.797,
+   "end": 8.957,
+   "startFrame": 263,
+   "endFrame": 269,
+   "clip": "01_raka_hook",
+   "matched": true,
+   "probability": 0.982
+  },
+  {
+   "word": "berdiri",
+   "start": 8.997,
+   "end": 9.257,
+   "startFrame": 269,
+   "endFrame": 278,
+   "clip": "01_raka_hook",
+   "matched": true,
+   "probability": 0.996
+  },
+  {
+   "word": "di",
+   "start": 9.318,
+   "end": 9.358,
+   "startFrame": 279,
+   "endFrame": 281,
+   "clip": "01_raka_hook",
+   "matched": true,
+   "probability": 0.709
+  },
+  {
+   "word": "Jalur",
+   "start": 9.418,
+   "end": 9.598,
+   "startFrame": 282,
+   "endFrame": 288,
+   "clip": "01_raka_hook",
+   "matched": true,
+   "probability": 0.992
+  },
+  {
+   "word": "Tiga.",
+   "start": 9.658,
+   "end": 9.879,
+   "startFrame": 289,
+   "endFrame": 297,
+   "clip": "01_raka_hook",
+   "matched": true,
+   "probability": 0.995
+  },
+  {
+   "word": "Hujan",
+   "start": 10.82,
+   "end": 11.101,
+   "startFrame": 324,
+   "endFrame": 334,
+   "clip": "01_raka_hook",
+   "matched": true,
+   "probability": 0.894
+  },
+  {
+   "word": "belum",
+   "start": 11.141,
+   "end": 11.281,
+   "startFrame": 334,
+   "endFrame": 339,
+   "clip": "01_raka_hook",
+   "matched": true,
+   "probability": 0.99
+  },
+  {
+   "word": "reda.",
+   "start": 11.341,
+   "end": 11.562,
+   "startFrame": 340,
+   "endFrame": 347,
+   "clip": "01_raka_hook",
+   "matched": true,
+   "probability": 0.991
+  },
+  {
+   "word": "Pukul",
+   "start": 12.403,
+   "end": 12.643,
+   "startFrame": 372,
+   "endFrame": 380,
+   "clip": "01_raka_hook",
+   "matched": true,
+   "probability": 0.802
+  },
+  {
+   "word": "22:14.",
+   "start": 12.703,
+   "end": 14.064,
+   "startFrame": 381,
+   "endFrame": 422,
+   "clip": "01_raka_hook",
+   "matched": true,
+   "probability": 0.941
+  },
+  {
+   "word": "Aku",
+   "start": 14.825,
+   "end": 14.925,
+   "startFrame": 444,
+   "endFrame": 448,
+   "clip": "02_raka_bukti",
+   "matched": true,
+   "probability": 0.999
+  },
+  {
+   "word": "mencoba",
+   "start": 14.965,
+   "end": 15.225,
+   "startFrame": 448,
+   "endFrame": 457,
+   "clip": "02_raka_bukti",
+   "matched": true,
+   "probability": 0.994
+  },
+  {
+   "word": "membuktikan",
+   "start": 15.305,
+   "end": 15.866,
+   "startFrame": 459,
+   "endFrame": 476,
+   "clip": "02_raka_bukti",
+   "matched": true,
+   "probability": 0.997
+  },
+  {
+   "word": "aku",
+   "start": 16.506,
+   "end": 16.606,
+   "startFrame": 495,
+   "endFrame": 499,
+   "clip": "02_raka_bukti",
+   "matched": true,
+   "probability": 0.991
+  },
+  {
+   "word": "belum",
+   "start": 16.646,
+   "end": 16.806,
+   "startFrame": 499,
+   "endFrame": 505,
+   "clip": "02_raka_bukti",
+   "matched": true,
+   "probability": 0.967
+  },
+  {
+   "word": "gila.",
+   "start": 16.866,
+   "end": 17.066,
+   "startFrame": 505,
+   "endFrame": 512,
+   "clip": "02_raka_bukti",
+   "matched": true,
+   "probability": 0.748
+  },
+  {
+   "word": "Kusebut",
+   "start": 17.887,
+   "end": 18.207,
+   "startFrame": 536,
+   "endFrame": 547,
+   "clip": "02_raka_bukti",
+   "matched": true,
+   "probability": 0.997
+  },
+  {
+   "word": "langit",
+   "start": 18.267,
+   "end": 18.508,
+   "startFrame": 548,
+   "endFrame": 556,
+   "clip": "02_raka_bukti",
+   "matched": true,
+   "probability": 0.996
+  },
+  {
+   "word": "di",
+   "start": 18.548,
+   "end": 18.588,
+   "startFrame": 556,
+   "endFrame": 558,
+   "clip": "02_raka_bukti",
+   "matched": true,
+   "probability": 0.977
+  },
+  {
+   "word": "atasku.",
+   "start": 18.688,
+   "end": 19.088,
+   "startFrame": 560,
+   "endFrame": 573,
+   "clip": "02_raka_bukti",
+   "matched": true,
+   "probability": 0.996
+  },
+  {
+   "word": "Gelap",
+   "start": 19.909,
+   "end": 20.109,
+   "startFrame": 597,
+   "endFrame": 604,
+   "clip": "02_raka_bukti",
+   "matched": true,
+   "probability": 0.602
+  },
+  {
+   "word": "pekat.",
+   "start": 20.149,
+   "end": 20.429,
+   "startFrame": 604,
+   "endFrame": 613,
+   "clip": "02_raka_bukti",
+   "matched": true,
+   "probability": 0.949
+  },
+  {
+   "word": "Kata",
+   "start": 21.11,
+   "end": 21.27,
+   "startFrame": 633,
+   "endFrame": 639,
+   "clip": "02_raka_bukti",
+   "matched": true,
+   "probability": 0.994
+  },
+  {
+   "word": "Naya,",
+   "start": 21.31,
+   "end": 21.59,
+   "startFrame": 639,
+   "endFrame": 648,
+   "clip": "02_raka_bukti",
+   "matched": true,
+   "probability": 0.986
+  },
+  {
+   "word": "di",
+   "start": 22.31,
+   "end": 22.371,
+   "startFrame": 669,
+   "endFrame": 672,
+   "clip": "02_raka_bukti",
+   "matched": true,
+   "probability": 0.999
+  },
+  {
+   "word": "sana",
+   "start": 22.431,
+   "end": 22.571,
+   "startFrame": 672,
+   "endFrame": 678,
+   "clip": "02_raka_bukti",
+   "matched": true,
+   "probability": 0.973
+  },
+  {
+   "word": "berbintang.",
+   "start": 22.631,
+   "end": 23.071,
+   "startFrame": 678,
+   "endFrame": 693,
+   "clip": "02_raka_bukti",
+   "matched": true,
+   "probability": 0.998
+  },
+  {
+   "word": "Kusebut",
+   "start": 23.892,
+   "end": 24.232,
+   "startFrame": 716,
+   "endFrame": 727,
+   "clip": "02_raka_bukti",
+   "matched": true,
+   "probability": 0.998
+  },
+  {
+   "word": "papan",
+   "start": 24.272,
+   "end": 24.492,
+   "startFrame": 728,
+   "endFrame": 735,
+   "clip": "02_raka_bukti",
+   "matched": true,
+   "probability": 0.995
+  },
+  {
+   "word": "besi",
+   "start": 24.552,
+   "end": 24.752,
+   "startFrame": 736,
+   "endFrame": 743,
+   "clip": "02_raka_bukti",
+   "matched": true,
+   "probability": 0.995
+  },
+  {
+   "word": "yang",
+   "start": 24.812,
+   "end": 24.892,
+   "startFrame": 744,
+   "endFrame": 747,
+   "clip": "02_raka_bukti",
+   "matched": true,
+   "probability": 0.997
+  },
+  {
+   "word": "karatan.",
+   "start": 24.953,
+   "end": 25.353,
+   "startFrame": 748,
+   "endFrame": 761,
+   "clip": "02_raka_bukti",
+   "matched": true,
+   "probability": 0.979
+  },
+  {
+   "word": "Katanya,",
+   "start": 26.074,
+   "end": 26.434,
+   "startFrame": 782,
+   "endFrame": 794,
+   "clip": "02_raka_bukti",
+   "matched": true,
+   "probability": 0.994
+  },
+  {
+   "word": "lampu",
+   "start": 27.176,
+   "end": 27.356,
+   "startFrame": 815,
+   "endFrame": 821,
+   "clip": "02_raka_bukti",
+   "matched": true,
+   "probability": 0.995
+  },
+  {
+   "word": "peron",
+   "start": 27.436,
+   "end": 27.697,
+   "startFrame": 823,
+   "endFrame": 831,
+   "clip": "02_raka_bukti",
+   "matched": true,
+   "probability": 0.984
+  },
+  {
+   "word": "masih",
+   "start": 27.757,
+   "end": 27.937,
+   "startFrame": 832,
+   "endFrame": 839,
+   "clip": "02_raka_bukti",
+   "matched": true,
+   "probability": 0.994
+  },
+  {
+   "word": "terang.",
+   "start": 27.977,
+   "end": 28.238,
+   "startFrame": 839,
+   "endFrame": 848,
+   "clip": "02_raka_bukti",
+   "matched": true,
+   "probability": 0.999
+  },
+  {
+   "word": "Satu",
+   "start": 29.039,
+   "end": 29.22,
+   "startFrame": 871,
+   "endFrame": 877,
+   "clip": "02_raka_bukti",
+   "matched": true,
+   "probability": 0.997
+  },
+  {
+   "word": "tangga,",
+   "start": 29.3,
+   "end": 29.64,
+   "startFrame": 879,
+   "endFrame": 890,
+   "clip": "02_raka_bukti",
+   "matched": true,
+   "probability": 0.997
+  },
+  {
+   "word": "satu",
+   "start": 30.442,
+   "end": 30.602,
+   "startFrame": 913,
+   "endFrame": 919,
+   "clip": "02_raka_bukti",
+   "matched": true,
+   "probability": 0.997
+  },
+  {
+   "word": "pagar,",
+   "start": 30.682,
+   "end": 31.063,
+   "startFrame": 920,
+   "endFrame": 932,
+   "clip": "02_raka_bukti",
+   "matched": true,
+   "probability": 0.934
+  },
+  {
+   "word": "dua",
+   "start": 31.845,
+   "end": 32.045,
+   "startFrame": 955,
+   "endFrame": 962,
+   "clip": "02_raka_bukti",
+   "matched": true,
+   "probability": 0.997
+  },
+  {
+   "word": "waktu",
+   "start": 32.145,
+   "end": 32.386,
+   "startFrame": 964,
+   "endFrame": 972,
+   "clip": "02_raka_bukti",
+   "matched": true,
+   "probability": 0.999
+  },
+  {
+   "word": "berbeda.",
+   "start": 32.446,
+   "end": 32.786,
+   "startFrame": 973,
+   "endFrame": 984,
+   "clip": "02_raka_bukti",
+   "matched": true,
+   "probability": 0.938
+  },
+  {
+   "word": "Naya",
+   "start": 34.289,
+   "end": 34.509,
+   "startFrame": 1028,
+   "endFrame": 1036,
+   "clip": "02_raka_bukti",
+   "matched": true,
+   "probability": 0.955
+  },
+  {
+   "word": "tertawa",
+   "start": 34.59,
+   "end": 34.87,
+   "startFrame": 1037,
+   "endFrame": 1047,
+   "clip": "02_raka_bukti",
+   "matched": true,
+   "probability": 0.988
+  },
+  {
+   "word": "kecil",
+   "start": 34.95,
+   "end": 35.211,
+   "startFrame": 1048,
+   "endFrame": 1057,
+   "clip": "02_raka_bukti",
+   "matched": true,
+   "probability": 0.993
+  },
+  {
+   "word": "di",
+   "start": 35.271,
+   "end": 35.331,
+   "startFrame": 1058,
+   "endFrame": 1060,
+   "clip": "02_raka_bukti",
+   "matched": true,
+   "probability": 0.995
+  },
+  {
+   "word": "balik",
+   "start": 35.371,
+   "end": 35.551,
+   "startFrame": 1061,
+   "endFrame": 1067,
+   "clip": "02_raka_bukti",
+   "matched": true,
+   "probability": 0.998
+  },
+  {
+   "word": "derau.",
+   "start": 35.592,
+   "end": 35.872,
+   "startFrame": 1067,
+   "endFrame": 1077,
+   "clip": "02_raka_bukti",
+   "matched": true,
+   "probability": 0.949
+  },
+  {
+   "word": "Mmm…",
+   "start": 36.694,
+   "end": 37.054,
+   "startFrame": 1100,
+   "endFrame": 1112,
+   "clip": "03_naya_tanya",
+   "matched": true,
+   "probability": 0.109
+  },
+  {
+   "word": "Raka,",
+   "start": 37.655,
+   "end": 37.896,
+   "startFrame": 1129,
+   "endFrame": 1137,
+   "clip": "03_naya_tanya",
+   "matched": true,
+   "probability": 0.808
+  },
+  {
+   "word": "kamu",
+   "start": 38.677,
+   "end": 38.857,
+   "startFrame": 1160,
+   "endFrame": 1166,
+   "clip": "03_naya_tanya",
+   "matched": true,
+   "probability": 0.999
+  },
+  {
+   "word": "masih",
+   "start": 38.937,
+   "end": 39.137,
+   "startFrame": 1168,
+   "endFrame": 1175,
+   "clip": "03_naya_tanya",
+   "matched": true,
+   "probability": 0.993
+  },
+  {
+   "word": "suka",
+   "start": 39.197,
+   "end": 39.357,
+   "startFrame": 1175,
+   "endFrame": 1181,
+   "clip": "03_naya_tanya",
+   "matched": true,
+   "probability": 0.998
+  },
+  {
+   "word": "mainin",
+   "start": 39.438,
+   "end": 39.658,
+   "startFrame": 1183,
+   "endFrame": 1190,
+   "clip": "03_naya_tanya",
+   "matched": true,
+   "probability": 0.986
+  },
+  {
+   "word": "kunci",
+   "start": 39.718,
+   "end": 39.938,
+   "startFrame": 1191,
+   "endFrame": 1199,
+   "clip": "03_naya_tanya",
+   "matched": true,
+   "probability": 0.998
+  },
+  {
+   "word": "motor?",
+   "start": 39.998,
+   "end": 40.278,
+   "startFrame": 1199,
+   "endFrame": 1209,
+   "clip": "03_naya_tanya",
+   "matched": true,
+   "probability": 0.998
+  },
+  {
+   "word": "Aku",
+   "start": 40.919,
+   "end": 41.019,
+   "startFrame": 1227,
+   "endFrame": 1231,
+   "clip": "04_raka_minta",
+   "matched": true,
+   "probability": 0.995
+  },
+  {
+   "word": "terdiam.",
+   "start": 41.079,
+   "end": 41.519,
+   "startFrame": 1232,
+   "endFrame": 1246,
+   "clip": "04_raka_minta",
+   "matched": true,
+   "probability": 0.904
+  },
+  {
+   "word": "Lalu",
+   "start": 42.28,
+   "end": 42.4,
+   "startFrame": 1268,
+   "endFrame": 1272,
+   "clip": "04_raka_minta",
+   "matched": true,
+   "probability": 0.996
+  },
+  {
+   "word": "kuminta",
+   "start": 42.46,
+   "end": 42.74,
+   "startFrame": 1273,
+   "endFrame": 1283,
+   "clip": "04_raka_minta",
+   "matched": true,
+   "probability": 0.995
+  },
+  {
+   "word": "satu",
+   "start": 42.84,
+   "end": 42.96,
+   "startFrame": 1285,
+   "endFrame": 1289,
+   "clip": "04_raka_minta",
+   "matched": true,
+   "probability": 0.995
+  },
+  {
+   "word": "hal",
+   "start": 43.02,
+   "end": 43.12,
+   "startFrame": 1290,
+   "endFrame": 1294,
+   "clip": "04_raka_minta",
+   "matched": true,
+   "probability": 0.998
+  },
+  {
+   "word": "aneh.",
+   "start": 43.201,
+   "end": 43.381,
+   "startFrame": 1296,
+   "endFrame": 1302,
+   "clip": "04_raka_minta",
+   "matched": true,
+   "probability": 0.814
+  },
+  {
+   "word": "Naya…",
+   "start": 44.361,
+   "end": 44.582,
+   "startFrame": 1330,
+   "endFrame": 1338,
+   "clip": "04_raka_minta",
+   "matched": true,
+   "probability": 0.965
+  },
+  {
+   "word": "gores",
+   "start": 45.883,
+   "end": 46.183,
+   "startFrame": 1376,
+   "endFrame": 1386,
+   "clip": "04_raka_minta",
+   "matched": true,
+   "probability": 0.931
+  },
+  {
+   "word": "tiang",
+   "start": 46.223,
+   "end": 46.403,
+   "startFrame": 1386,
+   "endFrame": 1393,
+   "clip": "04_raka_minta",
+   "matched": true,
+   "probability": 0.977
+  },
+  {
+   "word": "pagar",
+   "start": 46.443,
+   "end": 46.663,
+   "startFrame": 1393,
+   "endFrame": 1400,
+   "clip": "04_raka_minta",
+   "matched": true,
+   "probability": 0.989
+  },
+  {
+   "word": "ketiga.",
+   "start": 46.703,
+   "end": 46.964,
+   "startFrame": 1401,
+   "endFrame": 1409,
+   "clip": "04_raka_minta",
+   "matched": true,
+   "probability": 0.835
+  },
+  {
+   "word": "Pakai",
+   "start": 47.724,
+   "end": 47.884,
+   "startFrame": 1431,
+   "endFrame": 1437,
+   "clip": "04_raka_minta",
+   "matched": true,
+   "probability": 0.822
+  },
+  {
+   "word": "kuncimu.",
+   "start": 47.944,
+   "end": 48.225,
+   "startFrame": 1438,
+   "endFrame": 1447,
+   "clip": "04_raka_minta",
+   "matched": true,
+   "probability": 0.988
+  },
+  {
+   "word": "Aneh",
+   "start": 49.085,
+   "end": 49.245,
+   "startFrame": 1472,
+   "endFrame": 1478,
+   "clip": "05_naya_jawab",
+   "matched": true,
+   "probability": 0.814
+  },
+  {
+   "word": "banget.",
+   "start": 49.325,
+   "end": 49.686,
+   "startFrame": 1479,
+   "endFrame": 1491,
+   "clip": "05_naya_jawab",
+   "matched": true,
+   "probability": 0.996
+  },
+  {
+   "word": "Tunggu",
+   "start": 50.406,
+   "end": 50.566,
+   "startFrame": 1512,
+   "endFrame": 1517,
+   "clip": "05_naya_jawab",
+   "matched": true,
+   "probability": 0.779
+  },
+  {
+   "word": "sebentar,",
+   "start": 50.626,
+   "end": 50.887,
+   "startFrame": 1518,
+   "endFrame": 1527,
+   "clip": "05_naya_jawab",
+   "matched": true,
+   "probability": 0.995
+  },
+  {
+   "word": "ya.",
+   "start": 50.947,
+   "end": 51.007,
+   "startFrame": 1528,
+   "endFrame": 1531,
+   "clip": "05_naya_jawab",
+   "matched": true,
+   "probability": 0.99
+  },
+  {
+   "word": "Bunyi",
+   "start": 51.867,
+   "end": 52.068,
+   "startFrame": 1556,
+   "endFrame": 1563,
+   "clip": "06_raka_gores",
+   "matched": true,
+   "probability": 0.907
+  },
+  {
+   "word": "logam",
+   "start": 52.128,
+   "end": 52.348,
+   "startFrame": 1563,
+   "endFrame": 1571,
+   "clip": "06_raka_gores",
+   "matched": true,
+   "probability": 0.996
+  },
+  {
+   "word": "tergores",
+   "start": 52.408,
+   "end": 52.848,
+   "startFrame": 1572,
+   "endFrame": 1586,
+   "clip": "06_raka_gores",
+   "matched": true,
+   "probability": 0.983
+  },
+  {
+   "word": "terdengar",
+   "start": 52.888,
+   "end": 53.208,
+   "startFrame": 1586,
+   "endFrame": 1597,
+   "clip": "06_raka_gores",
+   "matched": true,
+   "probability": 0.99
+  },
+  {
+   "word": "tipis",
+   "start": 53.288,
+   "end": 53.548,
+   "startFrame": 1598,
+   "endFrame": 1607,
+   "clip": "06_raka_gores",
+   "matched": true,
+   "probability": 0.995
+  },
+  {
+   "word": "lewat",
+   "start": 53.608,
+   "end": 53.789,
+   "startFrame": 1608,
+   "endFrame": 1614,
+   "clip": "06_raka_gores",
+   "matched": true,
+   "probability": 0.911
+  },
+  {
+   "word": "radio.",
+   "start": 53.849,
+   "end": 54.089,
+   "startFrame": 1615,
+   "endFrame": 1623,
+   "clip": "06_raka_gores",
+   "matched": true,
+   "probability": 0.997
+  },
+  {
+   "word": "Sekali.",
+   "start": 55.009,
+   "end": 55.35,
+   "startFrame": 1650,
+   "endFrame": 1661,
+   "clip": "06_raka_gores",
+   "matched": true,
+   "probability": 0.905
+  },
+  {
+   "word": "Dua",
+   "start": 56.07,
+   "end": 56.21,
+   "startFrame": 1682,
+   "endFrame": 1687,
+   "clip": "06_raka_gores",
+   "matched": true,
+   "probability": 0.996
+  },
+  {
+   "word": "kali.",
+   "start": 56.29,
+   "end": 56.53,
+   "startFrame": 1688,
+   "endFrame": 1696,
+   "clip": "06_raka_gores",
+   "matched": true,
+   "probability": 0.999
+  },
+  {
+   "word": "Pelan.",
+   "start": 57.351,
+   "end": 57.691,
+   "startFrame": 1720,
+   "endFrame": 1731,
+   "clip": "06_raka_gores",
+   "matched": true,
+   "probability": 0.983
+  },
+  {
+   "word": "Di",
+   "start": 58.451,
+   "end": 58.512,
+   "startFrame": 1753,
+   "endFrame": 1756,
+   "clip": "06_raka_gores",
+   "matched": true,
+   "probability": 0.992
+  },
+  {
+   "word": "depanku,",
+   "start": 58.552,
+   "end": 58.992,
+   "startFrame": 1756,
+   "endFrame": 1770,
+   "clip": "06_raka_gores",
+   "matched": true,
+   "probability": 0.998
+  },
+  {
+   "word": "tidak",
+   "start": 59.772,
+   "end": 59.952,
+   "startFrame": 1793,
+   "endFrame": 1799,
+   "clip": "06_raka_gores",
+   "matched": true,
+   "probability": 0.999
+  },
+  {
+   "word": "ada",
+   "start": 60.012,
+   "end": 60.093,
+   "startFrame": 1800,
+   "endFrame": 1803,
+   "clip": "06_raka_gores",
+   "matched": true,
+   "probability": 0.994
+  },
+  {
+   "word": "siapa-siapa.",
+   "start": 60.153,
+   "end": 60.693,
+   "startFrame": 1804,
+   "endFrame": 1821,
+   "clip": "06_raka_gores",
+   "matched": true,
+   "probability": 0.998
+  },
+  {
+   "word": "Tanganku",
+   "start": 61.393,
+   "end": 61.734,
+   "startFrame": 1841,
+   "endFrame": 1853,
+   "clip": "06_raka_gores",
+   "matched": true,
+   "probability": 0.991
+  },
+  {
+   "word": "meraba",
+   "start": 61.794,
+   "end": 62.114,
+   "startFrame": 1853,
+   "endFrame": 1864,
+   "clip": "06_raka_gores",
+   "matched": true,
+   "probability": 0.859
+  },
+  {
+   "word": "cat",
+   "start": 62.254,
+   "end": 62.414,
+   "startFrame": 1867,
+   "endFrame": 1873,
+   "clip": "06_raka_gores",
+   "matched": true,
+   "probability": 0.964
+  },
+  {
+   "word": "yang",
+   "start": 63.014,
+   "end": 63.114,
+   "startFrame": 1890,
+   "endFrame": 1894,
+   "clip": "06_raka_gores",
+   "matched": true,
+   "probability": 0.978
+  },
+  {
+   "word": "mengelupas",
+   "start": 63.154,
+   "end": 63.635,
+   "startFrame": 1894,
+   "endFrame": 1910,
+   "clip": "06_raka_gores",
+   "matched": true,
+   "probability": 0.946
+  },
+  {
+   "word": "di",
+   "start": 63.695,
+   "end": 63.735,
+   "startFrame": 1910,
+   "endFrame": 1913,
+   "clip": "06_raka_gores",
+   "matched": true,
+   "probability": 0.998
+  },
+  {
+   "word": "balik",
+   "start": 63.775,
+   "end": 63.955,
+   "startFrame": 1913,
+   "endFrame": 1919,
+   "clip": "06_raka_gores",
+   "matched": true,
+   "probability": 0.991
+  },
+  {
+   "word": "tiang.",
+   "start": 64.015,
+   "end": 64.275,
+   "startFrame": 1920,
+   "endFrame": 1929,
+   "clip": "06_raka_gores",
+   "matched": true,
+   "probability": 0.993
+  },
+  {
+   "word": "Tiba-tiba,",
+   "start": 64.996,
+   "end": 65.436,
+   "startFrame": 1949,
+   "endFrame": 1964,
+   "clip": "06_raka_gores",
+   "matched": true,
+   "probability": 0.887
+  },
+  {
+   "word": "jariku",
+   "start": 66.178,
+   "end": 66.478,
+   "startFrame": 1985,
+   "endFrame": 1995,
+   "clip": "06_raka_gores",
+   "matched": true,
+   "probability": 0.996
+  },
+  {
+   "word": "menyentuh",
+   "start": 66.538,
+   "end": 66.899,
+   "startFrame": 1996,
+   "endFrame": 2007,
+   "clip": "06_raka_gores",
+   "matched": true,
+   "probability": 0.982
+  },
+  {
+   "word": "guratan",
+   "start": 66.959,
+   "end": 67.299,
+   "startFrame": 2008,
+   "endFrame": 2019,
+   "clip": "06_raka_gores",
+   "matched": true,
+   "probability": 0.854
+  },
+  {
+   "word": "kasar.",
+   "start": 67.359,
+   "end": 67.7,
+   "startFrame": 2020,
+   "endFrame": 2031,
+   "clip": "06_raka_gores",
+   "matched": true,
+   "probability": 0.997
+  },
+  {
+   "word": "Berkarat.",
+   "start": 68.481,
+   "end": 68.941,
+   "startFrame": 2054,
+   "endFrame": 2069,
+   "clip": "06_raka_gores",
+   "matched": true,
+   "probability": 0.874
+  },
+  {
+   "word": "Seperti",
+   "start": 69.803,
+   "end": 70.063,
+   "startFrame": 2094,
+   "endFrame": 2102,
+   "clip": "06_raka_gores",
+   "matched": true,
+   "probability": 0.998
+  },
+  {
+   "word": "sudah",
+   "start": 70.123,
+   "end": 70.303,
+   "startFrame": 2103,
+   "endFrame": 2110,
+   "clip": "06_raka_gores",
+   "matched": true,
+   "probability": 0.989
+  },
+  {
+   "word": "lama",
+   "start": 70.384,
+   "end": 70.604,
+   "startFrame": 2111,
+   "endFrame": 2119,
+   "clip": "06_raka_gores",
+   "matched": true,
+   "probability": 0.996
+  },
+  {
+   "word": "menungguku.",
+   "start": 70.684,
+   "end": 71.105,
+   "startFrame": 2120,
+   "endFrame": 2134,
+   "clip": "06_raka_gores",
+   "matched": true,
+   "probability": 0.904
+  },
+  {
+   "word": "Tiga",
+   "start": 71.886,
+   "end": 72.126,
+   "startFrame": 2156,
+   "endFrame": 2164,
+   "clip": "06_raka_gores",
+   "matched": true,
+   "probability": 0.951
+  },
+  {
+   "word": "tanda",
+   "start": 72.206,
+   "end": 72.406,
+   "startFrame": 2166,
+   "endFrame": 2173,
+   "clip": "06_raka_gores",
+   "matched": true,
+   "probability": 0.996
+  },
+  {
+   "word": "kecil.",
+   "start": 72.527,
+   "end": 72.867,
+   "startFrame": 2175,
+   "endFrame": 2187,
+   "clip": "06_raka_gores",
+   "matched": true,
+   "probability": 0.989
+  },
+  {
+   "word": "N,",
+   "start": 73.889,
+   "end": 73.909,
+   "startFrame": 2216,
+   "endFrame": 2218,
+   "clip": "06_raka_gores",
+   "matched": true,
+   "probability": 0.974
+  },
+  {
+   "word": "R,",
+   "start": 74.83,
+   "end": 74.85,
+   "startFrame": 2244,
+   "endFrame": 2246,
+   "clip": "06_raka_gores",
+   "matched": true,
+   "probability": 0.979
+  },
+  {
+   "word": "23.",
+   "start": 75.5,
+   "end": 76.02,
+   "startFrame": 2265,
+   "endFrame": 2281,
+   "clip": "06_raka_gores",
+   "matched": true,
+   "probability": 0.409
+  },
+  {
+   "word": "Yang",
+   "start": 76.632,
+   "end": 76.733,
+   "startFrame": 2298,
+   "endFrame": 2302,
+   "clip": "07_raka_sesak",
+   "matched": true,
+   "probability": 0.992
+  },
+  {
+   "word": "paling",
+   "start": 76.773,
+   "end": 76.973,
+   "startFrame": 2303,
+   "endFrame": 2310,
+   "clip": "07_raka_sesak",
+   "matched": true,
+   "probability": 0.963
+  },
+  {
+   "word": "membuat",
+   "start": 76.993,
+   "end": 77.193,
+   "startFrame": 2309,
+   "endFrame": 2316,
+   "clip": "07_raka_sesak",
+   "matched": true,
+   "probability": 0.94
+  },
+  {
+   "word": "dadaku",
+   "start": 77.233,
+   "end": 77.494,
+   "startFrame": 2316,
+   "endFrame": 2325,
+   "clip": "07_raka_sesak",
+   "matched": true,
+   "probability": 0.823
+  },
+  {
+   "word": "sesak",
+   "start": 77.554,
+   "end": 77.894,
+   "startFrame": 2326,
+   "endFrame": 2337,
+   "clip": "07_raka_sesak",
+   "matched": true,
+   "probability": 0.994
+  },
+  {
+   "word": "bukan",
+   "start": 78.615,
+   "end": 78.795,
+   "startFrame": 2358,
+   "endFrame": 2364,
+   "clip": "07_raka_sesak",
+   "matched": true,
+   "probability": 0.998
+  },
+  {
+   "word": "keajaiban",
+   "start": 78.855,
+   "end": 79.275,
+   "startFrame": 2365,
+   "endFrame": 2379,
+   "clip": "07_raka_sesak",
+   "matched": true,
+   "probability": 0.867
+  },
+  {
+   "word": "itu.",
+   "start": 79.355,
+   "end": 79.515,
+   "startFrame": 2380,
+   "endFrame": 2386,
+   "clip": "07_raka_sesak",
+   "matched": true,
+   "probability": 0.999
+  },
+  {
+   "word": "Tapi",
+   "start": 80.176,
+   "end": 80.316,
+   "startFrame": 2405,
+   "endFrame": 2410,
+   "clip": "07_raka_sesak",
+   "matched": true,
+   "probability": 0.999
+  },
+  {
+   "word": "jarak",
+   "start": 80.396,
+   "end": 80.576,
+   "startFrame": 2411,
+   "endFrame": 2418,
+   "clip": "07_raka_sesak",
+   "matched": true,
+   "probability": 0.998
+  },
+  {
+   "word": "tiga",
+   "start": 80.636,
+   "end": 80.776,
+   "startFrame": 2419,
+   "endFrame": 2424,
+   "clip": "07_raka_sesak",
+   "matched": true,
+   "probability": 0.935
+  },
+  {
+   "word": "tahun",
+   "start": 80.876,
+   "end": 81.116,
+   "startFrame": 2426,
+   "endFrame": 2434,
+   "clip": "07_raka_sesak",
+   "matched": true,
+   "probability": 0.997
+  },
+  {
+   "word": "yang",
+   "start": 81.176,
+   "end": 81.256,
+   "startFrame": 2435,
+   "endFrame": 2438,
+   "clip": "07_raka_sesak",
+   "matched": true,
+   "probability": 0.998
+  },
+  {
+   "word": "tidak",
+   "start": 81.296,
+   "end": 81.456,
+   "startFrame": 2438,
+   "endFrame": 2444,
+   "clip": "07_raka_sesak",
+   "matched": true,
+   "probability": 0.999
+  },
+  {
+   "word": "bisa",
+   "start": 81.496,
+   "end": 81.676,
+   "startFrame": 2444,
+   "endFrame": 2451,
+   "clip": "07_raka_sesak",
+   "matched": true,
+   "probability": 0.998
+  },
+  {
+   "word": "kulewati.",
+   "start": 81.736,
+   "end": 82.176,
+   "startFrame": 2452,
+   "endFrame": 2466,
+   "clip": "07_raka_sesak",
+   "matched": true,
+   "probability": 0.992
+  },
+  {
+   "word": "Dia",
+   "start": 83.037,
+   "end": 83.137,
+   "startFrame": 2491,
+   "endFrame": 2495,
+   "clip": "07_raka_sesak",
+   "matched": true,
+   "probability": 0.999
+  },
+  {
+   "word": "bercerita",
+   "start": 83.197,
+   "end": 83.597,
+   "startFrame": 2495,
+   "endFrame": 2508,
+   "clip": "07_raka_sesak",
+   "matched": true,
+   "probability": 0.998
+  },
+  {
+   "word": "tentang",
+   "start": 83.677,
+   "end": 83.877,
+   "startFrame": 2510,
+   "endFrame": 2517,
+   "clip": "07_raka_sesak",
+   "matched": true,
+   "probability": 0.997
+  },
+  {
+   "word": "teh",
+   "start": 83.917,
+   "end": 84.017,
+   "startFrame": 2517,
+   "endFrame": 2521,
+   "clip": "07_raka_sesak",
+   "matched": true,
+   "probability": 0.672
+  },
+  {
+   "word": "hangat.",
+   "start": 84.077,
+   "end": 84.437,
+   "startFrame": 2522,
+   "endFrame": 2534,
+   "clip": "07_raka_sesak",
+   "matched": true,
+   "probability": 0.995
+  },
+  {
+   "word": "Tentang",
+   "start": 85.058,
+   "end": 85.298,
+   "startFrame": 2551,
+   "endFrame": 2559,
+   "clip": "07_raka_sesak",
+   "matched": true,
+   "probability": 0.998
+  },
+  {
+   "word": "kereta",
+   "start": 85.338,
+   "end": 85.578,
+   "startFrame": 2560,
+   "endFrame": 2568,
+   "clip": "07_raka_sesak",
+   "matched": true,
+   "probability": 0.969
+  },
+  {
+   "word": "terakhir",
+   "start": 85.638,
+   "end": 85.978,
+   "startFrame": 2569,
+   "endFrame": 2580,
+   "clip": "07_raka_sesak",
+   "matched": true,
+   "probability": 0.987
+  },
+  {
+   "word": "malam",
+   "start": 86.058,
+   "end": 86.258,
+   "startFrame": 2581,
+   "endFrame": 2588,
+   "clip": "07_raka_sesak",
+   "matched": true,
+   "probability": 0.967
+  },
+  {
+   "word": "besok.",
+   "start": 86.298,
+   "end": 86.638,
+   "startFrame": 2588,
+   "endFrame": 2600,
+   "clip": "07_raka_sesak",
+   "matched": true,
+   "probability": 0.905
+  },
+  {
+   "word": "Tentang",
+   "start": 87.358,
+   "end": 87.579,
+   "startFrame": 2620,
+   "endFrame": 2628,
+   "clip": "07_raka_sesak",
+   "matched": true,
+   "probability": 0.99
+  },
+  {
+   "word": "rencana",
+   "start": 87.659,
+   "end": 87.899,
+   "startFrame": 2629,
+   "endFrame": 2637,
+   "clip": "07_raka_sesak",
+   "matched": true,
+   "probability": 0.994
+  },
+  {
+   "word": "kecilnya",
+   "start": 87.959,
+   "end": 88.279,
+   "startFrame": 2638,
+   "endFrame": 2649,
+   "clip": "07_raka_sesak",
+   "matched": true,
+   "probability": 0.998
+  },
+  {
+   "word": "di",
+   "start": 88.339,
+   "end": 88.379,
+   "startFrame": 2650,
+   "endFrame": 2652,
+   "clip": "07_raka_sesak",
+   "matched": true,
+   "probability": 0.998
+  },
+  {
+   "word": "akhir",
+   "start": 88.439,
+   "end": 88.619,
+   "startFrame": 2653,
+   "endFrame": 2659,
+   "clip": "07_raka_sesak",
+   "matched": true,
+   "probability": 0.996
+  },
+  {
+   "word": "tahun.",
+   "start": 88.719,
+   "end": 88.919,
+   "startFrame": 2661,
+   "endFrame": 2668,
+   "clip": "07_raka_sesak",
+   "matched": true,
+   "probability": 0.991
+  },
+  {
+   "word": "Aku",
+   "start": 89.779,
+   "end": 89.879,
+   "startFrame": 2693,
+   "endFrame": 2697,
+   "clip": "07_raka_sesak",
+   "matched": true,
+   "probability": 0.999
+  },
+  {
+   "word": "ingin",
+   "start": 89.919,
+   "end": 90.06,
+   "startFrame": 2697,
+   "endFrame": 2702,
+   "clip": "07_raka_sesak",
+   "matched": true,
+   "probability": 0.985
+  },
+  {
+   "word": "berteriak.",
+   "start": 90.1,
+   "end": 90.54,
+   "startFrame": 2703,
+   "endFrame": 2717,
+   "clip": "07_raka_sesak",
+   "matched": true,
+   "probability": 0.994
+  },
+  {
+   "word": "Tapi",
+   "start": 91.38,
+   "end": 91.5,
+   "startFrame": 2741,
+   "endFrame": 2745,
+   "clip": "07_raka_sesak",
+   "matched": true,
+   "probability": 0.997
+  },
+  {
+   "word": "derau",
+   "start": 91.56,
+   "end": 91.76,
+   "startFrame": 2746,
+   "endFrame": 2753,
+   "clip": "07_raka_sesak",
+   "matched": true,
+   "probability": 0.73
+  },
+  {
+   "word": "putih",
+   "start": 91.82,
+   "end": 92.061,
+   "startFrame": 2754,
+   "endFrame": 2762,
+   "clip": "07_raka_sesak",
+   "matched": true,
+   "probability": 0.973
+  },
+  {
+   "word": "menelan",
+   "start": 92.161,
+   "end": 92.521,
+   "startFrame": 2764,
+   "endFrame": 2776,
+   "clip": "07_raka_sesak",
+   "matched": true,
+   "probability": 0.973
+  },
+  {
+   "word": "suaranya.",
+   "start": 92.621,
+   "end": 93.041,
+   "startFrame": 2778,
+   "endFrame": 2792,
+   "clip": "07_raka_sesak",
+   "matched": true,
+   "probability": 0.982
+  },
+  {
+   "word": "Lampu",
+   "start": 93.802,
+   "end": 93.982,
+   "startFrame": 2814,
+   "endFrame": 2820,
+   "clip": "07_raka_sesak",
+   "matched": true,
+   "probability": 0.891
+  },
+  {
+   "word": "dial",
+   "start": 94.082,
+   "end": 94.342,
+   "startFrame": 2822,
+   "endFrame": 2831,
+   "clip": "07_raka_sesak",
+   "matched": true,
+   "probability": 0.638
+  },
+  {
+   "word": "meredup.",
+   "start": 94.442,
+   "end": 94.762,
+   "startFrame": 2833,
+   "endFrame": 2843,
+   "clip": "07_raka_sesak",
+   "matched": true,
+   "probability": 0.928
+  },
+  {
+   "word": "Pukul",
+   "start": 95.363,
+   "end": 95.563,
+   "startFrame": 2860,
+   "endFrame": 2867,
+   "clip": "07_raka_sesak",
+   "matched": true,
+   "probability": 0.751
+  },
+  {
+   "word": "22:20.",
+   "start": 95.623,
+   "end": 96.784,
+   "startFrame": 2868,
+   "endFrame": 2904,
+   "clip": "07_raka_sesak",
+   "matched": true,
+   "probability": 0.919
+  },
+  {
+   "word": "Semalam",
+   "start": 97.604,
+   "end": 97.925,
+   "startFrame": 2928,
+   "endFrame": 2938,
+   "clip": "08_raka_pagi",
+   "matched": true,
+   "probability": 0.993
+  },
+  {
+   "word": "aku",
+   "start": 97.985,
+   "end": 98.065,
+   "startFrame": 2939,
+   "endFrame": 2942,
+   "clip": "08_raka_pagi",
+   "matched": true,
+   "probability": 0.987
+  },
+  {
+   "word": "tidak",
+   "start": 98.125,
+   "end": 98.285,
+   "startFrame": 2943,
+   "endFrame": 2949,
+   "clip": "08_raka_pagi",
+   "matched": true,
+   "probability": 0.989
+  },
+  {
+   "word": "tidur.",
+   "start": 98.345,
+   "end": 98.645,
+   "startFrame": 2950,
+   "endFrame": 2960,
+   "clip": "08_raka_pagi",
+   "matched": true,
+   "probability": 0.988
+  },
+  {
+   "word": "Pagi",
+   "start": 99.466,
+   "end": 99.666,
+   "startFrame": 2983,
+   "endFrame": 2990,
+   "clip": "08_raka_pagi",
+   "matched": true,
+   "probability": 0.836
+  },
+  {
+   "word": "ini,",
+   "start": 99.746,
+   "end": 99.886,
+   "startFrame": 2992,
+   "endFrame": 2997,
+   "clip": "08_raka_pagi",
+   "matched": true,
+   "probability": 0.995
+  },
+  {
+   "word": "hujan",
+   "start": 100.647,
+   "end": 100.907,
+   "startFrame": 3019,
+   "endFrame": 3028,
+   "clip": "08_raka_pagi",
+   "matched": true,
+   "probability": 0.713
+  },
+  {
+   "word": "kota",
+   "start": 100.967,
+   "end": 101.147,
+   "startFrame": 3029,
+   "endFrame": 3035,
+   "clip": "08_raka_pagi",
+   "matched": true,
+   "probability": 0.975
+  },
+  {
+   "word": "akhirnya",
+   "start": 101.267,
+   "end": 101.507,
+   "startFrame": 3038,
+   "endFrame": 3046,
+   "clip": "08_raka_pagi",
+   "matched": true,
+   "probability": 0.86
+  },
+  {
+   "word": "berhenti.",
+   "start": 101.547,
+   "end": 101.847,
+   "startFrame": 3046,
+   "endFrame": 3056,
+   "clip": "08_raka_pagi",
+   "matched": true,
+   "probability": 0.806
+  },
+  {
+   "word": "Di",
+   "start": 102.628,
+   "end": 102.688,
+   "startFrame": 3078,
+   "endFrame": 3081,
+   "clip": "08_raka_pagi",
+   "matched": true,
+   "probability": 0.992
+  },
+  {
+   "word": "kamar,",
+   "start": 102.768,
+   "end": 103.108,
+   "startFrame": 3083,
+   "endFrame": 3094,
+   "clip": "08_raka_pagi",
+   "matched": true,
+   "probability": 0.998
+  },
+  {
+   "word": "kubuka",
+   "start": 103.889,
+   "end": 104.13,
+   "startFrame": 3116,
+   "endFrame": 3124,
+   "clip": "08_raka_pagi",
+   "matched": true,
+   "probability": 0.775
+  },
+  {
+   "word": "ponsel",
+   "start": 104.21,
+   "end": 104.51,
+   "startFrame": 3126,
+   "endFrame": 3136,
+   "clip": "08_raka_pagi",
+   "matched": true,
+   "probability": 0.992
+  },
+  {
+   "word": "dengan",
+   "start": 104.55,
+   "end": 104.711,
+   "startFrame": 3136,
+   "endFrame": 3142,
+   "clip": "08_raka_pagi",
+   "matched": true,
+   "probability": 0.968
+  },
+  {
+   "word": "tangan",
+   "start": 104.731,
+   "end": 104.911,
+   "startFrame": 3141,
+   "endFrame": 3148,
+   "clip": "08_raka_pagi",
+   "matched": true,
+   "probability": 0.975
+  },
+  {
+   "word": "kaku.",
+   "start": 104.971,
+   "end": 105.171,
+   "startFrame": 3149,
+   "endFrame": 3156,
+   "clip": "08_raka_pagi",
+   "matched": true,
+   "probability": 0.98
+  },
+  {
+   "word": "Kucari",
+   "start": 105.993,
+   "end": 106.354,
+   "startFrame": 3179,
+   "endFrame": 3191,
+   "clip": "08_raka_pagi",
+   "matched": true,
+   "probability": 0.995
+  },
+  {
+   "word": "alasan",
+   "start": 106.474,
+   "end": 106.895,
+   "startFrame": 3194,
+   "endFrame": 3207,
+   "clip": "08_raka_pagi",
+   "matched": true,
+   "probability": 0.999
+  },
+  {
+   "word": "kenapa",
+   "start": 107.115,
+   "end": 107.476,
+   "startFrame": 3213,
+   "endFrame": 3225,
+   "clip": "08_raka_pagi",
+   "matched": true,
+   "probability": 0.998
+  },
+  {
+   "word": "Jalur",
+   "start": 107.596,
+   "end": 107.836,
+   "startFrame": 3227,
+   "endFrame": 3236,
+   "clip": "08_raka_pagi",
+   "matched": true,
+   "probability": 0.987
+  },
+  {
+   "word": "Tiga",
+   "start": 107.917,
+   "end": 108.117,
+   "startFrame": 3237,
+   "endFrame": 3244,
+   "clip": "08_raka_pagi",
+   "matched": true,
+   "probability": 0.997
+  },
+  {
+   "word": "ditutup",
+   "start": 108.177,
+   "end": 108.458,
+   "startFrame": 3245,
+   "endFrame": 3254,
+   "clip": "08_raka_pagi",
+   "matched": true,
+   "probability": 0.977
+  },
+  {
+   "word": "permanen.",
+   "start": 108.498,
+   "end": 108.898,
+   "startFrame": 3254,
+   "endFrame": 3267,
+   "clip": "08_raka_pagi",
+   "matched": true,
+   "probability": 0.996
+  },
+  {
+   "word": "Layarku",
+   "start": 109.6,
+   "end": 109.92,
+   "startFrame": 3288,
+   "endFrame": 3298,
+   "clip": "08_raka_pagi",
+   "matched": true,
+   "probability": 0.994
+  },
+  {
+   "word": "berhenti",
+   "start": 109.98,
+   "end": 110.281,
+   "startFrame": 3299,
+   "endFrame": 3309,
+   "clip": "08_raka_pagi",
+   "matched": true,
+   "probability": 0.815
+  },
+  {
+   "word": "pada",
+   "start": 111.082,
+   "end": 111.263,
+   "startFrame": 3332,
+   "endFrame": 3338,
+   "clip": "08_raka_pagi",
+   "matched": true,
+   "probability": 0.999
+  },
+  {
+   "word": "satu",
+   "start": 111.363,
+   "end": 111.583,
+   "startFrame": 3340,
+   "endFrame": 3348,
+   "clip": "08_raka_pagi",
+   "matched": true,
+   "probability": 0.999
+  },
+  {
+   "word": "berita",
+   "start": 111.643,
+   "end": 111.864,
+   "startFrame": 3349,
+   "endFrame": 3356,
+   "clip": "08_raka_pagi",
+   "matched": true,
+   "probability": 0.994
+  },
+  {
+   "word": "lama.",
+   "start": 111.944,
+   "end": 112.164,
+   "startFrame": 3358,
+   "endFrame": 3365,
+   "clip": "08_raka_pagi",
+   "matched": true,
+   "probability": 0.999
+  },
+  {
+   "word": "Tanggal",
+   "start": 112.946,
+   "end": 113.186,
+   "startFrame": 3388,
+   "endFrame": 3396,
+   "clip": "08_raka_pagi",
+   "matched": true,
+   "probability": 0.994
+  },
+  {
+   "word": "26",
+   "start": 113.246,
+   "end": 113.687,
+   "startFrame": 3397,
+   "endFrame": 3411,
+   "clip": "08_raka_pagi",
+   "matched": true,
+   "probability": 0.863
+  },
+  {
+   "word": "Desember",
+   "start": 113.767,
+   "end": 114.128,
+   "startFrame": 3413,
+   "endFrame": 3424,
+   "clip": "08_raka_pagi",
+   "matched": true,
+   "probability": 0.994
+  },
+  {
+   "word": "2023.",
+   "start": 114.248,
+   "end": 115.13,
+   "startFrame": 3427,
+   "endFrame": 3454,
+   "clip": "08_raka_pagi",
+   "matched": true,
+   "probability": 0.974
+  },
+  {
+   "word": "Malam",
+   "start": 115.851,
+   "end": 116.171,
+   "startFrame": 3475,
+   "endFrame": 3486,
+   "clip": "08_raka_pagi",
+   "matched": true,
+   "probability": 0.998
+  },
+  {
+   "word": "25",
+   "start": 116.271,
+   "end": 116.752,
+   "startFrame": 3488,
+   "endFrame": 3503,
+   "clip": "08_raka_pagi",
+   "matched": true,
+   "probability": 0.975
+  },
+  {
+   "word": "Desember…",
+   "start": 116.832,
+   "end": 117.212,
+   "startFrame": 3504,
+   "endFrame": 3517,
+   "clip": "08_raka_pagi",
+   "matched": true,
+   "probability": 0.997
+  },
+  {
+   "word": "satu",
+   "start": 118.073,
+   "end": 118.353,
+   "startFrame": 3542,
+   "endFrame": 3551,
+   "clip": "08_raka_pagi",
+   "matched": true,
+   "probability": 0.999
+  },
+  {
+   "word": "penumpang",
+   "start": 118.493,
+   "end": 118.914,
+   "startFrame": 3554,
+   "endFrame": 3568,
+   "clip": "08_raka_pagi",
+   "matched": true,
+   "probability": 0.999
+  },
+  {
+   "word": "hilang,",
+   "start": 119.014,
+   "end": 119.334,
+   "startFrame": 3570,
+   "endFrame": 3581,
+   "clip": "08_raka_pagi",
+   "matched": true,
+   "probability": 0.998
+  },
+  {
+   "word": "tak",
+   "start": 119.975,
+   "end": 120.075,
+   "startFrame": 3599,
+   "endFrame": 3603,
+   "clip": "08_raka_pagi",
+   "matched": true,
+   "probability": 0.866
+  },
+  {
+   "word": "ditemukan.",
+   "start": 120.115,
+   "end": 120.595,
+   "startFrame": 3603,
+   "endFrame": 3618,
+   "clip": "08_raka_pagi",
+   "matched": true,
+   "probability": 0.874
+  },
+  {
+   "word": "Di",
+   "start": 121.356,
+   "end": 121.416,
+   "startFrame": 3640,
+   "endFrame": 3643,
+   "clip": "09_raka_ending",
+   "matched": true,
+   "probability": 0.994
+  },
+  {
+   "word": "bawahnya,",
+   "start": 121.476,
+   "end": 121.896,
+   "startFrame": 3644,
+   "endFrame": 3657,
+   "clip": "09_raka_ending",
+   "matched": true,
+   "probability": 0.906
+  },
+  {
+   "word": "ada",
+   "start": 122.797,
+   "end": 122.897,
+   "startFrame": 3683,
+   "endFrame": 3687,
+   "clip": "09_raka_ending",
+   "matched": true,
+   "probability": 0.985
+  },
+  {
+   "word": "foto",
+   "start": 122.997,
+   "end": 123.197,
+   "startFrame": 3689,
+   "endFrame": 3696,
+   "clip": "09_raka_ending",
+   "matched": true,
+   "probability": 0.749
+  },
+  {
+   "word": "jepit",
+   "start": 123.318,
+   "end": 123.538,
+   "startFrame": 3699,
+   "endFrame": 3707,
+   "clip": "09_raka_ending",
+   "matched": true,
+   "probability": 0.9
+  },
+  {
+   "word": "pita",
+   "start": 123.598,
+   "end": 123.798,
+   "startFrame": 3707,
+   "endFrame": 3714,
+   "clip": "09_raka_ending",
+   "matched": true,
+   "probability": 0.975
+  },
+  {
+   "word": "warna",
+   "start": 123.898,
+   "end": 124.098,
+   "startFrame": 3716,
+   "endFrame": 3723,
+   "clip": "09_raka_ending",
+   "matched": true,
+   "probability": 0.924
+  },
+  {
+   "word": "terakota.",
+   "start": 124.138,
+   "end": 124.579,
+   "startFrame": 3724,
+   "endFrame": 3738,
+   "clip": "09_raka_ending",
+   "matched": true,
+   "probability": 0.997
+  },
+  {
+   "word": "Tergeletak",
+   "start": 125.319,
+   "end": 125.8,
+   "startFrame": 3759,
+   "endFrame": 3774,
+   "clip": "09_raka_ending",
+   "matched": true,
+   "probability": 0.975
+  },
+  {
+   "word": "di",
+   "start": 125.86,
+   "end": 125.9,
+   "startFrame": 3775,
+   "endFrame": 3777,
+   "clip": "09_raka_ending",
+   "matched": true,
+   "probability": 0.998
+  },
+  {
+   "word": "atas",
+   "start": 125.94,
+   "end": 126.1,
+   "startFrame": 3778,
+   "endFrame": 3783,
+   "clip": "09_raka_ending",
+   "matched": true,
+   "probability": 0.998
+  },
+  {
+   "word": "papan",
+   "start": 126.16,
+   "end": 126.36,
+   "startFrame": 3784,
+   "endFrame": 3791,
+   "clip": "09_raka_ending",
+   "matched": true,
+   "probability": 0.851
+  },
+  {
+   "word": "basah.",
+   "start": 126.42,
+   "end": 126.701,
+   "startFrame": 3792,
+   "endFrame": 3802,
+   "clip": "09_raka_ending",
+   "matched": true,
+   "probability": 0.798
+  },
+  {
+   "word": "Sama",
+   "start": 127.481,
+   "end": 127.741,
+   "startFrame": 3824,
+   "endFrame": 3833,
+   "clip": "09_raka_ending",
+   "matched": true,
+   "probability": 0.999
+  },
+  {
+   "word": "persis",
+   "start": 127.842,
+   "end": 128.242,
+   "startFrame": 3835,
+   "endFrame": 3848,
+   "clip": "09_raka_ending",
+   "matched": true,
+   "probability": 0.908
+  },
+  {
+   "word": "dengan",
+   "start": 128.342,
+   "end": 128.502,
+   "startFrame": 3850,
+   "endFrame": 3856,
+   "clip": "09_raka_ending",
+   "matched": true,
+   "probability": 0.997
+  },
+  {
+   "word": "milik",
+   "start": 128.542,
+   "end": 128.722,
+   "startFrame": 3856,
+   "endFrame": 3862,
+   "clip": "09_raka_ending",
+   "matched": true,
+   "probability": 0.993
+  },
+  {
+   "word": "Naya.",
+   "start": 128.762,
+   "end": 129.003,
+   "startFrame": 3862,
+   "endFrame": 3871,
+   "clip": "09_raka_ending",
+   "matched": true,
+   "probability": 0.991
+  },
+  {
+   "word": "Jika",
+   "start": 129.764,
+   "end": 129.904,
+   "startFrame": 3892,
+   "endFrame": 3898,
+   "clip": "09_raka_ending",
+   "matched": true,
+   "probability": 0.8
+  },
+  {
+   "word": "radio",
+   "start": 129.964,
+   "end": 130.165,
+   "startFrame": 3898,
+   "endFrame": 3905,
+   "clip": "09_raka_ending",
+   "matched": true,
+   "probability": 0.879
+  },
+  {
+   "word": "itu",
+   "start": 130.225,
+   "end": 130.305,
+   "startFrame": 3906,
+   "endFrame": 3910,
+   "clip": "09_raka_ending",
+   "matched": true,
+   "probability": 0.985
+  },
+  {
+   "word": "menyala",
+   "start": 130.365,
+   "end": 130.666,
+   "startFrame": 3910,
+   "endFrame": 3920,
+   "clip": "09_raka_ending",
+   "matched": true,
+   "probability": 0.995
+  },
+  {
+   "word": "malam",
+   "start": 130.686,
+   "end": 130.906,
+   "startFrame": 3920,
+   "endFrame": 3928,
+   "clip": "09_raka_ending",
+   "matched": true,
+   "probability": 0.997
+  },
+  {
+   "word": "ini…",
+   "start": 130.986,
+   "end": 131.127,
+   "startFrame": 3929,
+   "endFrame": 3934,
+   "clip": "09_raka_ending",
+   "matched": true,
+   "probability": 0.995
+  },
+  {
+   "word": "aku",
+   "start": 131.808,
+   "end": 131.928,
+   "startFrame": 3954,
+   "endFrame": 3958,
+   "clip": "09_raka_ending",
+   "matched": true,
+   "probability": 0.995
+  },
+  {
+   "word": "hanya",
+   "start": 131.968,
+   "end": 132.109,
+   "startFrame": 3959,
+   "endFrame": 3964,
+   "clip": "09_raka_ending",
+   "matched": true,
+   "probability": 0.978
+  },
+  {
+   "word": "punya",
+   "start": 132.149,
+   "end": 132.289,
+   "startFrame": 3964,
+   "endFrame": 3969,
+   "clip": "09_raka_ending",
+   "matched": true,
+   "probability": 0.992
+  },
+  {
+   "word": "satu",
+   "start": 132.329,
+   "end": 132.489,
+   "startFrame": 3969,
+   "endFrame": 3975,
+   "clip": "09_raka_ending",
+   "matched": true,
+   "probability": 0.988
+  },
+  {
+   "word": "kesempatan",
+   "start": 132.55,
+   "end": 132.99,
+   "startFrame": 3976,
+   "endFrame": 3990,
+   "clip": "09_raka_ending",
+   "matched": true,
+   "probability": 0.996
+  },
+  {
+   "word": "untuk",
+   "start": 133.832,
+   "end": 134.013,
+   "startFrame": 4014,
+   "endFrame": 4021,
+   "clip": "09_raka_ending",
+   "matched": true,
+   "probability": 0.995
+  },
+  {
+   "word": "memperingatkannya.",
+   "start": 134.093,
+   "end": 134.774,
+   "startFrame": 4022,
+   "endFrame": 4044,
+   "clip": "09_raka_ending",
+   "matched": true,
+   "probability": 0.988
+  }
+ ]
+}

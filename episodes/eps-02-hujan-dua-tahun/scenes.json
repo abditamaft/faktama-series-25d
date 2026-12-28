@@ -1,0 +1,3904 @@
+{
+ "title": "Hujan di Dua Tahun — Episode 2",
+ "series": "Faktama Series 2.5D",
+ "storySlug": "hujan_dua_tahun",
+ "fps": 30,
+ "width": 1080,
+ "height": 1920,
+ "durationInFrames": 4096,
+ "showWatermark": true,
+ "hookTitle": {
+  "kicker": "dua tahun lalu",
+  "mainLead": "kupikir",
+  "mainHighlight": "selesai",
+  "subKicker": "malam ini",
+  "subLead": "jalur tiga",
+  "subHighlight": "menjawab",
+  "startFrame": 0,
+  "subRevealFrame": 60,
+  "endFrame": 120
+ },
+ "endingCard": {
+  "mode": "continue",
+  "teaserHighlight": "Satu kesempatan",
+  "teaser": "sebelum ia hilang.",
+  "label": "BERSAMBUNG KE EPISODE 3",
+  "nextEpisode": 3,
+  "startFrame": 4022,
+  "endFrame": 4096,
+  "fadeInFrames": 24,
+  "fadeOutFrames": 0
+ },
+ "audio": {
+  "enabled": true,
+  "audioAvailable": true,
+  "vo": {
+   "src": "vo/narasi_eps2_fix.mp3",
+   "volume": 1.0,
+   "startFrame": 0,
+   "durationFrames": 4051
+  },
+  "bgm": {
+   "src": "audio/bgm/piano_hujan_ambient.mp3",
+   "baseVolume": 0.24,
+   "duckVolume": 0.12,
+   "fadeInFrames": 30,
+   "fadeOutFrames": 90,
+   "loop": false
+  },
+  "sfx": [
+   {
+    "id": "rain_bridge_a",
+    "src": "audio/sfx/eps02_rain_bridge_a.wav",
+    "frame": 0,
+    "durationFrames": 1470,
+    "volume": 0.13,
+    "recipe": "rain_ambience",
+    "durationSec": 49.0,
+    "params": {
+     "seed": 200,
+     "profile": "bridge_night"
+    },
+    "fadeInFrames": 10,
+    "fadeOutFrames": 30
+   },
+   {
+    "id": "rain_bridge_b",
+    "src": "audio/sfx/eps02_rain_bridge_b.wav",
+    "frame": 1440,
+    "durationFrames": 1478,
+    "volume": 0.12,
+    "recipe": "rain_ambience",
+    "durationSec": 49.27,
+    "params": {
+     "seed": 201,
+     "profile": "bridge_night"
+    },
+    "fadeInFrames": 30,
+    "fadeOutFrames": 24
+   },
+   {
+    "id": "radio_tune_hook",
+    "src": "audio/sfx/eps02_radio_tune_hook.wav",
+    "frame": 105,
+    "durationFrames": 62,
+    "volume": 0.22,
+    "recipe": "radio_tune_on",
+    "durationSec": 2.07,
+    "params": {
+     "seed": 202
+    }
+   },
+   {
+    "id": "clock_2214",
+    "src": "audio/sfx/eps02_clock_2214.wav",
+    "frame": 362,
+    "durationFrames": 72,
+    "volume": 0.1,
+    "recipe": "clock_tick",
+    "durationSec": 2.4,
+    "params": {
+     "seed": 203
+    }
+   },
+   {
+    "id": "radio_derau_kecil",
+    "src": "audio/sfx/eps02_radio_derau_kecil.wav",
+    "frame": 1062,
+    "durationFrames": 28,
+    "volume": 0.12,
+    "recipe": "radio_static",
+    "durationSec": 0.93,
+    "params": {
+     "seed": 204
+    },
+    "fadeInFrames": 4,
+    "fadeOutFrames": 10
+   },
+   {
+    "id": "radio_bed_tanya",
+    "src": "audio/sfx/eps02_radio_bed_tanya.wav",
+    "frame": 1088,
+    "durationFrames": 129,
+    "volume": 0.15,
+    "recipe": "radio_voice_bed",
+    "durationSec": 4.3,
+    "params": {
+     "seed": 205
+    },
+    "fadeInFrames": 8,
+    "fadeOutFrames": 12
+   },
+   {
+    "id": "radio_bed_jawab",
+    "src": "audio/sfx/eps02_radio_bed_jawab.wav",
+    "frame": 1462,
+    "durationFrames": 82,
+    "volume": 0.15,
+    "recipe": "radio_voice_bed",
+    "durationSec": 2.73,
+    "params": {
+     "seed": 206
+    },
+    "fadeInFrames": 8,
+    "fadeOutFrames": 12
+   },
+   {
+    "id": "gores_tipis",
+    "src": "audio/sfx/eps02_gores_tipis.wav",
+    "frame": 1578,
+    "durationFrames": 30,
+    "volume": 0.14,
+    "recipe": "metal_scratch",
+    "durationSec": 1.0,
+    "params": {
+     "seed": 207,
+     "radio": true
+    }
+   },
+   {
+    "id": "gores_satu",
+    "src": "audio/sfx/eps02_gores_satu.wav",
+    "frame": 1650,
+    "durationFrames": 24,
+    "volume": 0.34,
+    "recipe": "metal_scratch",
+    "durationSec": 0.8,
+    "params": {
+     "seed": 208,
+     "radio": true
+    }
+   },
+   {
+    "id": "gores_dua",
+    "src": "audio/sfx/eps02_gores_dua.wav",
+    "frame": 1680,
+    "durationFrames": 30,
+    "volume": 0.34,
+    "recipe": "metal_scratch",
+    "durationSec": 1.0,
+    "params": {
+     "seed": 209,
+     "count": 2,
+     "radio": true
+    }
+   },
+   {
+    "id": "gores_pelan",
+    "src": "audio/sfx/eps02_gores_pelan.wav",
+    "frame": 1720,
+    "durationFrames": 22,
+    "volume": 0.28,
+    "recipe": "metal_scratch",
+    "durationSec": 0.73,
+    "params": {
+     "seed": 210,
+     "radio": true
+    }
+   },
+   {
+    "id": "impact_sentuh",
+    "src": "audio/sfx/eps02_impact_sentuh.wav",
+    "frame": 1996,
+    "durationFrames": 36,
+    "volume": 0.2,
+    "recipe": "sub_impact",
+    "durationSec": 1.2,
+    "params": {
+     "seed": 211
+    }
+   },
+   {
+    "id": "raba_guratan",
+    "src": "audio/sfx/eps02_raba_guratan.wav",
+    "frame": 2000,
+    "durationFrames": 26,
+    "volume": 0.1,
+    "recipe": "metal_scratch",
+    "durationSec": 0.87,
+    "params": {
+     "seed": 212
+    }
+   },
+   {
+    "id": "heartbeat_sesak",
+    "src": "audio/sfx/eps02_heartbeat_sesak.wav",
+    "frame": 2298,
+    "durationFrames": 168,
+    "volume": 0.16,
+    "recipe": "heartbeat",
+    "durationSec": 5.6,
+    "params": {
+     "seed": 213
+    },
+    "fadeInFrames": 10,
+    "fadeOutFrames": 30
+   },
+   {
+    "id": "teh_clink",
+    "src": "audio/sfx/eps02_teh_clink.wav",
+    "frame": 2519,
+    "durationFrames": 40,
+    "volume": 0.16,
+    "recipe": "teacup_clink",
+    "durationSec": 1.33,
+    "params": {
+     "seed": 214,
+     "count": 2
+    }
+   },
+   {
+    "id": "bel_kereta",
+    "src": "audio/sfx/eps02_bel_kereta.wav",
+    "frame": 2560,
+    "durationFrames": 60,
+    "volume": 0.12,
+    "recipe": "station_bell",
+    "durationSec": 2.0,
+    "params": {
+     "seed": 215,
+     "distance": 0.85
+    }
+   },
+   {
+    "id": "balik_sketsa",
+    "src": "audio/sfx/eps02_balik_sketsa.wav",
+    "frame": 2626,
+    "durationFrames": 24,
+    "volume": 0.18,
+    "recipe": "page_flip",
+    "durationSec": 0.8,
+    "params": {
+     "seed": 216
+    }
+   },
+   {
+    "id": "riser_teriak",
+    "src": "audio/sfx/eps02_riser_teriak.wav",
+    "frame": 2660,
+    "durationFrames": 82,
+    "volume": 0.13,
+    "recipe": "tension_riser",
+    "durationSec": 2.73,
+    "params": {
+     "seed": 217
+    }
+   },
+   {
+    "id": "derau_putih",
+    "src": "audio/sfx/eps02_derau_putih.wav",
+    "frame": 2740,
+    "durationFrames": 66,
+    "volume": 0.24,
+    "recipe": "radio_static",
+    "durationSec": 2.2,
+    "params": {
+     "seed": 218
+    },
+    "fadeInFrames": 6,
+    "fadeOutFrames": 12
+   },
+   {
+    "id": "dial_padam",
+    "src": "audio/sfx/eps02_dial_padam.wav",
+    "frame": 2816,
+    "durationFrames": 30,
+    "volume": 0.1,
+    "recipe": "radio_static",
+    "durationSec": 1.0,
+    "params": {
+     "seed": 219
+    },
+    "fadeInFrames": 2,
+    "fadeOutFrames": 16
+   },
+   {
+    "id": "clock_2220",
+    "src": "audio/sfx/eps02_clock_2220.wav",
+    "frame": 2858,
+    "durationFrames": 54,
+    "volume": 0.1,
+    "recipe": "clock_tick",
+    "durationSec": 1.8,
+    "params": {
+     "seed": 220
+    }
+   },
+   {
+    "id": "pagi_burung",
+    "src": "audio/sfx/eps02_pagi_burung.wav",
+    "frame": 2920,
+    "durationFrames": 744,
+    "volume": 0.1,
+    "recipe": "morning_birds",
+    "durationSec": 24.8,
+    "params": {
+     "seed": 221
+    },
+    "fadeInFrames": 24,
+    "fadeOutFrames": 30
+   },
+   {
+    "id": "ponsel_nyala",
+    "src": "audio/sfx/eps02_ponsel_nyala.wav",
+    "frame": 3118,
+    "durationFrames": 30,
+    "volume": 0.18,
+    "recipe": "phone_wake",
+    "durationSec": 1.0,
+    "params": {
+     "seed": 222
+    }
+   },
+   {
+    "id": "gulir_berita",
+    "src": "audio/sfx/eps02_gulir_berita.wav",
+    "frame": 3282,
+    "durationFrames": 24,
+    "volume": 0.16,
+    "recipe": "page_flip",
+    "durationSec": 0.8,
+    "params": {
+     "seed": 223
+    }
+   },
+   {
+    "id": "impact_hilang",
+    "src": "audio/sfx/eps02_impact_hilang.wav",
+    "frame": 3560,
+    "durationFrames": 36,
+    "volume": 0.2,
+    "recipe": "sub_impact",
+    "durationSec": 1.2,
+    "params": {
+     "seed": 224
+    }
+   },
+   {
+    "id": "heartbeat_pita",
+    "src": "audio/sfx/eps02_heartbeat_pita.wav",
+    "frame": 3640,
+    "durationFrames": 240,
+    "volume": 0.12,
+    "recipe": "heartbeat",
+    "durationSec": 8.0,
+    "params": {
+     "seed": 225
+    },
+    "fadeInFrames": 12,
+    "fadeOutFrames": 40
+   },
+   {
+    "id": "chime_pita",
+    "src": "audio/sfx/eps02_chime_pita.wav",
+    "frame": 3708,
+    "durationFrames": 60,
+    "volume": 0.12,
+    "recipe": "chime",
+    "durationSec": 2.0,
+    "params": {
+     "seed": 226
+    }
+   },
+   {
+    "id": "radio_tune_malam",
+    "src": "audio/sfx/eps02_radio_tune_malam.wav",
+    "frame": 3908,
+    "durationFrames": 44,
+    "volume": 0.18,
+    "recipe": "radio_tune_on",
+    "durationSec": 1.47,
+    "params": {
+     "seed": 227
+    }
+   },
+   {
+    "id": "riser_ending",
+    "src": "audio/sfx/eps02_riser_ending.wav",
+    "frame": 3954,
+    "durationFrames": 62,
+    "volume": 0.11,
+    "recipe": "tension_riser",
+    "durationSec": 2.07,
+    "params": {
+     "seed": 228
+    }
+   },
+   {
+    "id": "impact_ending",
+    "src": "audio/sfx/eps02_impact_ending.wav",
+    "frame": 4022,
+    "durationFrames": 40,
+    "volume": 0.18,
+    "recipe": "sub_impact",
+    "durationSec": 1.33,
+    "params": {
+     "seed": 229
+    }
+   }
+  ],
+  "speech": [
+   [
+    3,
+    23
+   ],
+   [
+    50,
+    79
+   ],
+   [
+    105,
+    118
+   ],
+   [
+    147,
+    187
+   ],
+   [
+    215,
+    230
+   ],
+   [
+    259,
+    297
+   ],
+   [
+    324,
+    347
+   ],
+   [
+    372,
+    422
+   ],
+   [
+    444,
+    476
+   ],
+   [
+    495,
+    512
+   ],
+   [
+    536,
+    573
+   ],
+   [
+    597,
+    613
+   ],
+   [
+    633,
+    648
+   ],
+   [
+    669,
+    693
+   ],
+   [
+    716,
+    761
+   ],
+   [
+    782,
+    794
+   ],
+   [
+    815,
+    848
+   ],
+   [
+    871,
+    890
+   ],
+   [
+    913,
+    932
+   ],
+   [
+    955,
+    984
+   ],
+   [
+    1028,
+    1077
+   ],
+   [
+    1100,
+    1112
+   ],
+   [
+    1129,
+    1137
+   ],
+   [
+    1160,
+    1209
+   ],
+   [
+    1227,
+    1246
+   ],
+   [
+    1268,
+    1302
+   ],
+   [
+    1330,
+    1338
+   ],
+   [
+    1376,
+    1409
+   ],
+   [
+    1431,
+    1447
+   ],
+   [
+    1472,
+    1491
+   ],
+   [
+    1512,
+    1531
+   ],
+   [
+    1556,
+    1623
+   ],
+   [
+    1650,
+    1661
+   ],
+   [
+    1682,
+    1696
+   ],
+   [
+    1720,
+    1731
+   ],
+   [
+    1753,
+    1770
+   ],
+   [
+    1793,
+    1821
+   ],
+   [
+    1841,
+    1873
+   ],
+   [
+    1890,
+    1929
+   ],
+   [
+    1949,
+    1964
+   ],
+   [
+    1985,
+    2031
+   ],
+   [
+    2054,
+    2069
+   ],
+   [
+    2094,
+    2134
+   ],
+   [
+    2156,
+    2187
+   ],
+   [
+    2216,
+    2218
+   ],
+   [
+    2244,
+    2246
+   ],
+   [
+    2265,
+    2281
+   ],
+   [
+    2298,
+    2337
+   ],
+   [
+    2358,
+    2386
+   ],
+   [
+    2405,
+    2466
+   ],
+   [
+    2491,
+    2534
+   ],
+   [
+    2551,
+    2600
+   ],
+   [
+    2620,
+    2668
+   ],
+   [
+    2693,
+    2717
+   ],
+   [
+    2741,
+    2792
+   ],
+   [
+    2814,
+    2843
+   ],
+   [
+    2860,
+    2904
+   ],
+   [
+    2928,
+    2960
+   ],
+   [
+    2983,
+    2997
+   ],
+   [
+    3019,
+    3056
+   ],
+   [
+    3078,
+    3094
+   ],
+   [
+    3116,
+    3156
+   ],
+   [
+    3179,
+    3267
+   ],
+   [
+    3288,
+    3309
+   ],
+   [
+    3332,
+    3365
+   ],
+   [
+    3388,
+    3454
+   ],
+   [
+    3475,
+    3517
+   ],
+   [
+    3542,
+    3581
+   ],
+   [
+    3599,
+    3618
+   ],
+   [
+    3640,
+    3657
+   ],
+   [
+    3683,
+    3738
+   ],
+   [
+    3759,
+    3802
+   ],
+   [
+    3824,
+    3871
+   ],
+   [
+    3892,
+    3934
+   ],
+   [
+    3954,
+    3990
+   ],
+   [
+    4014,
+    4044
+   ]
+  ]
+ },
+ "shots": [
+  {
+   "id": "s01_hook_raka_jalur3",
+   "startFrame": 0,
+   "durationInFrames": 105,
+   "setId": "jembatan_stasiun",
+   "mood": "midnight_teal",
+   "camera": {
+    "framingPreset": "hero_waist_up",
+    "from": [
+     0,
+     1.42,
+     5.6
+    ],
+    "lookAt": [
+     0,
+     1.36,
+     -0.2
+    ],
+    "fov": 38,
+    "dollyPercent": 8.6
+   },
+   "characters": [
+    {
+     "id": "raka",
+     "x": 0,
+     "z": 0,
+     "facing": "front",
+     "expression": "sendu",
+     "outfit": "commute_2026",
+     "armPose": "hold_umbrella_radio",
+     "heldProp": "umbrella"
+    }
+   ],
+   "npcs": [],
+   "atmosphere": [
+    {
+     "type": "rain",
+     "intensity": 1.3
+    },
+    {
+     "type": "splashes",
+     "intensity": 0.9
+    }
+   ],
+   "setOptions": {
+    "era": "2026",
+    "hideSign": true
+   },
+   "subtitles": [
+    {
+     "text": "Dua tahun",
+     "startFrame": 3,
+     "endFrame": 37
+    },
+    {
+     "text": "yang kukira kenangan…",
+     "startFrame": 50,
+     "endFrame": 93
+    }
+   ]
+  },
+  {
+   "id": "s02_radio_belum_selesai",
+   "startFrame": 105,
+   "durationInFrames": 96,
+   "setId": "diegetic_insert",
+   "mood": "midnight_teal",
+   "camera": {
+    "framingPreset": "prop_insert_macro",
+    "from": [
+     0,
+     1.02,
+     4.05
+    ],
+    "lookAt": [
+     0,
+     1.02,
+     0
+    ],
+    "fov": 38,
+    "dollyPercent": 4
+   },
+   "characters": [],
+   "npcs": [],
+   "atmosphere": [],
+   "setOptions": {
+    "insertType": "portable_radio"
+   },
+   "subtitles": [
+    {
+     "text": "ternyata",
+     "startFrame": 0,
+     "endFrame": 27
+    },
+    {
+     "text": "tiga tahun yang",
+     "startFrame": 42,
+     "endFrame": 62,
+     "highlightWords": [
+      "tiga"
+     ]
+    },
+    {
+     "text": "belum selesai.",
+     "startFrame": 62,
+     "endFrame": 96,
+     "highlightWords": [
+      "belum"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s03_berdiri_di_jalur3",
+   "startFrame": 201,
+   "durationInFrames": 99,
+   "setId": "jembatan_stasiun",
+   "mood": "midnight_teal",
+   "camera": {
+    "framingPreset": "back_view",
+    "from": [
+     0,
+     1.5,
+     5.9
+    ],
+    "lookAt": [
+     0,
+     1.25,
+     -1.2
+    ],
+    "fov": 42,
+    "dollyPercent": 7.1
+   },
+   "characters": [
+    {
+     "id": "raka",
+     "x": 0.05,
+     "z": 0.1,
+     "facing": "back",
+     "expression": "sendu",
+     "outfit": "commute_2026",
+     "armPose": "hold_umbrella_radio",
+     "heldProp": "umbrella"
+    }
+   ],
+   "npcs": [],
+   "atmosphere": [
+    {
+     "type": "rain",
+     "intensity": 1.3
+    },
+    {
+     "type": "splashes",
+     "intensity": 0.9
+    }
+   ],
+   "setOptions": {
+    "era": "2026"
+   },
+   "subtitles": [
+    {
+     "text": "Malam itu,",
+     "startFrame": 14,
+     "endFrame": 43
+    },
+    {
+     "text": "aku masih berdiri",
+     "startFrame": 58,
+     "endFrame": 78
+    },
+    {
+     "text": "di Jalur Tiga.",
+     "startFrame": 78,
+     "endFrame": 99,
+     "highlightWords": [
+      "Jalur"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s04_hujan_belum_reda",
+   "startFrame": 300,
+   "durationInFrames": 62,
+   "setId": "jembatan_stasiun",
+   "mood": "midnight_teal",
+   "camera": {
+    "framingPreset": "high_angle_top",
+    "from": [
+     0.9,
+     3.9,
+     4.8
+    ],
+    "lookAt": [
+     0,
+     0.9,
+     -0.4
+    ],
+    "fov": 40,
+    "dollyPercent": 7.3
+   },
+   "characters": [
+    {
+     "id": "raka",
+     "x": 0,
+     "z": 0,
+     "facing": "front",
+     "expression": "sendu",
+     "outfit": "commute_2026",
+     "armPose": "hold_umbrella_radio",
+     "heldProp": "umbrella"
+    }
+   ],
+   "npcs": [],
+   "atmosphere": [
+    {
+     "type": "rain",
+     "intensity": 1.3
+    },
+    {
+     "type": "splashes",
+     "intensity": 0.9
+    }
+   ],
+   "setOptions": {
+    "era": "2026"
+   },
+   "subtitles": [
+    {
+     "text": "Hujan belum reda.",
+     "startFrame": 24,
+     "endFrame": 61,
+     "highlightWords": [
+      "belum"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s05_jam_2214",
+   "startFrame": 362,
+   "durationInFrames": 74,
+   "setId": "diegetic_insert",
+   "mood": "midnight_teal",
+   "camera": {
+    "framingPreset": "prop_insert_macro",
+    "from": [
+     0,
+     1.02,
+     4.05
+    ],
+    "lookAt": [
+     0,
+     1.02,
+     0
+    ],
+    "fov": 38,
+    "dollyPercent": 4
+   },
+   "characters": [],
+   "npcs": [],
+   "atmosphere": [],
+   "setOptions": {
+    "insertType": "station_clock",
+    "time": "22:14"
+   },
+   "subtitles": [
+    {
+     "text": "Pukul 22:14.",
+     "startFrame": 10,
+     "endFrame": 74,
+     "highlightWords": [
+      "22:14."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s06_bukti_belum_gila",
+   "startFrame": 436,
+   "durationInFrames": 88,
+   "setId": "jembatan_stasiun",
+   "mood": "midnight_teal",
+   "camera": {
+    "framingPreset": "close_up_chest",
+    "from": [
+     0,
+     1.4,
+     4.3
+    ],
+    "lookAt": [
+     0,
+     1.27,
+     0
+    ],
+    "fov": 38,
+    "dollyPercent": 9.3
+   },
+   "characters": [
+    {
+     "id": "raka",
+     "x": 0,
+     "z": 0,
+     "facing": "front",
+     "expression": "datar",
+     "outfit": "commute_2026",
+     "armPose": "hold_umbrella_radio",
+     "heldProp": "umbrella"
+    }
+   ],
+   "npcs": [],
+   "atmosphere": [
+    {
+     "type": "rain",
+     "intensity": 1.3
+    },
+    {
+     "type": "splashes",
+     "intensity": 0.9
+    }
+   ],
+   "setOptions": {
+    "era": "2026",
+    "hideSign": true
+   },
+   "subtitles": [
+    {
+     "text": "Aku mencoba",
+     "startFrame": 8,
+     "endFrame": 23
+    },
+    {
+     "text": "membuktikan",
+     "startFrame": 23,
+     "endFrame": 54
+    },
+    {
+     "text": "aku belum gila.",
+     "startFrame": 59,
+     "endFrame": 88,
+     "highlightWords": [
+      "belum",
+      "gila."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s07_langit_gelap",
+   "startFrame": 524,
+   "durationInFrames": 98,
+   "setId": "jembatan_stasiun",
+   "mood": "midnight_teal",
+   "camera": {
+    "framingPreset": "low_angle_power",
+    "from": [
+     0,
+     0.75,
+     4.9
+    ],
+    "lookAt": [
+     0,
+     2.1,
+     -0.8
+    ],
+    "fov": 46,
+    "dollyPercent": 4.8
+   },
+   "characters": [
+    {
+     "id": "raka",
+     "x": 0.3,
+     "z": 0,
+     "facing": "front",
+     "expression": "datar",
+     "outfit": "commute_2026",
+     "armPose": "hold_umbrella_radio",
+     "heldProp": "umbrella"
+    }
+   ],
+   "npcs": [],
+   "atmosphere": [
+    {
+     "type": "rain",
+     "intensity": 1.3
+    },
+    {
+     "type": "splashes",
+     "intensity": 0.9
+    }
+   ],
+   "setOptions": {
+    "era": "2026",
+    "openSky": true,
+    "hideSign": true
+   },
+   "subtitles": [
+    {
+     "text": "Kusebut langit di",
+     "startFrame": 12,
+     "endFrame": 36
+    },
+    {
+     "text": "atasku.",
+     "startFrame": 36,
+     "endFrame": 63
+    },
+    {
+     "text": "Gelap pekat.",
+     "startFrame": 73,
+     "endFrame": 98
+    }
+   ]
+  },
+  {
+   "id": "s08_kilas_naya_berbintang",
+   "startFrame": 622,
+   "durationInFrames": 83,
+   "setId": "jembatan_stasiun",
+   "mood": "golden_hour",
+   "camera": {
+    "framingPreset": "low_angle_power",
+    "from": [
+     0,
+     1.1,
+     5.6
+    ],
+    "lookAt": [
+     0,
+     1.95,
+     -0.6
+    ],
+    "fov": 42,
+    "dollyPercent": 6.2
+   },
+   "characters": [
+    {
+     "id": "naya",
+     "x": 0.25,
+     "z": 0,
+     "facing": "front",
+     "expression": "tertawa",
+     "outfit": "winter_2023"
+    }
+   ],
+   "npcs": [],
+   "atmosphere": [
+    {
+     "type": "dust_motes",
+     "intensity": 0.7
+    }
+   ],
+   "setOptions": {
+    "era": "2023",
+    "starry": true,
+    "openSky": true
+   },
+   "fx": {
+    "flashes": [
+     {
+      "frame": 0,
+      "durationFrames": 8,
+      "color": "#fff3d6",
+      "opacity": 0.85
+     }
+    ]
+   },
+   "subtitles": [
+    {
+     "text": "Kata Naya,",
+     "startFrame": 11,
+     "endFrame": 40
+    },
+    {
+     "text": "di sana berbintang.",
+     "startFrame": 47,
+     "endFrame": 83,
+     "highlightWords": [
+      "berbintang."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s09_papan_karatan",
+   "startFrame": 705,
+   "durationInFrames": 67,
+   "setId": "diegetic_insert",
+   "mood": "midnight_teal",
+   "camera": {
+    "framingPreset": "prop_insert_macro",
+    "from": [
+     0,
+     1.02,
+     4.05
+    ],
+    "lookAt": [
+     0,
+     1.02,
+     0
+    ],
+    "fov": 38,
+    "dollyPercent": 4
+   },
+   "characters": [],
+   "npcs": [],
+   "atmosphere": [],
+   "setOptions": {
+    "insertType": "sign_jalur3"
+   },
+   "subtitles": [
+    {
+     "text": "Kusebut papan besi",
+     "startFrame": 11,
+     "endFrame": 39
+    },
+    {
+     "text": "yang karatan.",
+     "startFrame": 39,
+     "endFrame": 67,
+     "highlightWords": [
+      "karatan."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s10_lampu_peron_terang",
+   "startFrame": 772,
+   "durationInFrames": 88,
+   "setId": "jembatan_stasiun",
+   "mood": "golden_hour",
+   "camera": {
+    "framingPreset": "full_body_establish",
+    "from": [
+     0.3,
+     1.55,
+     6.6
+    ],
+    "lookAt": [
+     0,
+     1.38,
+     -0.8
+    ],
+    "fov": 42,
+    "dollyPercent": 6.8
+   },
+   "characters": [
+    {
+     "id": "naya",
+     "x": -0.3,
+     "z": 0,
+     "facing": "front",
+     "expression": "senyum",
+     "outfit": "winter_2023"
+    }
+   ],
+   "npcs": [],
+   "atmosphere": [
+    {
+     "type": "dust_motes",
+     "intensity": 0.7
+    }
+   ],
+   "setOptions": {
+    "era": "2023",
+    "starry": true
+   },
+   "subtitles": [
+    {
+     "text": "Katanya,",
+     "startFrame": 10,
+     "endFrame": 36
+    },
+    {
+     "text": "lampu peron masih",
+     "startFrame": 43,
+     "endFrame": 67
+    },
+    {
+     "text": "terang.",
+     "startFrame": 67,
+     "endFrame": 88,
+     "highlightWords": [
+      "terang."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s11_split_tangga_pagar",
+   "startFrame": 860,
+   "durationInFrames": 86,
+   "setId": "jembatan_stasiun",
+   "mood": "golden_hour",
+   "camera": {
+    "from": [
+     0,
+     1.5,
+     5.9
+    ],
+    "lookAt": [
+     0,
+     1.25,
+     -1.2
+    ],
+    "fov": 42,
+    "dollyPercent": 7.1
+   },
+   "characters": [],
+   "npcs": [],
+   "atmosphere": [
+    {
+     "type": "dust_motes",
+     "intensity": 0.7
+    }
+   ],
+   "setOptions": {
+    "era": "2023",
+    "starry": true
+   },
+   "splitScreen": {
+    "orientation": "vertical",
+    "splitRatio": 0.5,
+    "dividerWidthPx": 5,
+    "dividerColor": "#f8cf4e",
+    "left": {
+     "setId": "jembatan_stasiun",
+     "mood": "golden_hour",
+     "labelColor": "#f8cf4e",
+     "camera": {
+      "from": [
+       0,
+       1.5,
+       5.9
+      ],
+      "lookAt": [
+       0,
+       1.25,
+       -1.2
+      ],
+      "fov": 42,
+      "dollyPercent": 7.1
+     },
+     "characters": [
+      {
+       "id": "naya",
+       "x": 0,
+       "z": 0,
+       "facing": "back",
+       "expression": "senyum",
+       "outfit": "winter_2023"
+      }
+     ],
+     "npcs": [],
+     "atmosphere": [
+      {
+       "type": "dust_motes",
+       "intensity": 0.7
+      }
+     ],
+     "setOptions": {
+      "era": "2023",
+      "starry": true
+     },
+     "label": "2023"
+    },
+    "right": {
+     "setId": "jembatan_stasiun",
+     "mood": "midnight_teal",
+     "camera": {
+      "from": [
+       0,
+       1.5,
+       5.9
+      ],
+      "lookAt": [
+       0,
+       1.25,
+       -1.2
+      ],
+      "fov": 42,
+      "dollyPercent": 7.1
+     },
+     "characters": [
+      {
+       "id": "raka",
+       "x": 0,
+       "z": 0,
+       "facing": "back",
+       "expression": "sendu",
+       "outfit": "commute_2026",
+       "armPose": "hold_umbrella_radio",
+       "heldProp": "umbrella"
+      }
+     ],
+     "npcs": [],
+     "atmosphere": [
+      {
+       "type": "rain",
+       "intensity": 1.3
+      },
+      {
+       "type": "splashes",
+       "intensity": 0.9
+      }
+     ],
+     "setOptions": {
+      "era": "2026"
+     },
+     "label": "2026"
+    }
+   },
+   "subtitles": [
+    {
+     "text": "Satu tangga,",
+     "startFrame": 11,
+     "endFrame": 44
+    },
+    {
+     "text": "satu pagar,",
+     "startFrame": 53,
+     "endFrame": 86,
+     "highlightWords": [
+      "satu"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s12_dua_waktu",
+   "startFrame": 946,
+   "durationInFrames": 60,
+   "setId": "jembatan_stasiun",
+   "mood": "midnight_teal",
+   "camera": {
+    "framingPreset": "frame_in_frame",
+    "from": [
+     0,
+     1.55,
+     6.2
+    ],
+    "lookAt": [
+     0,
+     1.3,
+     -0.4
+    ],
+    "fov": 40,
+    "dollyPercent": 6.1
+   },
+   "characters": [
+    {
+     "id": "raka",
+     "x": 0.42,
+     "z": 0.1,
+     "facing": "front",
+     "expression": "sendu",
+     "outfit": "commute_2026",
+     "armPose": "hold_umbrella_radio",
+     "heldProp": "umbrella"
+    },
+    {
+     "id": "naya",
+     "x": -0.48,
+     "z": -0.5,
+     "facing": "front",
+     "expression": "senyum",
+     "outfit": "winter_2023",
+     "ghost": "gold",
+     "opacity": 0.66
+    }
+   ],
+   "npcs": [],
+   "atmosphere": [
+    {
+     "type": "rain",
+     "intensity": 1.3
+    },
+    {
+     "type": "splashes",
+     "intensity": 0.9
+    }
+   ],
+   "setOptions": {
+    "era": "2026"
+   },
+   "subtitles": [
+    {
+     "text": "dua waktu berbeda.",
+     "startFrame": 9,
+     "endFrame": 52,
+     "highlightWords": [
+      "berbeda."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s13_naya_tertawa_derau",
+   "startFrame": 1006,
+   "durationInFrames": 84,
+   "setId": "jembatan_stasiun",
+   "mood": "golden_hour",
+   "camera": {
+    "framingPreset": "close_up_chest",
+    "from": [
+     0,
+     1.46,
+     4.25
+    ],
+    "lookAt": [
+     0,
+     1.42,
+     0
+    ],
+    "fov": 38,
+    "dollyPercent": 9.4
+   },
+   "characters": [
+    {
+     "id": "naya",
+     "x": 0,
+     "z": 0,
+     "facing": "front",
+     "expression": "tertawa",
+     "outfit": "winter_2023"
+    }
+   ],
+   "npcs": [],
+   "atmosphere": [
+    {
+     "type": "dust_motes",
+     "intensity": 0.7
+    }
+   ],
+   "setOptions": {
+    "era": "2023",
+    "starry": true
+   },
+   "fx": {
+    "radioRings": {
+     "startFrame": 4,
+     "color": "#ffd27a",
+     "x": 0.16,
+     "y": 0.34
+    },
+    "staticNoise": {
+     "startFrame": 30,
+     "opacity": 0.16
+    }
+   },
+   "subtitles": [
+    {
+     "text": "Naya tertawa kecil",
+     "startFrame": 22,
+     "endFrame": 52
+    },
+    {
+     "text": "di balik derau.",
+     "startFrame": 52,
+     "endFrame": 84,
+     "highlightWords": [
+      "derau."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s14_naya_mmm_raka",
+   "startFrame": 1090,
+   "durationInFrames": 60,
+   "setId": "jembatan_stasiun",
+   "mood": "golden_hour",
+   "camera": {
+    "framingPreset": "close_up_chest",
+    "from": [
+     0,
+     1.46,
+     4.25
+    ],
+    "lookAt": [
+     0,
+     1.42,
+     0
+    ],
+    "fov": 38,
+    "dollyPercent": 9.4
+   },
+   "characters": [
+    {
+     "id": "naya",
+     "x": 0.1,
+     "z": 0,
+     "facing": "front",
+     "expression": "senyum",
+     "outfit": "winter_2023",
+     "armPose": "hold_prop",
+     "heldProp": "motor_key",
+     "talkRanges": [
+      [
+       10,
+       49
+      ]
+     ]
+    }
+   ],
+   "npcs": [],
+   "atmosphere": [
+    {
+     "type": "dust_motes",
+     "intensity": 0.7
+    }
+   ],
+   "setOptions": {
+    "era": "2023",
+    "starry": true
+   },
+   "subtitles": [
+    {
+     "text": "Mmm…",
+     "startFrame": 10,
+     "endFrame": 36
+    },
+    {
+     "text": "Raka,",
+     "startFrame": 39,
+     "endFrame": 60,
+     "highlightWords": [
+      "Raka,"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s15_kunci_motor",
+   "startFrame": 1150,
+   "durationInFrames": 67,
+   "setId": "diegetic_insert",
+   "mood": "golden_hour",
+   "camera": {
+    "framingPreset": "prop_insert_macro",
+    "from": [
+     0,
+     1.02,
+     4.05
+    ],
+    "lookAt": [
+     0,
+     1.02,
+     0
+    ],
+    "fov": 38,
+    "dollyPercent": 4
+   },
+   "characters": [],
+   "npcs": [],
+   "atmosphere": [],
+   "setOptions": {
+    "insertType": "key_spin"
+   },
+   "subtitles": [
+    {
+     "text": "kamu masih suka",
+     "startFrame": 10,
+     "endFrame": 33
+    },
+    {
+     "text": "mainin kunci motor?",
+     "startFrame": 33,
+     "endFrame": 67,
+     "highlightWords": [
+      "kunci"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s16_raka_terdiam",
+   "startFrame": 1217,
+   "durationInFrames": 95,
+   "setId": "jembatan_stasiun",
+   "mood": "midnight_teal",
+   "camera": {
+    "framingPreset": "close_up_chest",
+    "from": [
+     0,
+     1.4,
+     4.7
+    ],
+    "lookAt": [
+     0,
+     1.27,
+     0
+    ],
+    "fov": 38,
+    "dollyPercent": 17.0
+   },
+   "characters": [
+    {
+     "id": "raka",
+     "x": 0,
+     "z": 0,
+     "facing": "front",
+     "expression": "kaget_tertahan",
+     "outfit": "commute_2026",
+     "armPose": "hold_umbrella_radio",
+     "heldProp": "umbrella"
+    }
+   ],
+   "npcs": [],
+   "atmosphere": [
+    {
+     "type": "rain",
+     "intensity": 1.3
+    },
+    {
+     "type": "splashes",
+     "intensity": 0.9
+    }
+   ],
+   "setOptions": {
+    "era": "2026",
+    "hideSign": true
+   },
+   "subtitles": [
+    {
+     "text": "Aku terdiam.",
+     "startFrame": 10,
+     "endFrame": 43
+    },
+    {
+     "text": "Lalu kuminta satu",
+     "startFrame": 51,
+     "endFrame": 73,
+     "highlightWords": [
+      "satu"
+     ]
+    },
+    {
+     "text": "hal aneh.",
+     "startFrame": 73,
+     "endFrame": 95,
+     "highlightWords": [
+      "aneh."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s17_naya_gores",
+   "startFrame": 1312,
+   "durationInFrames": 60,
+   "setId": "jembatan_stasiun",
+   "mood": "midnight_teal",
+   "camera": {
+    "framingPreset": "off_center_left",
+    "from": [
+     0,
+     1.4,
+     4.3
+    ],
+    "lookAt": [
+     0,
+     1.27,
+     0
+    ],
+    "fov": 38,
+    "dollyPercent": 9.3
+   },
+   "characters": [
+    {
+     "id": "raka",
+     "x": -0.3,
+     "z": 0,
+     "facing": "front",
+     "expression": "sendu",
+     "outfit": "commute_2026",
+     "talkRanges": [
+      [
+       18,
+       28
+      ]
+     ],
+     "armPose": "hold_umbrella_radio",
+     "heldProp": "umbrella"
+    }
+   ],
+   "npcs": [],
+   "atmosphere": [
+    {
+     "type": "rain",
+     "intensity": 1.3
+    },
+    {
+     "type": "splashes",
+     "intensity": 0.9
+    }
+   ],
+   "setOptions": {
+    "era": "2026",
+    "hideSign": true
+   },
+   "subtitles": [
+    {
+     "text": "Naya…",
+     "startFrame": 18,
+     "endFrame": 40
+    }
+   ]
+  },
+  {
+   "id": "s18_tiang_ketiga",
+   "startFrame": 1372,
+   "durationInFrames": 88,
+   "setId": "jembatan_stasiun",
+   "mood": "midnight_teal",
+   "camera": {
+    "framingPreset": "full_body_establish",
+    "from": [
+     -0.28,
+     1.5,
+     3.3
+    ],
+    "lookAt": [
+     -0.28,
+     0.92,
+     -2.34
+    ],
+    "fov": 40,
+    "dollyPercent": 14.2
+   },
+   "characters": [],
+   "npcs": [],
+   "atmosphere": [
+    {
+     "type": "rain",
+     "intensity": 1.3
+    },
+    {
+     "type": "splashes",
+     "intensity": 0.9
+    }
+   ],
+   "setOptions": {
+    "era": "2026",
+    "thirdPost": "plain",
+    "hideSign": true,
+    "glowFrame": 29
+   },
+   "subtitles": [
+    {
+     "text": "gores tiang pagar",
+     "startFrame": 4,
+     "endFrame": 29
+    },
+    {
+     "text": "ketiga.",
+     "startFrame": 29,
+     "endFrame": 51,
+     "highlightWords": [
+      "ketiga."
+     ]
+    },
+    {
+     "text": "Pakai kuncimu.",
+     "startFrame": 59,
+     "endFrame": 88,
+     "highlightWords": [
+      "kuncimu."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s19_naya_tunggu_sebentar",
+   "startFrame": 1460,
+   "durationInFrames": 84,
+   "setId": "jembatan_stasiun",
+   "mood": "golden_hour",
+   "camera": {
+    "framingPreset": "off_center_right",
+    "from": [
+     0.15,
+     1.4,
+     3.1
+    ],
+    "lookAt": [
+     0.25,
+     1.15,
+     -2.0
+    ],
+    "fov": 40,
+    "dollyPercent": 7.9
+   },
+   "characters": [
+    {
+     "id": "naya",
+     "x": 0.82,
+     "z": -1.55,
+     "facing": "front",
+     "expression": "tertawa",
+     "outfit": "winter_2023",
+     "armPose": "hold_prop",
+     "heldProp": "motor_key",
+     "talkRanges": [
+      [
+       12,
+       73
+      ]
+     ],
+     "expressionKeyframes": [
+      {
+       "frame": 0,
+       "expression": "tertawa"
+      },
+      {
+       "frame": 46,
+       "expression": "senyum"
+      }
+     ]
+    }
+   ],
+   "npcs": [],
+   "atmosphere": [
+    {
+     "type": "dust_motes",
+     "intensity": 0.7
+    }
+   ],
+   "setOptions": {
+    "era": "2023",
+    "starry": true,
+    "thirdPost": "plain",
+    "hideSign": true
+   },
+   "subtitles": [
+    {
+     "text": "Aneh banget.",
+     "startFrame": 12,
+     "endFrame": 45,
+     "highlightWords": [
+      "Aneh"
+     ]
+    },
+    {
+     "text": "Tunggu sebentar,",
+     "startFrame": 52,
+     "endFrame": 68
+    },
+    {
+     "text": "ya.",
+     "startFrame": 68,
+     "endFrame": 84
+    }
+   ]
+  },
+  {
+   "id": "s20_radio_goresan_tipis",
+   "startFrame": 1544,
+   "durationInFrames": 92,
+   "setId": "diegetic_insert",
+   "mood": "midnight_teal",
+   "camera": {
+    "framingPreset": "prop_insert_macro",
+    "from": [
+     0,
+     1.02,
+     4.05
+    ],
+    "lookAt": [
+     0,
+     1.02,
+     0
+    ],
+    "fov": 38,
+    "dollyPercent": 4
+   },
+   "characters": [],
+   "npcs": [],
+   "atmosphere": [],
+   "setOptions": {
+    "insertType": "portable_radio"
+   },
+   "fx": {
+    "staticNoise": {
+     "startFrame": 4,
+     "opacity": 0.1
+    }
+   },
+   "subtitles": [
+    {
+     "text": "Bunyi logam tergores",
+     "startFrame": 12,
+     "endFrame": 42,
+     "highlightWords": [
+      "tergores"
+     ]
+    },
+    {
+     "text": "terdengar tipis lewat",
+     "startFrame": 42,
+     "endFrame": 71
+    },
+    {
+     "text": "radio.",
+     "startFrame": 71,
+     "endFrame": 92
+    }
+   ]
+  },
+  {
+   "id": "s21_gores_2023",
+   "startFrame": 1636,
+   "durationInFrames": 106,
+   "setId": "diegetic_insert",
+   "mood": "golden_hour",
+   "camera": {
+    "framingPreset": "prop_insert_macro",
+    "from": [
+     0,
+     1.02,
+     4.05
+    ],
+    "lookAt": [
+     0,
+     1.02,
+     0
+    ],
+    "fov": 38,
+    "dollyPercent": 4
+   },
+   "characters": [],
+   "npcs": [],
+   "atmosphere": [],
+   "setOptions": {
+    "insertType": "fence_post",
+    "era": "2023",
+    "zoom": false,
+    "drawAt": [
+     14,
+     46,
+     84
+    ]
+   },
+   "subtitles": [
+    {
+     "text": "Sekali.",
+     "startFrame": 14,
+     "endFrame": 39,
+     "highlightWords": [
+      "Sekali."
+     ]
+    },
+    {
+     "text": "Dua kali.",
+     "startFrame": 46,
+     "endFrame": 74
+    },
+    {
+     "text": "Pelan.",
+     "startFrame": 84,
+     "endFrame": 106,
+     "highlightWords": [
+      "Pelan."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s22_tidak_ada_siapa",
+   "startFrame": 1742,
+   "durationInFrames": 90,
+   "setId": "jembatan_stasiun",
+   "mood": "midnight_teal",
+   "camera": {
+    "framingPreset": "back_view",
+    "from": [
+     0.05,
+     1.65,
+     5.7
+    ],
+    "lookAt": [
+     0.02,
+     1.0,
+     -1.8
+    ],
+    "fov": 42,
+    "dollyPercent": 6.7
+   },
+   "characters": [
+    {
+     "id": "raka",
+     "x": -0.4,
+     "z": -0.3,
+     "facing": "back",
+     "expression": "sendu",
+     "outfit": "commute_2026",
+     "armPose": "hold_umbrella_radio",
+     "heldProp": "umbrella"
+    }
+   ],
+   "npcs": [],
+   "atmosphere": [
+    {
+     "type": "rain",
+     "intensity": 1.3
+    },
+    {
+     "type": "splashes",
+     "intensity": 0.9
+    }
+   ],
+   "setOptions": {
+    "era": "2026",
+    "thirdPost": "plain",
+    "hideSign": true
+   },
+   "subtitles": [
+    {
+     "text": "Di depanku,",
+     "startFrame": 11,
+     "endFrame": 42
+    },
+    {
+     "text": "tidak ada siapa-siapa.",
+     "startFrame": 51,
+     "endFrame": 90,
+     "highlightWords": [
+      "siapa-siapa."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s23_meraba_cat",
+   "startFrame": 1832,
+   "durationInFrames": 108,
+   "setId": "jembatan_stasiun",
+   "mood": "midnight_teal",
+   "camera": {
+    "framingPreset": "back_view",
+    "from": [
+     0.55,
+     1.5,
+     2.3
+    ],
+    "lookAt": [
+     0.08,
+     0.98,
+     -2.2
+    ],
+    "fov": 38,
+    "dollyPercent": 16.0
+   },
+   "characters": [
+    {
+     "id": "raka",
+     "x": -0.22,
+     "z": -2.06,
+     "facing": "back",
+     "expression": "datar",
+     "outfit": "commute_2026",
+     "armPose": "hand_reach",
+     "heldProp": "none"
+    }
+   ],
+   "npcs": [],
+   "atmosphere": [
+    {
+     "type": "rain",
+     "intensity": 1.3
+    },
+    {
+     "type": "splashes",
+     "intensity": 0.9
+    }
+   ],
+   "setOptions": {
+    "era": "2026",
+    "thirdPost": "scratched",
+    "hideSign": true
+   },
+   "subtitles": [
+    {
+     "text": "Tanganku meraba cat",
+     "startFrame": 9,
+     "endFrame": 55
+    },
+    {
+     "text": "yang mengelupas di",
+     "startFrame": 58,
+     "endFrame": 81
+    },
+    {
+     "text": "balik tiang.",
+     "startFrame": 81,
+     "endFrame": 108
+    }
+   ]
+  },
+  {
+   "id": "s24_jari_menyentuh",
+   "startFrame": 1940,
+   "durationInFrames": 102,
+   "setId": "diegetic_insert",
+   "mood": "midnight_teal",
+   "camera": {
+    "framingPreset": "prop_insert_macro",
+    "from": [
+     0,
+     1.02,
+     4.05
+    ],
+    "lookAt": [
+     0,
+     1.02,
+     0
+    ],
+    "fov": 38,
+    "dollyPercent": 4,
+    "shake": [
+     {
+      "frame": 58,
+      "durationFrames": 14,
+      "strength": 0.028
+     }
+    ]
+   },
+   "characters": [],
+   "npcs": [],
+   "atmosphere": [],
+   "setOptions": {
+    "insertType": "fence_post",
+    "era": "2026",
+    "zoom": false,
+    "handFrame": 34
+   },
+   "subtitles": [
+    {
+     "text": "Tiba-tiba,",
+     "startFrame": 9,
+     "endFrame": 38
+    },
+    {
+     "text": "jariku menyentuh guratan",
+     "startFrame": 45,
+     "endFrame": 80,
+     "highlightWords": [
+      "guratan"
+     ]
+    },
+    {
+     "text": "kasar.",
+     "startFrame": 80,
+     "endFrame": 102
+    }
+   ]
+  },
+  {
+   "id": "s25_berkarat_menunggu",
+   "startFrame": 2042,
+   "durationInFrames": 98,
+   "setId": "jembatan_stasiun",
+   "mood": "midnight_teal",
+   "camera": {
+    "framingPreset": "close_up_chest",
+    "from": [
+     0,
+     1.45,
+     3.9
+    ],
+    "lookAt": [
+     0,
+     1.34,
+     0
+    ],
+    "fov": 38,
+    "dollyPercent": 12.8
+   },
+   "characters": [
+    {
+     "id": "raka",
+     "x": 0,
+     "z": 0,
+     "facing": "front",
+     "expression": "kaget_tertahan",
+     "outfit": "commute_2026",
+     "armPose": "hands_down",
+     "heldProp": "none",
+     "expressionKeyframes": [
+      {
+       "frame": 0,
+       "expression": "kaget_tertahan"
+      },
+      {
+       "frame": 52,
+       "expression": "sendu"
+      }
+     ]
+    }
+   ],
+   "npcs": [],
+   "atmosphere": [
+    {
+     "type": "rain",
+     "intensity": 1.3
+    },
+    {
+     "type": "splashes",
+     "intensity": 0.9
+    }
+   ],
+   "setOptions": {
+    "era": "2026",
+    "hideSign": true
+   },
+   "subtitles": [
+    {
+     "text": "Berkarat.",
+     "startFrame": 12,
+     "endFrame": 41,
+     "highlightWords": [
+      "Berkarat."
+     ]
+    },
+    {
+     "text": "Seperti sudah lama",
+     "startFrame": 52,
+     "endFrame": 78
+    },
+    {
+     "text": "menungguku.",
+     "startFrame": 78,
+     "endFrame": 98,
+     "highlightWords": [
+      "menungguku."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s26_tiga_tanda",
+   "startFrame": 2140,
+   "durationInFrames": 66,
+   "setId": "diegetic_insert",
+   "mood": "midnight_teal",
+   "camera": {
+    "framingPreset": "prop_insert_macro",
+    "from": [
+     0,
+     1.02,
+     4.05
+    ],
+    "lookAt": [
+     0,
+     1.02,
+     0
+    ],
+    "fov": 38,
+    "dollyPercent": 4
+   },
+   "characters": [],
+   "npcs": [],
+   "atmosphere": [],
+   "setOptions": {
+    "insertType": "fence_post",
+    "era": "2026",
+    "zoom": false
+   },
+   "subtitles": [
+    {
+     "text": "Tiga tanda kecil.",
+     "startFrame": 16,
+     "endFrame": 61
+    }
+   ]
+  },
+  {
+   "id": "s27_guratan_n_r_23",
+   "startFrame": 2206,
+   "durationInFrames": 86,
+   "setId": "diegetic_insert",
+   "mood": "midnight_teal",
+   "camera": {
+    "framingPreset": "prop_insert_macro",
+    "from": [
+     0,
+     1.02,
+     4.05
+    ],
+    "lookAt": [
+     0,
+     1.02,
+     0
+    ],
+    "fov": 38,
+    "dollyPercent": 4
+   },
+   "characters": [],
+   "npcs": [],
+   "atmosphere": [],
+   "setOptions": {
+    "insertType": "fence_post",
+    "era": "2026",
+    "zoom": true,
+    "litAt": [
+     10,
+     38,
+     59
+    ]
+   },
+   "subtitles": [
+    {
+     "text": "N,",
+     "startFrame": 10,
+     "endFrame": 26,
+     "highlightWords": [
+      "N,"
+     ]
+    },
+    {
+     "text": "R,",
+     "startFrame": 38,
+     "endFrame": 54,
+     "highlightWords": [
+      "R,"
+     ]
+    },
+    {
+     "text": "23.",
+     "startFrame": 59,
+     "endFrame": 86,
+     "highlightWords": [
+      "23."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s28_dada_sesak",
+   "startFrame": 2292,
+   "durationInFrames": 104,
+   "setId": "jembatan_stasiun",
+   "mood": "midnight_teal",
+   "camera": {
+    "framingPreset": "close_up_chest",
+    "from": [
+     0,
+     1.4,
+     4.4
+    ],
+    "lookAt": [
+     0,
+     1.28,
+     0
+    ],
+    "fov": 38,
+    "dollyPercent": 15.9
+   },
+   "characters": [
+    {
+     "id": "raka",
+     "x": 0,
+     "z": 0,
+     "facing": "front",
+     "expression": "sendu",
+     "outfit": "commute_2026",
+     "tearStartFrame": 44,
+     "armPose": "hold_umbrella_radio",
+     "heldProp": "umbrella"
+    }
+   ],
+   "npcs": [],
+   "atmosphere": [
+    {
+     "type": "rain",
+     "intensity": 1.3
+    },
+    {
+     "type": "splashes",
+     "intensity": 0.9
+    }
+   ],
+   "setOptions": {
+    "era": "2026",
+    "hideSign": true
+   },
+   "subtitles": [
+    {
+     "text": "Yang paling membuat",
+     "startFrame": 6,
+     "endFrame": 24
+    },
+    {
+     "text": "dadaku sesak",
+     "startFrame": 24,
+     "endFrame": 59,
+     "highlightWords": [
+      "sesak"
+     ]
+    },
+    {
+     "text": "bukan keajaiban itu.",
+     "startFrame": 66,
+     "endFrame": 104
+    }
+   ]
+  },
+  {
+   "id": "s29_jarak_tiga_tahun",
+   "startFrame": 2396,
+   "durationInFrames": 82,
+   "setId": "jembatan_stasiun",
+   "mood": "golden_hour",
+   "camera": {
+    "from": [
+     0,
+     1.46,
+     4.25
+    ],
+    "lookAt": [
+     0,
+     1.42,
+     0
+    ],
+    "fov": 38,
+    "dollyPercent": 9.4
+   },
+   "characters": [],
+   "npcs": [],
+   "atmosphere": [
+    {
+     "type": "dust_motes",
+     "intensity": 0.7
+    }
+   ],
+   "setOptions": {
+    "era": "2023",
+    "starry": true
+   },
+   "splitScreen": {
+    "orientation": "vertical",
+    "splitRatio": 0.5,
+    "dividerWidthPx": 5,
+    "dividerColor": "#f8cf4e",
+    "left": {
+     "setId": "jembatan_stasiun",
+     "mood": "golden_hour",
+     "camera": {
+      "from": [
+       0,
+       1.46,
+       4.6
+      ],
+      "lookAt": [
+       0,
+       1.4,
+       0
+      ],
+      "fov": 38,
+      "dollyPercent": 6.5
+     },
+     "characters": [
+      {
+       "id": "naya",
+       "x": 0,
+       "z": 0,
+       "facing": "front",
+       "expression": "senyum",
+       "outfit": "winter_2023"
+      }
+     ],
+     "npcs": [],
+     "atmosphere": [
+      {
+       "type": "dust_motes",
+       "intensity": 0.7
+      }
+     ],
+     "setOptions": {
+      "era": "2023",
+      "starry": true
+     },
+     "label": "2023"
+    },
+    "right": {
+     "setId": "jembatan_stasiun",
+     "mood": "midnight_teal",
+     "camera": {
+      "from": [
+       0,
+       1.46,
+       4.6
+      ],
+      "lookAt": [
+       0,
+       1.4,
+       0
+      ],
+      "fov": 38,
+      "dollyPercent": 6.5
+     },
+     "characters": [
+      {
+       "id": "raka",
+       "x": 0,
+       "z": 0,
+       "facing": "front",
+       "expression": "sendu",
+       "outfit": "commute_2026",
+       "armPose": "hold_umbrella_radio",
+       "heldProp": "umbrella"
+      }
+     ],
+     "npcs": [],
+     "atmosphere": [
+      {
+       "type": "rain",
+       "intensity": 1.3
+      },
+      {
+       "type": "splashes",
+       "intensity": 0.9
+      }
+     ],
+     "setOptions": {
+      "era": "2026"
+     },
+     "label": "2026"
+    }
+   },
+   "subtitles": [
+    {
+     "text": "Tapi jarak tiga",
+     "startFrame": 9,
+     "endFrame": 30,
+     "highlightWords": [
+      "tiga"
+     ]
+    },
+    {
+     "text": "tahun yang tidak",
+     "startFrame": 30,
+     "endFrame": 48
+    },
+    {
+     "text": "bisa kulewati.",
+     "startFrame": 48,
+     "endFrame": 82
+    }
+   ]
+  },
+  {
+   "id": "s30_teh_hangat",
+   "startFrame": 2478,
+   "durationInFrames": 64,
+   "setId": "diegetic_insert",
+   "mood": "golden_hour",
+   "camera": {
+    "framingPreset": "prop_insert_macro",
+    "from": [
+     0,
+     1.02,
+     4.05
+    ],
+    "lookAt": [
+     0,
+     1.02,
+     0
+    ],
+    "fov": 38,
+    "dollyPercent": 4
+   },
+   "characters": [],
+   "npcs": [],
+   "atmosphere": [],
+   "setOptions": {
+    "insertType": "teacup_steam"
+   },
+   "subtitles": [
+    {
+     "text": "Dia bercerita",
+     "startFrame": 13,
+     "endFrame": 32
+    },
+    {
+     "text": "tentang teh hangat.",
+     "startFrame": 32,
+     "endFrame": 64,
+     "highlightWords": [
+      "teh"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s31_kereta_terakhir",
+   "startFrame": 2542,
+   "durationInFrames": 68,
+   "setId": "diegetic_insert",
+   "mood": "golden_hour",
+   "camera": {
+    "framingPreset": "prop_insert_macro",
+    "from": [
+     0,
+     1.02,
+     4.05
+    ],
+    "lookAt": [
+     0,
+     1.02,
+     0
+    ],
+    "fov": 38,
+    "dollyPercent": 4
+   },
+   "characters": [],
+   "npcs": [],
+   "atmosphere": [],
+   "setOptions": {
+    "insertType": "ticket_2023"
+   },
+   "subtitles": [
+    {
+     "text": "Tentang kereta",
+     "startFrame": 9,
+     "endFrame": 27
+    },
+    {
+     "text": "terakhir malam besok.",
+     "startFrame": 27,
+     "endFrame": 68,
+     "highlightWords": [
+      "terakhir"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s32_rencana_akhir_tahun",
+   "startFrame": 2610,
+   "durationInFrames": 66,
+   "setId": "jembatan_stasiun",
+   "mood": "golden_hour",
+   "camera": {
+    "framingPreset": "close_up_chest",
+    "from": [
+     0,
+     1.46,
+     4.25
+    ],
+    "lookAt": [
+     0,
+     1.42,
+     0
+    ],
+    "fov": 38,
+    "dollyPercent": 9.4
+   },
+   "characters": [
+    {
+     "id": "naya",
+     "x": -0.15,
+     "z": 0,
+     "facing": "front",
+     "expression": "merem_tenang",
+     "outfit": "winter_2023",
+     "armPose": "hold_prop",
+     "heldProp": "sketchbook",
+     "expressionKeyframes": [
+      {
+       "frame": 0,
+       "expression": "merem_tenang"
+      },
+      {
+       "frame": 34,
+       "expression": "senyum"
+      }
+     ]
+    }
+   ],
+   "npcs": [],
+   "atmosphere": [
+    {
+     "type": "dust_motes",
+     "intensity": 0.7
+    }
+   ],
+   "setOptions": {
+    "era": "2023",
+    "starry": true
+   },
+   "subtitles": [
+    {
+     "text": "Tentang rencana",
+     "startFrame": 10,
+     "endFrame": 28
+    },
+    {
+     "text": "kecilnya di akhir",
+     "startFrame": 28,
+     "endFrame": 51
+    },
+    {
+     "text": "tahun.",
+     "startFrame": 51,
+     "endFrame": 66
+    }
+   ]
+  },
+  {
+   "id": "s33_ingin_berteriak",
+   "startFrame": 2676,
+   "durationInFrames": 60,
+   "setId": "jembatan_stasiun",
+   "mood": "midnight_teal",
+   "camera": {
+    "framingPreset": "close_up_chest",
+    "from": [
+     0,
+     1.4,
+     4.3
+    ],
+    "lookAt": [
+     0,
+     1.27,
+     0
+    ],
+    "fov": 38,
+    "dollyPercent": 9.3,
+    "shake": [
+     {
+      "frame": 18,
+      "durationFrames": 34,
+      "strength": 0.028
+     }
+    ]
+   },
+   "characters": [
+    {
+     "id": "raka",
+     "x": 0,
+     "z": 0,
+     "facing": "front",
+     "expression": "kaget",
+     "outfit": "commute_2026",
+     "talkRanges": [
+      [
+       17,
+       43
+      ]
+     ],
+     "armPose": "hold_umbrella_radio",
+     "heldProp": "umbrella"
+    }
+   ],
+   "npcs": [],
+   "atmosphere": [
+    {
+     "type": "rain",
+     "intensity": 1.3
+    },
+    {
+     "type": "splashes",
+     "intensity": 0.9
+    }
+   ],
+   "setOptions": {
+    "era": "2026",
+    "hideSign": true
+   },
+   "subtitles": [
+    {
+     "text": "Aku ingin berteriak.",
+     "startFrame": 17,
+     "endFrame": 55,
+     "highlightWords": [
+      "berteriak."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s34_derau_menelan",
+   "startFrame": 2736,
+   "durationInFrames": 62,
+   "setId": "jembatan_stasiun",
+   "mood": "golden_hour",
+   "camera": {
+    "framingPreset": "close_up_chest",
+    "from": [
+     0,
+     1.46,
+     4.25
+    ],
+    "lookAt": [
+     0,
+     1.42,
+     0
+    ],
+    "fov": 38,
+    "dollyPercent": 9.4
+   },
+   "characters": [
+    {
+     "id": "naya",
+     "x": 0,
+     "z": 0,
+     "facing": "front",
+     "expression": "senyum",
+     "outfit": "winter_2023",
+     "talkRanges": [
+      [
+       0,
+       30
+      ]
+     ]
+    }
+   ],
+   "npcs": [],
+   "atmosphere": [
+    {
+     "type": "dust_motes",
+     "intensity": 0.7
+    }
+   ],
+   "setOptions": {
+    "era": "2023",
+    "starry": true
+   },
+   "fx": {
+    "staticNoise": {
+     "startFrame": 4,
+     "opacity": 0.92
+    }
+   },
+   "subtitles": [
+    {
+     "text": "Tapi derau putih",
+     "startFrame": 5,
+     "endFrame": 28,
+     "highlightWords": [
+      "putih"
+     ]
+    },
+    {
+     "text": "menelan suaranya.",
+     "startFrame": 28,
+     "endFrame": 62
+    }
+   ]
+  },
+  {
+   "id": "s35_dial_meredup",
+   "startFrame": 2798,
+   "durationInFrames": 60,
+   "setId": "diegetic_insert",
+   "mood": "midnight_teal",
+   "camera": {
+    "framingPreset": "prop_insert_macro",
+    "from": [
+     0,
+     1.02,
+     4.05
+    ],
+    "lookAt": [
+     0,
+     1.02,
+     0
+    ],
+    "fov": 38,
+    "dollyPercent": 4
+   },
+   "characters": [],
+   "npcs": [],
+   "atmosphere": [],
+   "setOptions": {
+    "insertType": "portable_radio",
+    "rings": false,
+    "dimFrame": 14
+   },
+   "subtitles": [
+    {
+     "text": "Lampu dial meredup.",
+     "startFrame": 16,
+     "endFrame": 59,
+     "highlightWords": [
+      "meredup."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s36_jam_2220",
+   "startFrame": 2858,
+   "durationInFrames": 60,
+   "setId": "diegetic_insert",
+   "mood": "midnight_teal",
+   "camera": {
+    "framingPreset": "prop_insert_macro",
+    "from": [
+     0,
+     1.02,
+     4.05
+    ],
+    "lookAt": [
+     0,
+     1.02,
+     0
+    ],
+    "fov": 38,
+    "dollyPercent": 4
+   },
+   "characters": [],
+   "npcs": [],
+   "atmosphere": [],
+   "setOptions": {
+    "insertType": "station_clock",
+    "time": "22:20",
+    "dimFrame": 26
+   },
+   "fx": {
+    "fadeOutFrames": 10
+   },
+   "subtitles": [
+    {
+     "text": "Pukul 22:20.",
+     "startFrame": 2,
+     "endFrame": 60,
+     "highlightWords": [
+      "22:20."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s37_pagi_tidak_tidur",
+   "startFrame": 2918,
+   "durationInFrames": 60,
+   "setId": "kamar_raka",
+   "mood": "golden_hour",
+   "camera": {
+    "framingPreset": "close_up_chest",
+    "from": [
+     0,
+     1.46,
+     4.25
+    ],
+    "lookAt": [
+     0,
+     1.42,
+     0
+    ],
+    "fov": 38,
+    "dollyPercent": 9.4
+   },
+   "characters": [
+    {
+     "id": "raka",
+     "x": 0,
+     "z": 0,
+     "facing": "front",
+     "expression": "datar",
+     "outfit": "morning_2026",
+     "armPose": "hands_down"
+    }
+   ],
+   "npcs": [],
+   "atmosphere": [
+    {
+     "type": "dust_motes",
+     "intensity": 0.8
+    }
+   ],
+   "setOptions": {
+    "morning": true,
+    "radioOn": false
+   },
+   "fx": {
+    "fadeInFrames": 14
+   },
+   "subtitles": [
+    {
+     "text": "Semalam aku tidak",
+     "startFrame": 10,
+     "endFrame": 32
+    },
+    {
+     "text": "tidur.",
+     "startFrame": 32,
+     "endFrame": 56
+    }
+   ]
+  },
+  {
+   "id": "s38_hujan_berhenti",
+   "startFrame": 2978,
+   "durationInFrames": 88,
+   "setId": "kamar_raka",
+   "mood": "golden_hour",
+   "camera": {
+    "framingPreset": "back_view",
+    "from": [
+     -0.2,
+     1.6,
+     4.9
+    ],
+    "lookAt": [
+     -0.3,
+     1.45,
+     -2.0
+    ],
+    "fov": 40,
+    "dollyPercent": 8.7
+   },
+   "characters": [
+    {
+     "id": "raka",
+     "x": -0.45,
+     "z": -0.6,
+     "facing": "back",
+     "expression": "datar",
+     "outfit": "morning_2026",
+     "armPose": "hands_down"
+    }
+   ],
+   "npcs": [],
+   "atmosphere": [
+    {
+     "type": "dust_motes",
+     "intensity": 0.8
+    }
+   ],
+   "setOptions": {
+    "morning": true,
+    "radioOn": false
+   },
+   "subtitles": [
+    {
+     "text": "Pagi ini,",
+     "startFrame": 5,
+     "endFrame": 33
+    },
+    {
+     "text": "hujan kota akhirnya",
+     "startFrame": 41,
+     "endFrame": 68
+    },
+    {
+     "text": "berhenti.",
+     "startFrame": 68,
+     "endFrame": 88,
+     "highlightWords": [
+      "berhenti."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s39_buka_ponsel",
+   "startFrame": 3066,
+   "durationInFrames": 102,
+   "setId": "kamar_raka",
+   "mood": "golden_hour",
+   "camera": {
+    "framingPreset": "slow_push_in_crop",
+    "from": [
+     0,
+     1.5,
+     5.2
+    ],
+    "lookAt": [
+     0,
+     1.3,
+     -0.2
+    ],
+    "fov": 38,
+    "dollyPercent": 11.1
+   },
+   "characters": [
+    {
+     "id": "raka",
+     "x": 0,
+     "z": 0,
+     "facing": "front",
+     "expression": "datar",
+     "outfit": "morning_2026",
+     "armPose": "hold_prop",
+     "heldProp": "phone",
+     "expressionKeyframes": [
+      {
+       "frame": 66,
+       "expression": "datar",
+       "motionStyle": "tremble"
+      }
+     ]
+    }
+   ],
+   "npcs": [],
+   "atmosphere": [
+    {
+     "type": "dust_motes",
+     "intensity": 0.8
+    }
+   ],
+   "setOptions": {
+    "morning": true,
+    "radioOn": false
+   },
+   "subtitles": [
+    {
+     "text": "Di kamar,",
+     "startFrame": 12,
+     "endFrame": 42
+    },
+    {
+     "text": "kubuka ponsel dengan",
+     "startFrame": 50,
+     "endFrame": 75
+    },
+    {
+     "text": "tangan kaku.",
+     "startFrame": 75,
+     "endFrame": 102
+    }
+   ]
+  },
+  {
+   "id": "s40_cari_alasan",
+   "startFrame": 3168,
+   "durationInFrames": 110,
+   "setId": "diegetic_insert",
+   "mood": "golden_hour",
+   "camera": {
+    "framingPreset": "prop_insert_macro",
+    "from": [
+     0,
+     1.02,
+     4.05
+    ],
+    "lookAt": [
+     0,
+     1.02,
+     0
+    ],
+    "fov": 38,
+    "dollyPercent": 4
+   },
+   "characters": [],
+   "npcs": [],
+   "atmosphere": [],
+   "setOptions": {
+    "insertType": "phone_news",
+    "mode": "search"
+   },
+   "subtitles": [
+    {
+     "text": "Kucari alasan kenapa",
+     "startFrame": 11,
+     "endFrame": 59
+    },
+    {
+     "text": "Jalur Tiga ditutup",
+     "startFrame": 59,
+     "endFrame": 86,
+     "highlightWords": [
+      "Jalur"
+     ]
+    },
+    {
+     "text": "permanen.",
+     "startFrame": 86,
+     "endFrame": 110,
+     "highlightWords": [
+      "permanen."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s41_berita_lama",
+   "startFrame": 3278,
+   "durationInFrames": 98,
+   "setId": "diegetic_insert",
+   "mood": "golden_hour",
+   "camera": {
+    "framingPreset": "prop_insert_macro",
+    "from": [
+     0,
+     1.02,
+     4.05
+    ],
+    "lookAt": [
+     0,
+     1.02,
+     0
+    ],
+    "fov": 38,
+    "dollyPercent": 4
+   },
+   "characters": [],
+   "npcs": [],
+   "atmosphere": [],
+   "setOptions": {
+    "insertType": "phone_news",
+    "mode": "list",
+    "stopFrame": 34
+   },
+   "subtitles": [
+    {
+     "text": "Layarku berhenti",
+     "startFrame": 10,
+     "endFrame": 45
+    },
+    {
+     "text": "pada satu berita",
+     "startFrame": 54,
+     "endFrame": 80,
+     "highlightWords": [
+      "satu"
+     ]
+    },
+    {
+     "text": "lama.",
+     "startFrame": 80,
+     "endFrame": 98
+    }
+   ]
+  },
+  {
+   "id": "s42_tanggal_26_des",
+   "startFrame": 3376,
+   "durationInFrames": 82,
+   "setId": "diegetic_insert",
+   "mood": "golden_hour",
+   "camera": {
+    "framingPreset": "prop_insert_macro",
+    "from": [
+     0,
+     1.02,
+     4.05
+    ],
+    "lookAt": [
+     0,
+     1.02,
+     0
+    ],
+    "fov": 38,
+    "dollyPercent": 4
+   },
+   "characters": [],
+   "npcs": [],
+   "atmosphere": [],
+   "setOptions": {
+    "insertType": "phone_news",
+    "mode": "article",
+    "dateFrame": 21
+   },
+   "subtitles": [
+    {
+     "text": "Tanggal 26 Desember",
+     "startFrame": 12,
+     "endFrame": 51,
+     "highlightWords": [
+      "26"
+     ]
+    },
+    {
+     "text": "2023.",
+     "startFrame": 51,
+     "endFrame": 82,
+     "highlightWords": [
+      "2023."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s43_berita_25_des",
+   "startFrame": 3458,
+   "durationInFrames": 111,
+   "setId": "diegetic_insert",
+   "mood": "golden_hour",
+   "camera": {
+    "framingPreset": "prop_insert_macro",
+    "from": [
+     0,
+     1.02,
+     4.05
+    ],
+    "lookAt": [
+     0,
+     1.02,
+     0
+    ],
+    "fov": 38,
+    "dollyPercent": 4
+   },
+   "characters": [],
+   "npcs": [],
+   "atmosphere": [],
+   "setOptions": {
+    "insertType": "phone_news",
+    "mode": "article",
+    "dateFrame": -20,
+    "nightFrame": 17,
+    "lostFrame": 96
+   },
+   "subtitles": [
+    {
+     "text": "Malam 25 Desember…",
+     "startFrame": 17,
+     "endFrame": 73
+    },
+    {
+     "text": "satu penumpang",
+     "startFrame": 84,
+     "endFrame": 111,
+     "highlightWords": [
+      "satu"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s44_raka_tak_ditemukan",
+   "startFrame": 3569,
+   "durationInFrames": 67,
+   "setId": "kamar_raka",
+   "mood": "golden_hour",
+   "camera": {
+    "framingPreset": "close_up_chest",
+    "from": [
+     0,
+     1.46,
+     4.2
+    ],
+    "lookAt": [
+     0,
+     1.4,
+     0
+    ],
+    "fov": 38,
+    "dollyPercent": 11.9
+   },
+   "characters": [
+    {
+     "id": "raka",
+     "x": 0,
+     "z": 0,
+     "facing": "front",
+     "expression": "kaget_tertahan",
+     "outfit": "morning_2026",
+     "armPose": "hold_prop",
+     "heldProp": "phone"
+    }
+   ],
+   "npcs": [],
+   "atmosphere": [
+    {
+     "type": "dust_motes",
+     "intensity": 0.8
+    }
+   ],
+   "setOptions": {
+    "morning": true,
+    "radioOn": false
+   },
+   "subtitles": [
+    {
+     "text": "hilang,",
+     "startFrame": 1,
+     "endFrame": 26,
+     "highlightWords": [
+      "hilang,"
+     ]
+    },
+    {
+     "text": "tak ditemukan.",
+     "startFrame": 30,
+     "endFrame": 63
+    }
+   ]
+  },
+  {
+   "id": "s45_foto_jepit_pita",
+   "startFrame": 3636,
+   "durationInFrames": 114,
+   "setId": "diegetic_insert",
+   "mood": "golden_hour",
+   "camera": {
+    "framingPreset": "prop_insert_macro",
+    "from": [
+     0,
+     1.02,
+     4.05
+    ],
+    "lookAt": [
+     0,
+     1.02,
+     0
+    ],
+    "fov": 38,
+    "dollyPercent": 4
+   },
+   "characters": [],
+   "npcs": [],
+   "atmosphere": [],
+   "setOptions": {
+    "insertType": "phone_news",
+    "mode": "photo",
+    "dateFrame": -20
+   },
+   "subtitles": [
+    {
+     "text": "Di bawahnya,",
+     "startFrame": 4,
+     "endFrame": 35
+    },
+    {
+     "text": "ada foto jepit",
+     "startFrame": 47,
+     "endFrame": 71
+    },
+    {
+     "text": "pita warna terakota.",
+     "startFrame": 71,
+     "endFrame": 114,
+     "highlightWords": [
+      "terakota."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s46_papan_basah",
+   "startFrame": 3750,
+   "durationInFrames": 64,
+   "setId": "diegetic_insert",
+   "mood": "midnight_teal",
+   "camera": {
+    "framingPreset": "prop_insert_macro",
+    "from": [
+     0,
+     1.02,
+     4.05
+    ],
+    "lookAt": [
+     0,
+     1.02,
+     0
+    ],
+    "fov": 38,
+    "dollyPercent": 4
+   },
+   "characters": [],
+   "npcs": [],
+   "atmosphere": [],
+   "setOptions": {
+    "insertType": "ribbon_photo"
+   },
+   "subtitles": [
+    {
+     "text": "Tergeletak di atas",
+     "startFrame": 9,
+     "endFrame": 34
+    },
+    {
+     "text": "papan basah.",
+     "startFrame": 34,
+     "endFrame": 64
+    }
+   ]
+  },
+  {
+   "id": "s47_sama_persis",
+   "startFrame": 3814,
+   "durationInFrames": 68,
+   "setId": "jembatan_stasiun",
+   "mood": "golden_hour",
+   "camera": {
+    "from": [
+     0,
+     1.46,
+     4.25
+    ],
+    "lookAt": [
+     0,
+     1.42,
+     0
+    ],
+    "fov": 38,
+    "dollyPercent": 9.4
+   },
+   "characters": [],
+   "npcs": [],
+   "atmosphere": [
+    {
+     "type": "dust_motes",
+     "intensity": 0.7
+    }
+   ],
+   "setOptions": {
+    "era": "2023",
+    "starry": true
+   },
+   "splitScreen": {
+    "orientation": "vertical",
+    "splitRatio": 0.5,
+    "dividerWidthPx": 5,
+    "dividerColor": "#f8cf4e",
+    "left": {
+     "setId": "diegetic_insert",
+     "mood": "midnight_teal",
+     "camera": {
+      "framingPreset": "prop_insert_macro",
+      "from": [
+       0,
+       1.02,
+       4.05
+      ],
+      "lookAt": [
+       0,
+       1.02,
+       0
+      ],
+      "fov": 38,
+      "dollyPercent": 4
+     },
+     "characters": [],
+     "npcs": [],
+     "setOptions": {
+      "insertType": "ribbon_photo",
+      "compact": true
+     },
+     "label": "BERITA"
+    },
+    "right": {
+     "setId": "jembatan_stasiun",
+     "mood": "golden_hour",
+     "camera": {
+      "from": [
+       -0.16,
+       1.6,
+       4.5
+      ],
+      "lookAt": [
+       -0.16,
+       1.55,
+       0
+      ],
+      "fov": 38,
+      "dollyPercent": 6.7
+     },
+     "characters": [
+      {
+       "id": "naya",
+       "x": 0,
+       "z": 0,
+       "facing": "front",
+       "expression": "senyum",
+       "outfit": "winter_2023"
+      }
+     ],
+     "npcs": [],
+     "atmosphere": [
+      {
+       "type": "dust_motes",
+       "intensity": 0.7
+      }
+     ],
+     "setOptions": {
+      "era": "2023",
+      "starry": true,
+      "hideSign": true
+     },
+     "label": "NAYA"
+    }
+   },
+   "subtitles": [
+    {
+     "text": "Sama persis dengan",
+     "startFrame": 10,
+     "endFrame": 42
+    },
+    {
+     "text": "milik Naya.",
+     "startFrame": 42,
+     "endFrame": 68,
+     "highlightWords": [
+      "Naya."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s48_radio_malam_ini",
+   "startFrame": 3882,
+   "durationInFrames": 62,
+   "setId": "diegetic_insert",
+   "mood": "midnight_teal",
+   "camera": {
+    "framingPreset": "prop_insert_macro",
+    "from": [
+     0,
+     1.02,
+     4.05
+    ],
+    "lookAt": [
+     0,
+     1.02,
+     0
+    ],
+    "fov": 38,
+    "dollyPercent": 4
+   },
+   "characters": [],
+   "npcs": [],
+   "atmosphere": [],
+   "setOptions": {
+    "insertType": "radio_closeup",
+    "igniteFrame": 28
+   },
+   "subtitles": [
+    {
+     "text": "Jika radio itu",
+     "startFrame": 10,
+     "endFrame": 28
+    },
+    {
+     "text": "menyala malam ini…",
+     "startFrame": 28,
+     "endFrame": 62
+    }
+   ]
+  },
+  {
+   "id": "s49_satu_kesempatan",
+   "startFrame": 3944,
+   "durationInFrames": 60,
+   "setId": "kamar_raka",
+   "mood": "golden_hour",
+   "camera": {
+    "framingPreset": "close_up_chest",
+    "from": [
+     0,
+     1.46,
+     4.25
+    ],
+    "lookAt": [
+     0,
+     1.42,
+     0
+    ],
+    "fov": 38,
+    "dollyPercent": 9.4
+   },
+   "characters": [
+    {
+     "id": "raka",
+     "x": 0,
+     "z": 0,
+     "facing": "front",
+     "expression": "datar",
+     "outfit": "morning_2026",
+     "armPose": "hands_chest"
+    }
+   ],
+   "npcs": [],
+   "atmosphere": [
+    {
+     "type": "dust_motes",
+     "intensity": 0.8
+    }
+   ],
+   "setOptions": {
+    "morning": true,
+    "radioOn": false
+   },
+   "subtitles": [
+    {
+     "text": "aku hanya punya",
+     "startFrame": 10,
+     "endFrame": 25
+    },
+    {
+     "text": "satu kesempatan",
+     "startFrame": 25,
+     "endFrame": 60,
+     "highlightWords": [
+      "satu",
+      "kesempatan"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s50_memperingatkannya",
+   "startFrame": 4004,
+   "durationInFrames": 92,
+   "setId": "kamar_raka",
+   "mood": "golden_hour",
+   "camera": {
+    "framingPreset": "back_view",
+    "from": [
+     0,
+     1.55,
+     5.4
+    ],
+    "lookAt": [
+     0.15,
+     1.3,
+     -1.2
+    ],
+    "fov": 42,
+    "dollyPercent": -7.6
+   },
+   "characters": [
+    {
+     "id": "raka",
+     "x": -0.25,
+     "z": 0,
+     "facing": "back",
+     "expression": "sendu",
+     "outfit": "morning_2026",
+     "armPose": "hands_down"
+    }
+   ],
+   "npcs": [],
+   "atmosphere": [
+    {
+     "type": "dust_motes",
+     "intensity": 0.8
+    }
+   ],
+   "setOptions": {
+    "morning": true,
+    "radioOn": false
+   },
+   "lightingDimOut": {
+    "startFrame": 8,
+    "durationFrames": 40,
+    "targetOpacity": 0.72
+   },
+   "subtitles": [
+    {
+     "text": "untuk memperingatkannya.",
+     "startFrame": 10,
+     "endFrame": 54,
+     "highlightWords": [
+      "memperingatkannya."
+     ]
+    }
+   ]
+  }
+ ]
+}

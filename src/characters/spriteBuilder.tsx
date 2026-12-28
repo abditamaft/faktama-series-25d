@@ -2220,6 +2220,25 @@ function drawPhone(ctx: CanvasRenderingContext2D, outline: string, cx: number, c
 
 type Pt = [number, number];
 
+/** Kunci motor kecil: cincin, bilah logam bergerigi, dan gantungan terakota */
+function drawMotorKey(ctx: CanvasRenderingContext2D, outline: string, hx: number, hy: number): void {
+  setupStroke(ctx, outline, 7);
+  ctx.beginPath();
+  ctx.arc(hx, hy + 8, 11, 0, Math.PI * 2);
+  ctx.stroke();
+  setupStroke(ctx, "#dfe6ee", 3);
+  ctx.stroke();
+  drawRoundedRect(ctx, hx - 16, hy + 14, 18, 24, 6, "#2a2d36", outline, 3.4);
+  drawFillStrokePath(
+    ctx,
+    p2d(`M ${hx - 11} ${hy + 36} L ${hx - 3} ${hy + 36} L ${hx - 3} ${hy + 60} L ${hx - 7} ${hy + 66} L ${hx - 11} ${hy + 60} L ${hx - 11} ${hy + 55} L ${hx - 16} ${hy + 52} L ${hx - 11} ${hy + 48} Z`),
+    "#dfe6ee",
+    outline,
+    3.0
+  );
+  drawRoundedRect(ctx, hx + 4, hy + 16, 15, 30, 7, "#c86d4d", outline, 3.4);
+}
+
 /** Thick tapered sleeve along a curve shoulder -> elbow -> wrist, as a closed path */
 function limbPath(sh: Pt, elbow: Pt, wrist: Pt, w0 = 34, w1 = 24): Path2D {
   const cx = 2 * elbow[0] - (sh[0] + wrist[0]) / 2;
@@ -2278,6 +2297,7 @@ function frontArms(pose: ArmPose, prop: LegacyProp, gait: number, angry: boolean
   const umbrellaElbow: Pt = [360, 448];
   const umbrellaHand: Pt = [390, 428];
   if (angry) return arm([134, 440], [186, 482], [378, 440], [326, 482]);
+  if (prop === "motor_key" && pose !== "hand_reach") return arm([160, 440], [164, 490], [368, 446], [338, 418]);
   if (pose === "hold_umbrella_radio") {
     const leftElbow: Pt = prop === "phone" ? [164, 446] : [162, 424];
     const leftHand: Pt = prop === "phone" ? [236, 454] : [172, 452];
@@ -2316,6 +2336,7 @@ function frontArms(pose: ArmPose, prop: LegacyProp, gait: number, angry: boolean
 function sideArm(pose: ArmPose, prop: LegacyProp, swing: number, running: boolean): Arm {
   const sh: Pt = [252, 390];
   if (prop === "umbrella_closed") return { sh, elbow: [244, 446], hand: [268, 484] };
+  if (prop === "motor_key" && pose !== "hand_reach") return { sh, elbow: [262, 446], hand: [316, 430] };
   if (prop === "umbrella" || pose === "hold_umbrella_radio")
     return { sh, elbow: [262, 450], hand: [308, 426] };
   if (HELD_IN_BOTH_HANDS.has(prop)) return { sh, elbow: [246, 452], hand: [298, 458] };
@@ -2560,6 +2581,7 @@ function drawArmsAndProp(
       drawStrap(ctx, outline, [306, 366], [hx + 34, hy + 18], 30);
       drawCarriedRadio(ctx, outline, hx, hy + HANDLE_DROP, "back");
     }
+    if (prop === "motor_key") drawMotorKey(ctx, outline, arms[1].hand[0], arms[1].hand[1]);
     for (const arm of arms) drawHandShape(ctx, def, outline, arm.hand);
     return;
   }
@@ -2577,6 +2599,7 @@ function drawArmsAndProp(
     else if (prop === "cold_coffee") drawColdCoffee(ctx, outline, 306, 474);
     else if (prop === "teacup" || prop === "tea_cup") drawTeacupFront(ctx, outline, 312, 462);
     else if (holdsRadio) drawCarriedRadio(ctx, outline, 316, 470, "side");
+    else if (prop === "motor_key") drawMotorKey(ctx, outline, arm.hand[0], arm.hand[1]);
     drawHandShape(ctx, def, outline, arm.hand);
     return;
   }
@@ -2591,6 +2614,7 @@ function drawArmsAndProp(
   }
   for (const arm of arms) drawSleeveAndHand(ctx, def, outfit, outline, arm, false);
   if (prop === "umbrella_closed") drawClosedUmbrella(ctx, outline, arms[1].hand, -0.08);
+  if (prop === "motor_key") drawMotorKey(ctx, outline, arms[1].hand[0], arms[1].hand[1]);
 
   if (!angry) {
     if (prop === "teacup" || prop === "tea_cup") {

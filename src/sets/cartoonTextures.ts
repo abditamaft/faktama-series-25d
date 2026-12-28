@@ -845,8 +845,8 @@ export function moonGridTexture(colorHex: string): THREE.CanvasTexture {
 }
 
 /** Crisp classic red-header torn wall calendar ("24 DES 2026") */
-export function calendarTexture(): THREE.CanvasTexture {
-  return makeCached("calendar_24_des_2026", () => {
+export function calendarTexture(day = "24", caption = "KAMIS • MALAM"): THREE.CanvasTexture {
+  return makeCached(`calendar_${day}_des_2026`, () => {
     const c = document.createElement("canvas");
     c.width = 256;
     c.height = 320;
@@ -868,18 +868,18 @@ export function calendarTexture(): THREE.CanvasTexture {
 
     ctx.fillStyle = "#1b161e";
     ctx.font = "900 116px system-ui, sans-serif";
-    ctx.fillText("24", 128, 198);
+    ctx.fillText(day, 128, 198);
 
     ctx.fillStyle = "#594836";
     ctx.font = "700 26px system-ui, sans-serif";
-    ctx.fillText("KAMIS • MALAM", 128, 260, 220);
+    ctx.fillText(caption, 128, 260, 220);
     return c;
   });
 }
 
 /** Clean simple cartoon wall clock (22:14) */
-export function wallClockTexture(): THREE.CanvasTexture {
-  return makeCached("wall_clock_2214", () => {
+export function wallClockTexture(time = "22:14"): THREE.CanvasTexture {
+  return makeCached(`wall_clock_${time}`, () => {
     const c = document.createElement("canvas");
     c.width = 256;
     c.height = 256;
@@ -903,17 +903,33 @@ export function wallClockTexture(): THREE.CanvasTexture {
       ctx.lineTo(128 + Math.cos(a) * 100, 128 + Math.sin(a) * 100);
       ctx.stroke();
     }
-    ctx.lineWidth = 10;
-    ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.moveTo(128, 128);
-    ctx.lineTo(128 - 46, 128 - 30);
-    ctx.stroke();
-    ctx.lineWidth = 6;
-    ctx.beginPath();
-    ctx.moveTo(128, 128);
-    ctx.lineTo(128 + 64, 128 - 18);
-    ctx.stroke();
+    if (time === "22:14") {
+      // gambar asli (dipertahankan agar Episode 1 identik)
+      ctx.lineWidth = 10;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(128, 128);
+      ctx.lineTo(128 - 46, 128 - 30);
+      ctx.stroke();
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.moveTo(128, 128);
+      ctx.lineTo(128 + 64, 128 - 18);
+      ctx.stroke();
+    } else {
+      const [hh, mm] = time.split(":").map(Number);
+      const hand = (turn: number, len: number, width: number) => {
+        const a = turn * Math.PI * 2 - Math.PI / 2;
+        ctx.lineWidth = width;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(128, 128);
+        ctx.lineTo(128 + Math.cos(a) * len, 128 + Math.sin(a) * len);
+        ctx.stroke();
+      };
+      hand(((hh % 12) + mm / 60) / 12, 54, 10);
+      hand(mm / 60, 74, 6);
+    }
     ctx.fillStyle = "#c93830";
     ctx.beginPath();
     ctx.arc(128, 128, 9, 0, Math.PI * 2);

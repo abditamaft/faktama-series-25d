@@ -61,6 +61,21 @@ export function resolveSetLighting(
 
   switch (setId) {
     case "kamar_raka": {
+      if (options?.morning === true && !night) {
+        // pagi teduh: cahaya datang dari jendela, bukan lampu gantung
+        const sun: Vec3 = [1.5, 3.2, 1.2];
+        return {
+          key: { type: "spot", position: sun, target: [-0.3, 0, -0.4], color: "#f4f7ff", intensity: 2.6, angle: 1.2, penumbra: 0.85 },
+          source: sun,
+          fill: 1.05,
+          rim: 0.6,
+          exposure: 1.08,
+          fog: { color: "#dfe4e6", near: 11, far: 30 },
+          catcher: { color: "#2a2f45", opacity: 0.3, size: [6, 6], center: [0, 0.4], y: 0.019 },
+          shade: DUSK_SHADE,
+          planarReflection: false,
+        };
+      }
       // hanging lamp, nudged toward the lit doorway so shadows fall beside the standee
       const bulb: Vec3 = [-0.6, 3.02, -0.85];
       return {

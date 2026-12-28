@@ -68,6 +68,7 @@ VALID_HELD_PROPS = {
     "cold_coffee",
     "portable_radio",
     "umbrella_closed",
+    "motor_key",
 }
 
 VALID_LEGACY_PROPS = VALID_HELD_PROPS | {
@@ -575,6 +576,11 @@ def _validate_fx(fx: Any, sid: str, dur: int, errors: list[str]) -> None:
             errors.append(f"[{sid}] fx.flashes frame {f!r} outside [0, {dur}).")
         if flash.get("color") is not None:
             _check_hex(flash.get("color"), f"[{sid}] fx.flashes.color", errors)
+    noise = fx.get("staticNoise")
+    if noise is not None:
+        f = noise.get("startFrame") if isinstance(noise, dict) else None
+        if not isinstance(f, int) or f < 0 or f >= dur:
+            errors.append(f"[{sid}] fx.staticNoise.startFrame {f!r} outside [0, {dur}).")
     rings = fx.get("radioRings")
     if rings is not None:
         f = rings.get("startFrame")
