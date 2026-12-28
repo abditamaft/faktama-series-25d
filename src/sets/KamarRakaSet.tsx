@@ -17,6 +17,7 @@ import {
 } from "./cartoonPrimitives";
 import {
   calendarTexture,
+  bumpTexture,
   diamondTileTexture,
   doorSpillTexture,
   wallClockTexture,
@@ -24,6 +25,7 @@ import {
   windowGoboTexture,
   woodPlankTexture,
 } from "./cartoonTextures";
+import { ContactAO, CreviceAO, SssGlow } from "./dioramaLighting";
 import type { SetProps } from "./types";
 
 const BACK_Z = -2.3;
@@ -104,6 +106,9 @@ export const KamarRakaSet: React.FC<SetProps> = ({ mood, options }) => {
     () => woodPlankTexture(isNight ? "#7a4a30" : "#a86c40", INK_COLOR, 1, 1),
     [isNight]
   );
+  const tileBump = useMemo(() => bumpTexture("tile", 5, 5), []);
+  const plasterBump = useMemo(() => bumpTexture("plaster", 2, 2), []);
+  const woodBump = useMemo(() => bumpTexture("wood", 1, 1), []);
   const goboTex = useMemo(() => windowGoboTexture(), []);
   const spillTex = useMemo(() => doorSpillTexture(), []);
   const calTex = useMemo(() => calendarTexture(), []);
@@ -123,17 +128,32 @@ export const KamarRakaSet: React.FC<SetProps> = ({ mood, options }) => {
 
   return (
     <group>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.01, 0.2]} receiveShadow>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.01, 0.2]}>
         <planeGeometry args={[8, 8]} />
-        <meshStandardMaterial map={floorTex} color={isNight ? "#aab0d8" : "#ffffff"} roughness={0.8} />
+        <meshStandardMaterial
+          map={floorTex}
+          color={isNight ? "#aab0d8" : "#ffffff"}
+          bumpMap={tileBump}
+          bumpScale={1.3}
+          roughness={0.62}
+        />
       </mesh>
+      {/* contact AO: wall-floor joints, room corners, under the calendar */}
+      <CreviceAO position={[0, 0.022, BACK_Z + 0.25]} size={[4.4, 0.46]} rotation={[-Math.PI / 2, 0, 0]} opacity={0.8} />
+      <CreviceAO position={[0, 0.25, BACK_Z + 0.064]} size={[4.4, 0.4]} rotation={[0, 0, Math.PI]} />
+      <CreviceAO position={[-1.52, 0.021, 0.2]} size={[5, 0.4]} rotation={[-Math.PI / 2, 0, Math.PI / 2]} />
+      <CreviceAO position={[1.52, 0.021, 0.2]} size={[5, 0.4]} rotation={[-Math.PI / 2, 0, -Math.PI / 2]} />
+      <CreviceAO position={[-1.52, 1.82, BACK_Z + 0.07]} size={[3.6, 0.38]} rotation={[0, 0, Math.PI / 2]} />
+      <CreviceAO position={[1.52, 1.82, BACK_Z + 0.07]} size={[3.6, 0.38]} rotation={[0, 0, -Math.PI / 2]} />
+      <CreviceAO position={[0.93, 2.05, BACK_Z + 0.012]} size={[0.46, 0.13]} opacity={0.9} />
+      <ContactAO position={[1.37, 0.022, -2.04]} size={[0.46, 0.3]} />
 
       {/* Back wall + wainscot */}
-      <mesh position={[0, 2.5, BACK_Z]}>
+      <mesh position={[0, 2.5, BACK_Z]} receiveShadow>
         <planeGeometry args={[4.4, 5.2]} />
-        <meshStandardMaterial map={wallTex} roughness={0.95} />
+        <meshStandardMaterial map={wallTex} bumpMap={plasterBump} bumpScale={1.6} roughness={0.95} />
       </mesh>
-      <mesh position={[0, 0.48, BACK_Z + 0.006]}>
+      <mesh position={[0, 0.48, BACK_Z + 0.006]} receiveShadow>
         <planeGeometry args={[4.4, 0.98]} />
         <meshStandardMaterial color={wainscot} roughness={0.92} />
       </mesh>
@@ -144,9 +164,9 @@ export const KamarRakaSet: React.FC<SetProps> = ({ mood, options }) => {
 
       {[-1.72, 1.72].map((x, i) => (
         <group key={`side-${i}`}>
-          <mesh position={[x, 2.5, 0.2]} rotation={[0, i === 0 ? Math.PI / 2 : -Math.PI / 2, 0]}>
+          <mesh position={[x, 2.5, 0.2]} rotation={[0, i === 0 ? Math.PI / 2 : -Math.PI / 2, 0]} receiveShadow>
             <planeGeometry args={[5.2, 5.2]} />
-            <meshStandardMaterial map={sideTex} roughness={0.95} />
+            <meshStandardMaterial map={sideTex} bumpMap={plasterBump} bumpScale={1.6} roughness={0.95} />
           </mesh>
           <InkBox args={[0.05, 5.2, 0.05]} position={[x, 2.5, BACK_Z + 0.01]} color={INK_COLOR} />
         </group>
@@ -271,7 +291,7 @@ export const KamarRakaSet: React.FC<SetProps> = ({ mood, options }) => {
 
       {/* Hanging lamp + warm pool on the patterned floor */}
       <group position={[0.02, 3.12, -0.85]} rotation={[0, 0, Math.sin(t * 0.9) * 0.012]}>
-        <InkBox args={[0.02, 0.8, 0.02]} position={[0, 0.44, 0]} color={INK_COLOR} />
+        <InkBox args={[0.02, 0.8, 0.02]} position={[0, 0.44, 0]} color={INK_COLOR} castShadow={false} />
         <InkShape
           position={[0, 0, 0]}
           color={isNight ? "#2c5b50" : "#3c7a66"}
@@ -284,10 +304,12 @@ export const KamarRakaSet: React.FC<SetProps> = ({ mood, options }) => {
         />
         <InkSphere position={[0, -0.11, 0]} radius={0.065} color="#fff0c2" unlit />
         <Glow position={[0, -0.11, 0.05]} size={0.95} color="#ffd27a" opacity={0.6 * lampDim} />
-        <pointLight position={[0, -0.3, 0.25]} color="#ffc677" intensity={(isNight ? 4.2 : 2.2) * lampDim} distance={7} decay={2} />
+        <Glow position={[0, -0.11, 0.08]} size={0.34} color="#fff1c6" opacity={0.8 * lampDim} />
+        {/* soft fill only: the shadow-casting key sits in this bulb (dioramaLighting) */}
+        <pointLight position={[0, -0.3, 0.25]} color="#ffc677" intensity={(isNight ? 1.5 : 0.8) * lampDim} distance={7} decay={2} />
       </group>
       <LightPoolCone
-        lampPosition={[0.02, 2.98, -0.55]}
+        lampPosition={[0.02, 3.01, -0.85]}
         color="#ffb75e"
         coneRadius={1.25}
         coneOpacity={(isNight ? 0.045 : 0.025) * lampDim}
@@ -295,10 +317,14 @@ export const KamarRakaSet: React.FC<SetProps> = ({ mood, options }) => {
         floorOpacity={(isNight ? 0.42 : 0.16) * lampDim}
       />
 
+      {/* stylized SSS: thin curtain against the moon window, door edge against the hallway */}
+      <SssGlow position={[0.46, 2.0, BACK_Z + 0.14]} size={[0.44, 1.3]} color={isNight ? "#8fb4ff" : "#ffd08a"} opacity={0.3} />
+      <SssGlow position={[-1.22, 1.15, BACK_Z + 0.5]} size={[0.34, 2.0]} color="#ffb45c" opacity={isNight ? 0.34 : 0.16} />
+
       {/* Desk + radio + coffee can + books */}
       <group position={[0.92, 0, -1.78]}>
         <ContactShadow position={[0, 0.008, 0]} size={[1.25, 0.8]} opacity={0.62} />
-        <InkBox args={[0.98, 0.08, 0.58]} position={[0, 0.76, 0]} map={woodTex} />
+        <InkBox args={[0.98, 0.08, 0.58]} position={[0, 0.76, 0]} map={woodTex} bumpMap={woodBump} rim="#ffb45c" />
         <InkBox args={[0.9, 0.14, 0.5]} position={[0, 0.65, 0]} color={woodDark} />
         {[
           [-0.42, -0.22],
@@ -308,7 +334,7 @@ export const KamarRakaSet: React.FC<SetProps> = ({ mood, options }) => {
         ].map(([x, z], i) => (
           <InkBox key={i} args={[0.07, 0.72, 0.07]} position={[x, 0.36, z]} color={woodDark} />
         ))}
-        <InkCylinder args={[0.055, 0.048, 0.15, 12]} position={[-0.34, 0.88, 0.1]} color="#b0683c" />
+        <InkCylinder args={[0.055, 0.048, 0.15, 12]} position={[-0.34, 0.88, 0.1]} color="#b0683c" rim="#ffc46a" />
         <InkCylinder args={[0.056, 0.056, 0.02, 12]} position={[-0.34, 0.965, 0.1]} color="#d4dce6" />
         <InkBox args={[0.26, 0.05, 0.2]} position={[0.3, 0.825, 0.04]} rotation={[0, -0.18, 0]} color="#3f6c9e" />
         <InkBox args={[0.22, 0.036, 0.17]} position={[0.3, 0.87, 0.04]} rotation={[0, 0.08, 0]} color="#efe4d0" />

@@ -10,7 +10,8 @@ import {
   InkShape,
   InkSphere,
 } from "./cartoonPrimitives";
-import { kedaiMenuTexture, softBokehTexture, woodPlankTexture } from "./cartoonTextures";
+import { bumpTexture, kedaiMenuTexture, softBokehTexture, woodPlankTexture } from "./cartoonTextures";
+import { ContactAO, CreviceAO, SssGlow } from "./dioramaLighting";
 import type { SetProps } from "./types";
 
 const HILL_FAR: [number, number][] = [
@@ -64,23 +65,30 @@ export const KedaiNayaSet: React.FC<SetProps> = ({ mood }) => {
     [isNight]
   );
   const menuTex = useMemo(() => kedaiMenuTexture(), []);
+  const deckBump = useMemo(() => bumpTexture("wood", 2, 2), []);
+  const tableBump = useMemo(() => bumpTexture("wood", 1, 1), []);
   const bokeh = useMemo(() => softBokehTexture("#ffe6a4"), []);
   const wood = isNight ? "#3a2622" : "#76452a";
 
   return (
     <group>
-      <InkShape position={[0, 0, -9]} color={isNight ? "#1c2a58" : "#c07c84"} points={HILL_FAR} fog={false} />
-      <InkShape position={[0, -0.25, -7.4]} color={isNight ? "#121f44" : "#8c5670"} points={HILL_NEAR} fog={false} />
+      <InkShape position={[0, 0, -9]} color={isNight ? "#1c2a58" : "#c07c84"} points={HILL_FAR} />
+      <InkShape position={[0, -0.25, -7.4]} color={isNight ? "#121f44" : "#8c5670"} points={HILL_NEAR} />
       {[[-2.3, 0.7], [-1.95, 0.5], [2.2, 0.62], [2.55, 0.45]].map(([x, y], i) => (
         <group key={i} position={[x, y, -7.2]}>
-          <InkShape color={isNight ? "#0e1a38" : "#6c3f58"} points={[[-0.22, 0], [0.22, 0], [0, 0.62]]} fog={false} />
+          <InkShape color={isNight ? "#0e1a38" : "#6c3f58"} points={[[-0.22, 0], [0.22, 0], [0, 0.62]]} />
         </group>
       ))}
 
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.01, -0.3]} receiveShadow>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.01, -0.3]}>
         <planeGeometry args={[7, 4.2]} />
-        <meshStandardMaterial map={deckTex} roughness={0.85} />
+        <meshStandardMaterial map={deckTex} bumpMap={deckBump} bumpScale={1.6} roughness={0.72} />
       </mesh>
+      {/* AO at the railing and post feet, under table and chalkboard */}
+      <CreviceAO position={[0, 0.014, -1.72]} size={[5.6, 0.42]} rotation={[-Math.PI / 2, 0, 0]} />
+      {[-1.5, -0.9, 0, 0.9, 1.5, 1.8, -1.8].map((x) => (
+        <ContactAO key={x} position={[x, 0.016, Math.abs(x) === 1.5 ? -1.69 : -1.94]} size={[0.34, 0.24]} />
+      ))}
 
       <group position={[0, 0, -1.95]}>
         <InkBox args={[5.6, 0.1, 0.13]} position={[0, 0.9, 0]} color={wood} />
@@ -91,14 +99,14 @@ export const KedaiNayaSet: React.FC<SetProps> = ({ mood }) => {
         {[-0.62, -0.36, -0.1].map((x, i) => (
           <group key={x} position={[x, 1.03, 0]}>
             <InkCylinder args={[0.08, 0.058, 0.15, 10]} color="#cf6c44" />
-            <InkSphere position={[0, 0.12, 0]} radius={0.085} color={i === 1 ? "#6d9650" : "#557f44"} />
+            <InkSphere position={[0, 0.12, 0]} radius={0.085} color={i === 1 ? "#6d9650" : "#557f44"} sss="#ffd27a" rim="#ffd9a0" />
           </group>
         ))}
       </group>
 
       {/* Posts, eaves roof, noren and lanterns framing the top */}
       {[-1.5, 1.5].map((x) => (
-        <InkBox key={x} args={[0.14, 3.2, 0.14]} position={[x, 1.6, -1.7]} color={wood} />
+        <InkBox key={x} args={[0.14, 3.2, 0.14]} position={[x, 1.6, -1.7]} color={wood} rim="#ffc08a" />
       ))}
       <InkShape
         position={[0, 3.06, -1.6]}
@@ -109,6 +117,7 @@ export const KedaiNayaSet: React.FC<SetProps> = ({ mood }) => {
       {[-0.72, -0.24, 0.24, 0.72].map((x, i) => (
         <group key={x} position={[x, 2.98, -1.52]} rotation={[Math.sin(t * 1.4 + i * 0.8) * 0.09, 0, 0]}>
           <InkShape color={isNight ? "#2b2f55" : "#7e3b40"} points={[[-0.22, 0], [0.22, 0], [0.22, -0.3], [-0.22, -0.3]]} />
+          <SssGlow position={[-0.04, -0.17, 0.008]} size={[0.5, 0.36]} opacity={i < 2 ? 0.34 : 0.18} />
           <mesh position={[0, -0.24, 0.004]}>
             <planeGeometry args={[0.44, 0.04]} />
             <meshBasicMaterial color="#e9c98f" toneMapped={false} />
@@ -119,6 +128,7 @@ export const KedaiNayaSet: React.FC<SetProps> = ({ mood }) => {
         <group key={x} position={[x, 3.0, -1.35]} rotation={[0, 0, Math.sin(t * 1.1 + i * 2) * 0.06]}>
           <InkBox args={[0.016, 0.34, 0.016]} position={[0, -0.17, 0]} color={INK_COLOR} />
           <InkSphere position={[0, -0.5, 0]} radius={0.18} scale={[1, 0.92, 1]} color={isNight ? "#ffb257" : "#ff9d5c"} unlit />
+          <SssGlow position={[0, -0.5, 0.2]} size={[0.4, 0.36]} color="#fff0b0" opacity={0.7} />
           <InkBox args={[0.16, 0.05, 0.1]} position={[0, -0.33, 0]} color="#5a2a22" />
           <InkBox args={[0.16, 0.05, 0.1]} position={[0, -0.68, 0]} color="#5a2a22" />
           <Glow position={[0, -0.5, 0.22]} size={0.95} color="#ffd27a" opacity={0.42} />
@@ -138,17 +148,17 @@ export const KedaiNayaSet: React.FC<SetProps> = ({ mood }) => {
 
       <group position={[0.94, 0, -0.95]}>
         <ContactShadow position={[0, 0.01, 0]} size={[1.0, 0.62]} opacity={0.5} />
-        <InkBox args={[0.86, 0.075, 0.56]} position={[0, 0.7, 0]} map={tableTex} />
+        <InkBox args={[0.86, 0.075, 0.56]} position={[0, 0.7, 0]} map={tableTex} bumpMap={tableBump} rim="#ffb78a" />
         {[[-0.36, -0.2], [0.36, -0.2], [-0.36, 0.2], [0.36, 0.2]].map(([x, z], i) => (
           <InkBox key={i} args={[0.065, 0.68, 0.065]} position={[x, 0.34, z]} color={wood} />
         ))}
-        <InkSphere position={[0.2, 0.85, -0.06]} radius={0.12} scale={[1, 0.86, 1]} color="#b4623e" />
+        <InkSphere position={[0.2, 0.85, -0.06]} radius={0.12} scale={[1, 0.86, 1]} color="#b4623e" rim="#ffc08a" />
         <InkSphere position={[0.2, 0.98, -0.06]} radius={0.034} color="#7d4028" />
         <InkBox args={[0.14, 0.035, 0.035]} position={[0.35, 0.87, -0.06]} rotation={[0, 0, 0.5]} color="#b4623e" />
         {[-0.24, -0.02].map((x, i) => (
           <group key={x} position={[x, 0.75, 0.1 - i * 0.05]}>
-            <InkCylinder args={[0.095, 0.076, 0.02, 14]} color="#fbf0dc" />
-            <InkCylinder args={[0.062, 0.048, 0.11, 14]} position={[0, 0.065, 0]} color={i === 0 ? "#8fae97" : "#e0a877"} />
+            <InkCylinder args={[0.095, 0.076, 0.02, 14]} color="#fbf0dc" rim="#ffc08a" />
+            <InkCylinder args={[0.062, 0.048, 0.11, 14]} position={[0, 0.065, 0]} color={i === 0 ? "#8fae97" : "#e0a877"} rim="#ffd0a0" />
           </group>
         ))}
       </group>

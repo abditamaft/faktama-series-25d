@@ -20,6 +20,7 @@ import { DualFontSubtitle, HookTitleCard } from "./engine/DualFontSubtitle";
 import { FONT_SANS } from "./engine/fonts";
 import { MOOD_THEMES } from "./engine/mood";
 import { ToonWorld } from "./engine/ToonWorld";
+import { resolveSetLighting } from "./sets/dioramaLighting";
 import { WatermarkFaktama } from "./engine/WatermarkFaktama";
 import { SET_REGISTRY } from "./sets";
 import type {
@@ -159,6 +160,7 @@ const ScenePane: React.FC<ScenePaneProps> = ({
   return (
     <ToonWorld
       mood={moodId}
+      lighting={resolveSetLighting(setId, moodId, setOptions)}
       widthOverride={widthOverride}
       heightOverride={heightOverride}
       overlay={

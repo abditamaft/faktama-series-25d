@@ -55,7 +55,7 @@ export const RadioTua3D: React.FC<{
 
   return (
     <group position={position} rotation={rotation}>
-      <InkBox args={[W, H, D]} color="#8a5334" />
+      <InkBox args={[W, H, D]} color="#8a5334" rim="#ffb45c" />
       <mesh position={at(RADIO_TUA.unitsW / 2, RADIO_TUA.unitsH / 2)}>
         <planeGeometry args={[W, H]} />
         <meshBasicMaterial map={front} transparent toneMapped={false} />

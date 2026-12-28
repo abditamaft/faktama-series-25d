@@ -12,12 +12,19 @@ import {
 } from "./cartoonPrimitives";
 import {
   asphaltWetTexture,
+  bumpTexture,
+  doorSpillTexture,
+  puddleMaskTexture,
+  roughnessTexture,
   minimarketShelfTexture,
   minimarketSignTexture,
   softBokehTexture,
-  verticalReflectionTexture,
 } from "./cartoonTextures";
+import { CreviceAO, PuddleReflector, SssGlow } from "./dioramaLighting";
 import type { SetProps } from "./types";
+
+/** side length of the square street plane */
+const FLOOR = 11;
 
 /** Deterministic street that streams past a runner (three parallax depths) */
 const RunStreet: React.FC<{ travelled: number; isNight: boolean }> = ({ travelled, isNight }) => {
@@ -26,7 +33,7 @@ const RunStreet: React.FC<{ travelled: number; isNight: boolean }> = ({ travelle
     <group>
       {/* Steady street light so the passing blocks stay readable after the shop leaves */}
       {[-1.5, 1.5].map((x) => (
-        <pointLight key={x} position={[x, 2.5, -0.4]} color="#ffd59a" intensity={isNight ? 5.5 : 1.5} distance={6} decay={2} />
+        <pointLight key={x} position={[x, 2.5, -0.4]} color="#ffd59a" intensity={isNight ? 2.4 : 0.8} distance={6} decay={2} />
       ))}
       {/* FAR: rooftops and trees of the neighbourhood (slowest) */}
       {Array.from({ length: 11 }, (_, i) => {
@@ -37,7 +44,6 @@ const RunStreet: React.FC<{ travelled: number; isNight: boolean }> = ({ travelle
             <InkShape
               color={isNight ? (i % 2 ? "#22386a" : "#2b467c") : "#8c5670"}
               points={[[-0.62, 0], [0.62, 0], [0.62, h], [0, h + 0.42], [-0.62, h]]}
-              fog={false}
             />
             {[0, 1, 2].map((w) => (
               <mesh key={w} position={[-0.3 + w * 0.3, h - 0.45 - ((i + w) % 3) * 0.3, 0.01]}>
@@ -115,7 +121,7 @@ const RunStreet: React.FC<{ travelled: number; isNight: boolean }> = ({ travelle
       {/* Lamp sheen on the wet road behind the runner, so dark legs read clearly */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.001, 0.05]} scale={[1, 0.62, 1]}>
         <planeGeometry args={[3.8, 2.6]} />
-        <meshBasicMaterial map={softBokehTexture("#9fbcff")} transparent opacity={0.75} blending={THREE.AdditiveBlending} depthWrite={false} />
+        <meshBasicMaterial map={softBokehTexture("#ffd9a8")} transparent opacity={0.55} blending={THREE.AdditiveBlending} depthWrite={false} />
       </mesh>
 
       {/* Road: lane dashes and puddles rushing past under the feet */}
@@ -170,26 +176,76 @@ export const MinimarketSet: React.FC<SetProps> = ({ mood, options }) => {
 
   const signTex = useMemo(() => minimarketSignTexture(), []);
   const shelfTex = useMemo(() => minimarketShelfTexture(false), []);
-  const floorTex = useMemo(() => asphaltWetTexture(isNight), [isNight]);
-  const reflTex = useMemo(() => verticalReflectionTexture("minimarket"), []);
+  // Wet-vs-dry street: cloned maps only when the road has to scroll under a runner
+  const road = useMemo(() => {
+    const color = asphaltWetTexture(isNight);
+    const rough = roughnessTexture(5);
+    const bump = bumpTexture("asphalt", 3, 3);
+    const mask = puddleMaskTexture(5);
+    if (!scrollSpeed) return { color, rough, bump, mask };
+    const own = (tex: THREE.Texture) => {
+      const copy = tex.clone();
+      copy.needsUpdate = true;
+      return copy;
+    };
+    return { color: own(color), rough: own(rough), bump: own(bump), mask };
+  }, [isNight, scrollSpeed]);
+  if (scrollSpeed) {
+    road.color.offset.x = (travelled / FLOOR) * road.color.repeat.x;
+    road.bump.offset.x = (travelled / FLOOR) * road.bump.repeat.x;
+    road.rough.offset.x = travelled / FLOOR;
+  }
   const wall = isNight ? "#41557c" : "#e8dac6";
+  const spillTex = useMemo(() => doorSpillTexture(), []);
 
   return (
     <group>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]} receiveShadow>
-        <planeGeometry args={[11, 11]} />
-        <meshStandardMaterial map={floorTex} roughness={0.34} metalness={0.3} />
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]}>
+        <planeGeometry args={[FLOOR, FLOOR]} />
+        <meshStandardMaterial
+          map={road.color}
+          color={isNight ? "#e8eeff" : "#ffffff"}
+          roughnessMap={road.rough}
+          roughness={1}
+          bumpMap={road.bump}
+          bumpScale={1.4}
+          metalness={0.18}
+        />
       </mesh>
+      <PuddleReflector
+        position={[0, -0.008, 0]}
+        size={[FLOOR, FLOOR]}
+        mask={road.mask}
+        strength={isNight ? 0.46 : 0.28}
+        shiftX={travelled}
+      />
       {scrollSpeed > 0 && <RunStreet travelled={travelled} isNight={isNight} />}
+      {!scrollSpeed &&
+        [-3.6, -2.55, 2.5, 3.5].map((x, i) => (
+          <group key={x} position={[x, 0, -6.4]}>
+            <InkShape
+              color={isNight ? (i % 2 ? "#22386a" : "#2b467c") : "#8c5670"}
+              points={[[-0.6, 0], [0.6, 0], [0.6, 3.4 + (i % 3) * 0.5], [0, 3.9 + (i % 3) * 0.5], [-0.6, 3.4 + (i % 3) * 0.5]]}
+            />
+            {[0.9, 1.7, 2.5].map((y, w) => (
+              <mesh key={y} position={[(w % 2 ? 0.24 : -0.2), y + (i % 2) * 0.2, 0.01]}>
+                <planeGeometry args={[0.16, 0.2]} />
+                <meshBasicMaterial color={(i + w) % 3 === 0 ? "#8fc0ff" : "#ffcf75"} toneMapped={false} />
+              </mesh>
+            ))}
+          </group>
+        ))}
 
       {/* Everything belonging to the minimarket block slides away while running */}
       <group position={[-travelled, 0, 0]}>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.006, 0.75]} renderOrder={1}>
-        <planeGeometry args={[3.2, 3.5]} />
+      {/* Shop light spilling across the wet road: shadows cut into this pool */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0.15, 0.004, 0.62]} renderOrder={1}>
+        <planeGeometry args={[4.6, 3.4]} />
         <meshBasicMaterial
-          map={reflTex}
+          map={spillTex}
+          color="#ffe6c4"
           transparent
-          opacity={(isNight ? 0.85 : 0.4) * flicker}
+          opacity={(isNight ? 0.36 : 0.14) * flicker}
           blending={THREE.AdditiveBlending}
           depthWrite={false}
           toneMapped={false}
@@ -199,6 +255,10 @@ export const MinimarketSet: React.FC<SetProps> = ({ mood, options }) => {
       {/* Raised terrace with yellow lip */}
       <InkBox args={[3.9, 0.14, 1.3]} position={[0, 0.07, -1.7]} color={isNight ? "#56688c" : "#c4b49e"} />
       <InkBox args={[3.9, 0.04, 0.05]} position={[0, 0.142, -1.03]} color="#f0c24b" />
+
+      {/* AO where the street meets the terrace and the terrace meets the wall */}
+      <CreviceAO position={[0, 0.021, -0.9]} size={[3.9, 0.3]} rotation={[-Math.PI / 2, 0, 0]} />
+      <CreviceAO position={[0, 0.146, -2.27]} size={[3.3, 0.32]} rotation={[-Math.PI / 2, 0, 0]} />
 
       {/* Building shell + tiled roof */}
       <InkBox args={[3.3, 3.5, 0.5]} position={[0, 1.89, -2.68]} color={wall} />
@@ -215,6 +275,9 @@ export const MinimarketSet: React.FC<SetProps> = ({ mood, options }) => {
       {[-1.3, -0.87, -0.43, 0, 0.43, 0.87, 1.3].map((x) => (
         <InkBox key={x} args={[0.025, 0.56, 0.02]} position={[x, 3.93, -2.27]} color={INK_COLOR} edgeWidth={0.8} />
       ))}
+
+      {/* warm light wrapping the thin eave tiles from below */}
+      <SssGlow position={[0, 3.68, -2.26]} size={[3.9, 0.5]} opacity={isNight ? 0.24 : 0.1} />
 
       {/* Lit storefront */}
       <mesh position={[0, 1.36, -2.4]}>
@@ -248,7 +311,9 @@ export const MinimarketSet: React.FC<SetProps> = ({ mood, options }) => {
           <meshBasicMaterial map={signTex} color={new THREE.Color(flicker, flicker, flicker)} toneMapped={false} />
         </mesh>
         <Glow position={[0, -0.1, 0.24]} size={[3.5, 1.5]} color="#ffd9a0" opacity={isNight ? 0.2 : 0.06} />
-        <pointLight position={[0, -0.55, 1.0]} color="#ffdca0" intensity={isNight ? 4.5 : 1.4} distance={6} decay={2} />
+        {/* tight additive halo = cheap, deterministic bloom on the lettering */}
+        <Glow position={[0, 0.04, 0.2]} size={[2.9, 0.9]} color="#ffb59a" opacity={isNight ? 0.17 : 0.05} />
+        <pointLight position={[0, -0.55, 1.0]} color="#ffdca0" intensity={isNight ? 2.0 : 0.8} distance={6} decay={2} />
       </group>
       <Glow position={[0, 1.2, -1.9]} size={[3.6, 2.8]} color="#ffe7b0" opacity={isNight ? 0.14 : 0.05} />
 

@@ -14,10 +14,19 @@ import {
 import {
   rustedSignTexture,
   softBokehTexture,
-  verticalReflectionTexture,
+  bumpTexture,
+  puddleMaskTexture,
+  roughnessTexture,
   wallClockTexture,
   woodPlankTexture,
 } from "./cartoonTextures";
+import {
+  ContactAO,
+  CreviceAO,
+  PuddleReflector,
+  ShadowKeyLight,
+  type ShadowLightSpec,
+} from "./dioramaLighting";
 import type { SetProps } from "./types";
 
 const HILLS_A: [number, number][] = [
@@ -31,6 +40,17 @@ const HILLS_B: [number, number][] = [
 
 /** Where the 2026 lamp beam starts: the bulb and the cone apex share this point */
 const BEAM_APEX: [number, number, number] = [1.0, 3.0, -1.2];
+
+/** Spot aimed from the bulb across the planks (coordinates relative to BEAM_APEX) */
+const BULB_LIGHT: ShadowLightSpec = {
+  type: "spot",
+  position: [0, 0, 0],
+  target: [-0.85, -3.0, 1.2],
+  color: "#ffc474",
+  intensity: 4.2,
+  angle: 1.16,
+  penumbra: 0.6,
+};
 
 /** Gold memory teacup with its own steam (ending ghost) */
 const GhostCup: React.FC<{ position: [number, number, number]; phase: number }> = ({ position, phase }) => {
@@ -91,7 +111,10 @@ export const JembatanStasiunSet: React.FC<SetProps> = ({ mood, options }) => {
     [is2026]
   );
   const signTex = useMemo(() => rustedSignTexture(is2026, false), [is2026]);
-  const reflTex = useMemo(() => verticalReflectionTexture("bridge_2026"), []);
+  // puddle pattern shared by the roughness map and the planar reflection
+  const roughTex = useMemo(() => roughnessTexture(8), []);
+  const maskTex = useMemo(() => puddleMaskTexture(8), []);
+  const bumpTex = useMemo(() => bumpTexture("wood", 1, 3), []);
   const clockTex = useMemo(() => wallClockTexture(), []);
 
   // Uneven electrical stutter; after lampDieFrame the lamp goes out
@@ -109,12 +132,13 @@ export const JembatanStasiunSet: React.FC<SetProps> = ({ mood, options }) => {
   const iron = is2026 ? "#48566a" : "#59616c";
   const signW = (is2026 ? 2.0 : 1.82) * signScale;
   const signH = signW / (1024 / 440);
+  const rimTint = is2026 ? "#8fb4ff" : "#ffc58a";
 
   return (
     <group>
       {/* Distance: dusk hills (2023) or moonlit hills with a few lit windows (2026) */}
-      <InkShape position={[0, -0.2, -10]} color={is2026 ? "#14244c" : "#c07c84"} points={HILLS_A} fog={false} />
-      <InkShape position={[0, -0.55, -8.4]} color={is2026 ? "#0d1938" : "#8c5670"} points={HILLS_B} fog={false} />
+      <InkShape position={[0, -0.2, -10]} color={is2026 ? "#14244c" : "#c07c84"} points={HILLS_A} />
+      <InkShape position={[0, -0.55, -8.4]} color={is2026 ? "#0d1938" : "#8c5670"} points={HILLS_B} />
       {is2026 && (
         <group>
           <mesh position={[-1.5, 4.6, -9.6]}>
@@ -125,37 +149,44 @@ export const JembatanStasiunSet: React.FC<SetProps> = ({ mood, options }) => {
           {Array.from({ length: 26 }, (_, i) => (
             <mesh key={i} position={[-2.9 + ((i * 1.37) % 5.8), 0.05 + ((i * 0.53) % 0.85), -8.3]}>
               <planeGeometry args={[0.07, 0.09]} />
-              <meshBasicMaterial color={i % 3 === 0 ? "#8fc0ff" : "#ffcf75"} fog={false} toneMapped={false} />
+              <meshBasicMaterial color={i % 3 === 0 ? "#8fc0ff" : "#ffcf75"} toneMapped={false} />
             </mesh>
           ))}
         </group>
       )}
 
-      {/* Deck */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.01, 0.9]} receiveShadow>
+      {/* Deck: plank relief, wet-vs-dry gloss, mirrored puddles */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.01, 0.9]}>
         <planeGeometry args={[5.8, 7.2]} />
-        <meshStandardMaterial map={plankTex} roughness={is2026 ? 0.34 : 0.88} metalness={is2026 ? 0.35 : 0.02} />
+        <meshStandardMaterial
+          map={plankTex}
+          bumpMap={bumpTex}
+          bumpScale={1.6}
+          roughnessMap={is2026 ? roughTex : null}
+          roughness={is2026 ? 1 : 0.9}
+          metalness={is2026 ? 0.2 : 0.02}
+        />
       </mesh>
-      <InkBox args={[5.8, 0.14, 0.16]} position={[0, -0.02, -2.7]} color={rail} />
       {is2026 && (
-        <>
-          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0.2, 0.008, 0.2]} renderOrder={1}>
-            <planeGeometry args={[3.2, 4.4]} />
-            <meshBasicMaterial map={reflTex} transparent opacity={0.25 + 0.6 * Math.min(1, lampFlicker)} blending={THREE.AdditiveBlending} depthWrite={false} />
-          </mesh>
-          {[[-0.7, 0.9, 0.55], [0.8, -0.4, 0.42], [0.15, 1.7, 0.34]].map(([x, z, r], i) => (
-            <mesh key={i} rotation={[-Math.PI / 2, 0, 0]} position={[x, 0.01 + i * 0.001, z]} scale={[1, 0.5, 1]} renderOrder={1}>
-              <circleGeometry args={[r, 28]} />
-              <meshBasicMaterial color="#7fa8ff" transparent opacity={0.14} blending={THREE.AdditiveBlending} depthWrite={false} />
-            </mesh>
-          ))}
-        </>
+        <PuddleReflector position={[0, -0.004, 0.9]} size={[5.8, 7.2]} mask={maskTex} strength={0.5} />
       )}
+      {/* AO along the railing and at the feet of every post */}
+      <CreviceAO position={[0, 0.014, -2.42]} size={[5.6, 0.42]} rotation={[-Math.PI / 2, 0, 0]} opacity={0.85} />
+      {[-1.6, 1.6].map((x) => (
+        <ContactAO key={x} position={[x, 0.015, -2.33]} size={[0.42, 0.3]} />
+      ))}
+      {options?.hideSign !== true &&
+        [-0.66 * signScale, 0.66 * signScale].map((x) => (
+          <ContactAO key={x} position={[x, 0.015, -2.22]} size={[0.34, 0.24]} />
+        ))}
+      <ContactAO position={[-1.34, 0.016, -1.93]} size={[0.5, 0.36]} />
+      <ContactAO position={[-0.98, 0.016, -2.06]} size={[0.52, 0.3]} />
+      <InkBox args={[5.8, 0.14, 0.16]} position={[0, -0.02, -2.7]} color={rail} />
       <InkBox args={[5.6, 0.014, 0.13]} position={[0, 0.004, -1.68]} color={is2026 ? "#8a7c4a" : "#f0c24b"} edgeWidth={1.0} />
 
       {/* Canopy posts, roof and beam */}
       {[-1.6, 1.6].map((x) => (
-        <InkBox key={x} args={[0.12, 3.6, 0.12]} position={[x, 1.8, -2.35]} color={is2026 ? "#35445c" : "#7b4a2a"} />
+        <InkBox key={x} args={[0.12, 3.6, 0.12]} position={[x, 1.8, -2.35]} color={is2026 ? "#35445c" : "#7b4a2a"} rim={rimTint} />
       ))}
       <InkBox args={[3.9, 0.16, 0.5]} position={[0, 3.58, -2.2]} color={is2026 ? "#2a3850" : "#6b3e24"} />
       <InkShape
@@ -168,10 +199,10 @@ export const JembatanStasiunSet: React.FC<SetProps> = ({ mood, options }) => {
         <>
       {/* Signboard on twin iron posts */}
       {[-0.66 * signScale, 0.66 * signScale].map((x) => (
-        <InkBox key={x} args={[0.075, signY, 0.06]} position={[x, signY / 2, -2.24]} color={iron} />
+        <InkBox key={x} args={[0.075, signY, 0.06]} position={[x, signY / 2, -2.24]} color={iron} rim={rimTint} />
       ))}
       <group position={[0, signY, -2.16]} rotation={[0, 0, is2026 ? -0.022 : 0]}>
-        <InkBox args={[signW + 0.07, signH + 0.07, 0.06]} color={is2026 ? "#26333e" : "#4a2f1e"} />
+        <InkBox args={[signW + 0.07, signH + 0.07, 0.06]} color={is2026 ? "#26333e" : "#4a2f1e"} rim={rimTint} />
         <mesh position={[0, 0, 0.034]}>
           <planeGeometry args={[signW, signH]} />
           <meshBasicMaterial map={signTex} color={is2026 ? "#dce4f0" : "#ffffff"} toneMapped={false} />
@@ -183,7 +214,7 @@ export const JembatanStasiunSet: React.FC<SetProps> = ({ mood, options }) => {
 
       {/* Iron railing (straight in 2023, bent and rusty in 2026) */}
       <group position={[0, 0, -2.46]}>
-        <InkBox args={[5.4, 0.075, 0.08]} position={[0, 1.0, 0]} rotation={[0, 0, is2026 ? 0.012 : 0]} color={rail} />
+        <InkBox args={[5.4, 0.075, 0.08]} position={[0, 1.0, 0]} rotation={[0, 0, is2026 ? 0.012 : 0]} color={rail} rim={rimTint} />
         <InkBox args={[5.4, 0.05, 0.06]} position={[0, 0.34, 0]} color={rail} />
         {Array.from({ length: 17 }, (_, i) => {
           const x = -2.4 + i * 0.3;
@@ -195,6 +226,7 @@ export const JembatanStasiunSet: React.FC<SetProps> = ({ mood, options }) => {
               position={[x, bent ? 0.42 : 0.51, 0]}
               rotation={[0, 0, bent ? (i === 6 ? 0.22 : -0.16) : 0]}
               color={rail}
+              rim={rimTint}
               edgeWidth={1.1}
             />
           );
@@ -203,7 +235,7 @@ export const JembatanStasiunSet: React.FC<SetProps> = ({ mood, options }) => {
 
       {/* Station clock, bench, bin, forgotten suitcase, paper schedule */}
       <group position={[-1.34, 2.12, -2.24]}>
-        <InkCylinder args={[0.19, 0.19, 0.07, 24]} rotation={[Math.PI / 2, 0, 0]} color={iron} />
+        <InkCylinder args={[0.19, 0.19, 0.07, 24]} rotation={[Math.PI / 2, 0, 0]} color={iron} rim={rimTint} />
         <mesh position={[0, 0, 0.042]}>
           <circleGeometry args={[0.165, 24]} />
           <meshBasicMaterial map={clockTex} color={is2026 ? "#9aa8c0" : "#ffffff"} toneMapped={false} />
@@ -269,7 +301,10 @@ export const JembatanStasiunSet: React.FC<SetProps> = ({ mood, options }) => {
           {lampFlicker > 0.02 && (
             <>
               <Glow position={[0, 0, 0.1]} size={1.25} color="#ffcb70" opacity={0.6 * Math.min(1, lampFlicker)} />
-              <pointLight position={[0, -0.15, 0.3]} color="#ffb862" intensity={3.4 * lampFlicker} distance={6.5} decay={2} />
+              <Glow position={[0, 0, 0.12]} size={0.42} color="#fff0c4" opacity={0.75 * Math.min(1, lampFlicker)} />
+              {/* shadow-casting key: same origin as bulb and cone, flickers and dies with them */}
+              <ShadowKeyLight spec={BULB_LIGHT} scale={lampFlicker} />
+              <pointLight position={[0, -0.15, 0.3]} color="#ffb862" intensity={1.2 * lampFlicker} distance={5} decay={2} />
               <LightPoolCone
                 lampPosition={[0, 0, 0]}
                 floorY={0.012 - BEAM_APEX[1]}

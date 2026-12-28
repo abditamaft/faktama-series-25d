@@ -220,6 +220,10 @@ export interface CharacterRenderOptions {
   rimColor?: string;
   /** Warm transparent memory silhouette (ending ghost) */
   goldSilhouette?: boolean;
+  /** Soft directional self-shading on the side facing away from the key light */
+  shade?: { side: "left" | "right" | "bottom"; color: string; strength: number };
+  /** Warm lamp light bleeding through the lower umbrella canopy */
+  canopyGlow?: string;
 }
 
 // Backward-compatibility type aliases

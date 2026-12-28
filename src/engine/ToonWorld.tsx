@@ -2,6 +2,7 @@ import React, { useEffect, useMemo } from "react";
 import { ThreeCanvas } from "@remotion/three";
 import { useVideoConfig } from "remotion";
 import * as THREE from "three";
+import { DioramaLightContext, DioramaLightRig, type SetLighting } from "../sets/dioramaLighting";
 import type { MoodPreset } from "../types/scene";
 import { MOOD_THEMES, type MoodTheme } from "./mood";
 
@@ -112,6 +113,8 @@ export interface ToonWorldProps {
   mood: MoodPreset;
   children: React.ReactNode;
   overlay?: React.ReactNode;
+  /** Per-set key light, shadows, fog and grading (null = plain mood lighting) */
+  lighting?: SetLighting | null;
   /** Optional viewport dimensions for lightweight split-screen panes */
   widthOverride?: number;
   heightOverride?: number;
@@ -121,7 +124,8 @@ export interface ToonWorldProps {
  * Lightweight 3D Toon World wrapper tailored for RTX 3050 4GB VRAM:
  * - Full nostalgic dusk sky dome gradient (`golden_hour`) & deep abyss (`midnight_teal`)
  * - Soft multi-layer atmospheric sun bloom (no hard circle edge)
- * - Directional key shadow (1024×1024) + mood-synced rim lighting
+ * - Per-set shadow key light (see sets/dioramaLighting) + mood-synced rim lighting
+ * - ACES tone mapping; standees stay unlit and tone-map free
  * - Thin CSS atmospheric glow & vignette (zero heavy postprocessing passes)
  */
 export const ToonWorld: React.FC<ToonWorldProps> = ({
@@ -130,6 +134,7 @@ export const ToonWorld: React.FC<ToonWorldProps> = ({
   overlay,
   widthOverride,
   heightOverride,
+  lighting = null,
 }) => {
   const video = useVideoConfig();
   const width = widthOverride ?? video.width;
@@ -150,7 +155,6 @@ export const ToonWorld: React.FC<ToonWorldProps> = ({
         width={width}
         height={height}
         shadows="percentage"
-        flat
         dpr={1}
         camera={{ fov: 38, near: 0.1, far: 100, position: [0, 1.48, 5.4] }}
         gl={{
@@ -158,40 +162,39 @@ export const ToonWorld: React.FC<ToonWorldProps> = ({
           powerPreference: "high-performance",
           preserveDrawingBuffer: true,
           alpha: false,
+          toneMapping: THREE.ACESFilmicToneMapping,
+          toneMappingExposure: lighting?.exposure ?? 1.05,
         }}
       >
         <color attach="background" args={[mood.backgroundColor]} />
-        <fog attach="fog" args={[mood.fogColor, mood.fogNear, mood.fogFar]} />
+        <fog
+          attach="fog"
+          args={[
+            lighting?.fog.color ?? mood.fogColor,
+            lighting?.fog.near ?? mood.fogNear,
+            lighting?.fog.far ?? mood.fogFar,
+          ]}
+        />
 
         <SkyDome mood={mood} />
         <SoftSunBloom mood={mood} />
 
-        {/* Three-point stylized toon lighting */}
+        {/* Fill + rim from the mood; the shadow-casting key belongs to the set */}
         <hemisphereLight
-          args={[mood.hemiSky, mood.hemiGround, mood.hemiIntensity]}
+          args={[mood.hemiSky, mood.hemiGround, mood.hemiIntensity * (lighting?.fill ?? 1)]}
         />
-        <directionalLight
-          position={mood.keyPosition}
-          color={mood.keyColor}
-          intensity={mood.keyIntensity}
-          castShadow
-          shadow-mapSize-width={1024}
-          shadow-mapSize-height={1024}
-          shadow-camera-near={0.5}
-          shadow-camera-far={24}
-          shadow-camera-left={-5}
-          shadow-camera-right={5}
-          shadow-camera-top={5}
-          shadow-camera-bottom={-3}
-          shadow-bias={-0.0005}
-        />
+        {lighting ? (
+          <DioramaLightRig lighting={lighting} />
+        ) : (
+          <directionalLight position={mood.keyPosition} color={mood.keyColor} intensity={mood.keyIntensity} />
+        )}
         <directionalLight
           position={mood.rimPosition}
           color={mood.rimColor}
-          intensity={mood.rimIntensity}
+          intensity={mood.rimIntensity * (lighting?.rim ?? 1)}
         />
 
-        {children}
+        <DioramaLightContext.Provider value={lighting}>{children}</DioramaLightContext.Provider>
       </ThreeCanvas>
 
       {/* Lightweight CSS atmospheric haze & warm/cool depth bloom */}

@@ -1,6 +1,6 @@
 # AGENTS.md — Faktama Series 2.5D
 
-Index wajib untuk agen AI (Muse / kontributor). **Baca kedelapan file (`01`–`08`) di `reference/rules/` sebelum membuat/mengubah episode, karakter, set, atau kode engine.**
+Index wajib untuk agen AI (Muse / kontributor). **Baca kesembilan file (`01`–`09`) di `reference/rules/` sebelum membuat/mengubah episode, karakter, set, atau kode engine.**
 
 ## Peta Aturan Wajib (`reference/STYLE_BIBLE.md`)
 1. `reference/rules/01_characters_and_wardrobe.md` — Karakter & outfit parametrik (`cast.json`), anti-terkunci, SOP lanjutan vs cerita baru, `shot.npcs[]`, **Priority Object Orientation**, dan **Side-Profile Hairline & Ear Anatomy**.
@@ -11,6 +11,7 @@ Index wajib untuk agen AI (Muse / kontributor). **Baca kedelapan file (`01`–`0
 6. `reference/rules/06_audio_and_autosfx.md` — VO, BGM manual `.mp3`, dan SOP `scripts/build_sfx.py`.
 7. `reference/rules/07_cartoon_diorama_style.md` — Gaya wajib **3D Cartoon Diorama** (ink outline `#1b161e`, `cartoonPrimitives.tsx`, `cartoonTextures.ts`, tanpa latar PNG anime detail).
 8. `reference/rules/08_motion_and_interactive_micro_animation.md` — *Action-reaction*, **Locomotion & Walk/Run Rules** (dilarang lari di tempat), variasi `armPose`, gerak bibir `talkRanges`, kamera sinematik, `shot.fx`, properti interaktif.
+9. `reference/rules/09_diorama_shading_shadows_and_pbr.md` — 11 teknik shading/PBR stylized. **Dilarang membuat set baru tanpa bayangan terarah + contact AO** (`src/sets/dioramaLighting.tsx`).
 
 ## Larangan & Standar Keras
 - Jangan mengkloning karakter referensi; jaga identitas orisinal tiap cerita.

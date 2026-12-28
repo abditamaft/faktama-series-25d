@@ -12,10 +12,15 @@ import {
 } from "./cartoonPrimitives";
 import {
   asphaltWetTexture,
+  bumpTexture,
+  puddleMaskTexture,
   radioShopSignTexture,
+  roughnessTexture,
+  softBokehTexture,
   wallPlasterTexture,
   woodPlankTexture,
 } from "./cartoonTextures";
+import { ContactAO, CreviceAO, PuddleReflector, SssGlow } from "./dioramaLighting";
 import type { SetProps } from "./types";
 
 /** A tiny shelf radio built from outlined boxes */
@@ -26,7 +31,8 @@ const ShelfRadio: React.FC<{
   glow?: boolean;
 }> = ({ position, color, w = 0.3, glow = false }) => (
   <group position={position}>
-    <InkBox args={[w, 0.2, 0.12]} color={color} edgeWidth={1.2} />
+    <InkBox args={[w, 0.2, 0.12]} color={color} edgeWidth={1.2} rim="#ffc27a" />
+    <ContactAO position={[0, -0.098, 0.01]} size={[w * 1.25, 0.2]} opacity={0.85} />
     <mesh position={[w * 0.2, 0.02, 0.064]}>
       <planeGeometry args={[w * 0.34, 0.07]} />
       <meshBasicMaterial color={glow ? "#ffd06a" : "#d9ccae"} toneMapped={false} />
@@ -53,18 +59,42 @@ export const TokoRadioSet: React.FC<SetProps> = () => {
   const wallTex = useMemo(() => wallPlasterTexture("#e7b877", "#b9804c", "#6a4630", 2), []);
   const woodTex = useMemo(() => woodPlankTexture("#9a623a", INK_COLOR, 1, 1), []);
   const floorTex = useMemo(() => asphaltWetTexture(false), []);
+  const roughTex = useMemo(() => roughnessTexture(11), []);
+  const maskTex = useMemo(() => puddleMaskTexture(11), []);
+  const plasterBump = useMemo(() => bumpTexture("plaster", 2, 2), []);
+  const woodBump = useMemo(() => bumpTexture("wood", 1, 1), []);
 
   return (
     <group>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]} receiveShadow>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]}>
         <planeGeometry args={[10, 10]} />
-        <meshStandardMaterial map={floorTex} color="#b9a39a" roughness={0.4} metalness={0.25} />
+        <meshStandardMaterial
+          map={floorTex}
+          color="#d9c2b4"
+          roughnessMap={roughTex}
+          roughness={1}
+          metalness={0.18}
+        />
+      </mesh>
+      <PuddleReflector position={[0, -0.008, 0]} size={[10, 10]} mask={maskTex} strength={0.3} tint="#ffd9b0" />
+      {/* lamp light on the pavement: shadows cut into it */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-0.1, 0.004, -0.4]} renderOrder={1}>
+        <planeGeometry args={[3.6, 3.2]} />
+        <meshBasicMaterial
+          map={softBokehTexture("#ffc27a")}
+          transparent
+          opacity={0.5}
+          blending={THREE.AdditiveBlending}
+          depthWrite={false}
+          toneMapped={false}
+        />
       </mesh>
 
-      <mesh position={[0, 1.7, -2.5]}>
+      <mesh position={[0, 1.7, -2.5]} receiveShadow>
         <planeGeometry args={[3.4, 3.4]} />
-        <meshStandardMaterial map={wallTex} roughness={0.95} />
+        <meshStandardMaterial map={wallTex} bumpMap={plasterBump} bumpScale={1.6} roughness={0.95} />
       </mesh>
+      <CreviceAO position={[0, 0.022, -2.26]} size={[3.3, 0.44]} rotation={[-Math.PI / 2, 0, 0]} />
       <InkBox args={[0.12, 3.4, 0.14]} position={[-1.64, 1.7, -2.44]} color="#6b4128" />
       <InkBox args={[0.12, 3.4, 0.14]} position={[1.64, 1.7, -2.44]} color="#6b4128" />
 
@@ -98,7 +128,20 @@ export const TokoRadioSet: React.FC<SetProps> = () => {
         <meshBasicMaterial color="#6e4128" toneMapped={false} />
       </mesh>
       {[0.98, 1.56, 2.14].map((y) => (
-        <InkBox key={y} args={[2.7, 0.06, 0.24]} position={[0, y, -2.34]} map={woodTex} />
+        <group key={y}>
+          <InkBox args={[2.7, 0.06, 0.24]} position={[0, y, -2.34]} map={woodTex} bumpMap={woodBump} />
+          {/* deep AO in the shelf bay right under each board */}
+          <CreviceAO position={[0, y - 0.13, -2.445]} size={[2.7, 0.22]} opacity={0.95} />
+        </group>
+      ))}
+      {[-1.34, 1.34].map((x, i) => (
+        <CreviceAO
+          key={x}
+          position={[x, 1.62, -2.44]}
+          size={[1.7, 0.24]}
+          rotation={[0, 0, i === 0 ? Math.PI / 2 : -Math.PI / 2]}
+          opacity={0.9}
+        />
       ))}
       {[
         [-0.98, 1.11, "#b0683c"],
@@ -129,13 +172,16 @@ export const TokoRadioSet: React.FC<SetProps> = () => {
 
       {/* Lamp + warm glow */}
       <group position={[-0.95, 2.45, -1.7]} rotation={[0, 0, Math.sin(t * 1.1) * 0.03]}>
-        <InkBox args={[0.02, 0.4, 0.02]} position={[0, 0.2, 0]} color={INK_COLOR} />
+        <InkBox args={[0.02, 0.4, 0.02]} position={[0, 0.2, 0]} color={INK_COLOR} castShadow={false} />
         <InkShape color="#3c7a66" points={[[-0.2, -0.05], [-0.08, 0.09], [0.08, 0.09], [0.2, -0.05]]} />
         <InkSphere position={[0, -0.09, 0]} radius={0.06} color="#fff0c2" unlit />
         <Glow position={[0, -0.09, 0.08]} size={1.3} color="#ffd27a" opacity={0.6} />
-        <pointLight position={[0, -0.2, 0.3]} color="#ffc677" intensity={2.6} distance={5} decay={2} />
+        <Glow position={[0, -0.09, 0.1]} size={0.32} color="#fff1c6" opacity={0.8} />
+        <pointLight position={[0, -0.2, 0.3]} color="#ffc677" intensity={1.1} distance={5} decay={2} />
       </group>
       <Glow position={[0, 1.5, -2.0]} size={[3.4, 2.8]} color="#ffbe6a" opacity={0.18} />
+      {/* subsurface glow along the thin awning near the lamp */}
+      <SssGlow position={[-0.72, 2.45, -1.96]} size={[1.6, 0.34]} opacity={0.34} />
 
       {/* Potted plant + stacked boxes */}
       <group position={[-1.3, 0, -1.6]}>
