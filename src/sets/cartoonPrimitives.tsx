@@ -2,6 +2,7 @@ import React, { useEffect, useMemo } from "react";
 import { Edges } from "@react-three/drei";
 import * as THREE from "three";
 import { contactShadowTexture, lightPoolTexture, softBokehTexture } from "./cartoonTextures";
+import { materialFx } from "./dioramaLighting";
 
 export const INK_COLOR = "#1b161e";
 
@@ -21,6 +22,12 @@ export interface InkBoxProps {
   receiveShadow?: boolean;
   edgeColor?: string;
   edgeWidth?: number;
+  /** Fresnel rim tint (curved / hero props) */
+  rim?: string;
+  /** emissive-wrap SSS tint (thin backlit material) */
+  sss?: string;
+  bumpMap?: THREE.Texture;
+  bumpScale?: number;
 }
 
 /**
@@ -38,10 +45,14 @@ export const InkBox: React.FC<InkBoxProps> = ({
   emissiveIntensity,
   transparent = false,
   opacity = 1,
-  castShadow = false,
-  receiveShadow = false,
+  castShadow = true,
+  receiveShadow = true,
   edgeColor = INK_COLOR,
   edgeWidth = 1.6,
+  rim,
+  sss,
+  bumpMap,
+  bumpScale = 1.2,
 }) => (
   <mesh
     position={position}
@@ -59,6 +70,9 @@ export const InkBox: React.FC<InkBoxProps> = ({
       emissiveIntensity={emissiveIntensity}
       transparent={transparent}
       opacity={opacity}
+      bumpMap={bumpMap}
+      bumpScale={bumpScale}
+      {...materialFx(rim, sss)}
     />
     <Edges threshold={18} color={edgeColor} lineWidth={edgeWidth} />
   </mesh>
@@ -75,6 +89,8 @@ export interface InkCylinderProps {
   opacity?: number;
   edgeColor?: string;
   edgeWidth?: number;
+  castShadow?: boolean;
+  rim?: string;
 }
 
 /**
@@ -91,8 +107,10 @@ export const InkCylinder: React.FC<InkCylinderProps> = ({
   opacity = 1,
   edgeColor = INK_COLOR,
   edgeWidth = 1.4,
+  castShadow = true,
+  rim,
 }) => (
-  <mesh position={position} rotation={rotation}>
+  <mesh position={position} rotation={rotation} castShadow={castShadow} receiveShadow>
     <cylinderGeometry args={[args[0], args[1], args[2], args[3] ?? 12]} />
     <meshStandardMaterial
       color={color}
@@ -100,6 +118,7 @@ export const InkCylinder: React.FC<InkCylinderProps> = ({
       metalness={metalness}
       transparent={transparent}
       opacity={opacity}
+      {...materialFx(rim)}
     />
     <Edges threshold={32} color={edgeColor} lineWidth={edgeWidth} />
   </mesh>
@@ -219,14 +238,15 @@ export const InkShape: React.FC<{
   opacity?: number;
   edgeWidth?: number;
   fog?: boolean;
-}> = ({ points, position, rotation, color, opacity = 1, edgeWidth = 1.8, fog = true }) => {
+  castShadow?: boolean;
+}> = ({ points, position, rotation, color, opacity = 1, edgeWidth = 1.8, fog = true, castShadow = false }) => {
   const geometry = useMemo(() => {
     const shape = new THREE.Shape(points.map(([x, y]) => new THREE.Vector2(x, y)));
     return new THREE.ShapeGeometry(shape);
   }, [points]);
   useEffect(() => () => geometry.dispose(), [geometry]);
   return (
-    <mesh position={position} rotation={rotation} geometry={geometry}>
+    <mesh position={position} rotation={rotation} geometry={geometry} castShadow={castShadow}>
       <meshBasicMaterial
         color={color}
         transparent={opacity < 1}
@@ -248,14 +268,17 @@ export const InkSphere: React.FC<{
   color: string;
   unlit?: boolean;
   outline?: number;
-}> = ({ position, radius, scale = [1, 1, 1], color, unlit = false, outline = 0.016 }) => (
+  rim?: string;
+  sss?: string;
+}> = ({ position, radius, scale = [1, 1, 1], color, unlit = false, outline = 0.016, rim, sss }) => (
   <group position={position} scale={scale}>
-    <mesh>
+    {/* bulbs (unlit) never cast: they would swallow their own light */}
+    <mesh castShadow={!unlit}>
       <sphereGeometry args={[radius, 16, 12]} />
       {unlit ? (
         <meshBasicMaterial color={color} toneMapped={false} />
       ) : (
-        <meshStandardMaterial color={color} roughness={0.85} />
+        <meshStandardMaterial color={color} roughness={0.85} {...materialFx(rim, sss, 0.6, 0.45)} />
       )}
     </mesh>
     <mesh scale={1 + outline / radius}>

@@ -31,11 +31,11 @@ npx remotion render src/index.ts Eps01HujanDuaTahun out/eps01.mp4 --gl=angle --c
 
 | Lokasi | Isi |
 |---|---|
-| `reference/STYLE_BIBLE.md` + `reference/rules/01–08` | Aturan wajib (baca sebelum membuat episode/set/karakter) |
+| `reference/STYLE_BIBLE.md` + `reference/rules/01–09` | Aturan wajib (baca sebelum membuat episode/set/karakter) |
 | `src/characters/` | Registry, renderer sprite canvas, NPC |
 | `src/props/` | *Hero prop* kanonis (`radioTua.ts`, `RadioTua3D.tsx`) |
 | `src/engine/` | `ToonWorld`, `CutoutCharacter25D`, `CameraRig`, `ShotFx`, `AtmosphereFX`, `AudioTrackLayer`, tipografi |
-| `src/sets/` | `KamarRakaSet`, `MinimarketSet`, `TokoRadioSet`, `KedaiNayaSet`, `JembatanStasiunSet`, `DiegeticInsertSet`, set demo; `cartoonPrimitives.tsx` & `cartoonTextures.ts` |
+| `src/sets/` | `KamarRakaSet`, `MinimarketSet`, `TokoRadioSet`, `KedaiNayaSet`, `JembatanStasiunSet`, `DiegeticInsertSet`, set demo; `cartoonPrimitives.tsx`, `cartoonTextures.ts` & `dioramaLighting.tsx` |
 | `episodes/eps-01-hujan-dua-tahun/` | `naskah.txt`, `cast.json`, `scenes.json`, `word_timings.json`, `series_state.json` |
 | `scripts/` | `validate_scenes.py`, `build_sfx.py`, `radio_voice_fx.py`, `align_subtitles.py`, `transcribe_vo.py` |
 

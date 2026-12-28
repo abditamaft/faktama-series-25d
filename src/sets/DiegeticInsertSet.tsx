@@ -513,6 +513,8 @@ export const DiegeticInsertSet: React.FC<SetProps> = ({ options }) => {
       <group>
         {background}
         <Layer map={textures.art} x={0} y={0} w={1080} h={1920} z={0.01} order={1} />
+        {/* soft additive halo behind the clock (bloom stand-in) */}
+        <Layer map={softBokehTexture("#9fd0ff")} x={240} y={300} w={600} h={420} z={0.015} additive opacity={0.26 + Math.sin(t * 2.4) * 0.03} order={2} />
         <Layer map={colon ? textures.clockOn : textures.clockOff} x={300} y={420} w={480} h={180} z={0.02} order={2} />
         <Layer map={hot ? textures.dateHot : textures.date} x={300} y={620} w={480} h={84} z={0.02} order={2} />
         <Layer map={textures.note} x={300} y={650 + slide * 130} w={480} h={246} z={0.03} opacity={Math.min(1, slide)} order={3} />

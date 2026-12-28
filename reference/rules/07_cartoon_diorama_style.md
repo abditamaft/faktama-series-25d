@@ -26,15 +26,14 @@ Lebar terlihat sempit. Di dinding belakang (jarak kamera ±7,5) hanya sekitar **
 - Insert (`DiegeticInsertSet`) ditulis dalam koordinat layar `1080×1920`; kamera baku `from [0,1.05,4.05]`, `lookAt [0,1.05,0]`, `fov 38`. Isi penting di `x 90–990`, `y 200–1500`.
 
 ## 4. Karakter Menyatu dengan Set
-- Sprite dirender **unlit** (`meshBasicMaterial`, canvas `flat` tanpa tone mapping) supaya warna kartun tidak pucat; suasana diberi lewat *tint* multiply.
+- Sprite dirender **unlit** (`meshBasicMaterial`, `toneMapped={false}`) supaya warna kartun tidak pucat; suasana diberi lewat *tint* multiply, *self-shading* tipis, dan bayangan siluet (modul `09`). Set 3D sendiri memakai ACES.
 - Outline tinta dan **rim light tipis satu sisi** (`rimSide`) dibakar ke sprite. Tidak ada halo keliling.
 - Aura lembut hanya untuk bayangan kenangan (`opacity` rendah + `tintColor`, atau `ghost: "gold"`). NPC tidak pernah beraura.
 - Pakaian konsisten di semua `facing` (flanel tetap kotak-kotak, termasuk lengan).
 
 ## 5. Cahaya & Lantai
 - Malam: kolam cahaya lampu hangat di lantai bermotif + cahaya dingin dari jendela/bulan.
-- Kontak bayangan di bawah setiap karakter dan furnitur utama.
-- Pantulan ringan (tekstur buram + sprite terbalik) untuk aspal dan papan basah; tanpa SSR/FBO.
+- Bayangan terarah, contact AO, dan pantulan genangan planar: lihat modul `09`.
 
 ## 6. Larangan
 - NPC ditanam di file set (NPC hanya dari `shot.npcs[]`).

@@ -9,7 +9,7 @@ import {
   SPRITE_VIEW_H,
   SPRITE_VIEW_W,
 } from "../characters/spriteBuilder";
-import { ContactShadow } from "../sets/cartoonPrimitives";
+import { ContactAO, shadingFor, useDioramaLighting } from "../sets/dioramaLighting";
 import { softBokehTexture, tearTexture } from "../sets/cartoonTextures";
 import type {
   ArmPose,
@@ -207,6 +207,9 @@ export const CutoutCharacter25D: React.FC<CutoutCharacter25DProps> = ({
   const { fps } = useVideoConfig();
   const t = frame / fps;
   const isNight = mood.id === "midnight_teal";
+  const lighting = useDioramaLighting();
+  // Self-shading and rim follow the set's real light source
+  const lit = lighting ? shadingFor(lighting, position[0]) : null;
 
   const resolvedOutfit = outfit ?? profile.defaultOutfit;
   const blinkSeed = useMemo(
@@ -232,7 +235,7 @@ export const CutoutCharacter25D: React.FC<CutoutCharacter25DProps> = ({
   const mouthOpen = Boolean(talking) && facing !== "back" && (frame - talking![0]) % 7 < 4;
 
   const effectiveRimSide: RimSide =
-    rimSide ?? (mood.rimPosition[0] < 0 ? "left" : "right");
+    lit?.rimSide ?? rimSide ?? (mood.rimPosition[0] < 0 ? "left" : "right");
   const rimColor = ghost === "gold" ? "#fff0c4" : isNight ? "#a9c8f5" : "#ffe4ab";
 
   const renderOptions: CharacterRenderOptions = {
@@ -249,11 +252,18 @@ export const CutoutCharacter25D: React.FC<CutoutCharacter25DProps> = ({
     rimSide: effectiveRimSide,
     rimColor,
     goldSilhouette: ghost === "gold",
+    shade:
+      lighting && lit && !ghost
+        ? { side: lit.shadeSide, ...lighting.shade }
+        : undefined,
+    canopyGlow: lighting?.canopyGlow,
     blurPx,
   };
   // renderChibiSpriteCanvas is cached per full state, so this is cheap per frame
   const spriteCanvas = renderChibiSpriteCanvas(profile, renderOptions);
-  const reflCanvas = reflect ? renderChibiReflectionCanvas(profile, renderOptions) : null;
+  // Sets with a planar puddle reflector mirror the standee for real
+  const fakeReflection = reflect && !lighting?.planarReflection;
+  const reflCanvas = fakeReflection ? renderChibiReflectionCanvas(profile, renderOptions) : null;
 
   const spriteTexture = useMemo(() => makeTexture(spriteCanvas), [spriteCanvas]);
   const reflTexture = useMemo(
@@ -280,6 +290,22 @@ export const CutoutCharacter25D: React.FC<CutoutCharacter25DProps> = ({
     const base = new THREE.Color(ghost === "gold" ? "#ffffff" : isNight ? "#c6d0ea" : "#fff3e6");
     return base.multiply(new THREE.Color(tintColor));
   }, [ghost, isNight, tintColor]);
+  // Depth tint instead of receiveShadow: dims gently under canopies / passing posts
+  const zone = lighting?.zoneTint ? lighting.zoneTint(position[0], t) : 1;
+  const zonedColor = zone === 1 ? surfaceColor : surfaceColor.clone().multiplyScalar(zone);
+  // Where the lit dial of a carried radio sits (sprite view px), for its halo
+  const radioPart = heldProp === "radio" || heldProp === "portable_radio" || prop === "radio";
+  let dial: [number, number] | null = null;
+  if (!ghost && facing !== "back") {
+    if (armPose === "hold_umbrella_radio") {
+      dial = facing === "front" ? [197, 497] : [236, 496];
+    } else if (radioPart && facing === "front") {
+      dial = [283, 459];
+    }
+    if (dial && facing === "left") dial = [SPRITE_VIEW_W - dial[0], dial[1]];
+  }
+  // Feet leave the ground in the flight poses of the run
+  const airborne = running && (gait === 4 || gait === 8);
 
   const width = baseHeight * SPRITE_ASPECT;
   const centerY = baseHeight * (0.5 - SPRITE_FEET_BOTTOM_FRAC);
@@ -318,10 +344,10 @@ export const CutoutCharacter25D: React.FC<CutoutCharacter25DProps> = ({
   return (
     <group position={[position[0] + offsetX, position[1] + offsetY, position[2]]}>
       {!isGhost && !isBlurred && position[1] <= 0.05 && (
-        <ContactShadow
-          position={[0, 0.01 - offsetY, 0.02]}
-          size={[1.12 * scale, 0.5 * scale]}
-          opacity={isNight ? 0.78 : 0.6}
+        <ContactAO
+          position={[0, 0.021 - offsetY, 0.02]}
+          size={airborne ? [0.82 * scale, 0.34 * scale] : [1.12 * scale, 0.5 * scale]}
+          opacity={(isNight ? 0.82 : 0.62) * (airborne ? 0.45 : 1)}
         />
       )}
 
@@ -352,7 +378,9 @@ export const CutoutCharacter25D: React.FC<CutoutCharacter25DProps> = ({
           <planeGeometry args={[width, baseHeight]} />
           <meshBasicMaterial
             map={spriteTexture}
-            color={surfaceColor}
+            color={zonedColor}
+            // the standee must cast from both faces, or front lights give no shadow
+            shadowSide={THREE.DoubleSide}
             alphaTest={isGhost || isBlurred ? 0.02 : 0.5}
             transparent={isGhost || isBlurred}
             opacity={clampedOpacity}
@@ -360,12 +388,32 @@ export const CutoutCharacter25D: React.FC<CutoutCharacter25DProps> = ({
             toneMapped={false}
           />
         </mesh>
+        {dial && (
+          <mesh
+            position={[
+              (dial[0] / SPRITE_VIEW_W - 0.5) * width,
+              centerY + (0.5 - dial[1] / SPRITE_VIEW_H) * baseHeight,
+              0.01,
+            ]}
+            renderOrder={renderOrderBase + 1}
+          >
+            <planeGeometry args={[0.46, 0.36]} />
+            <meshBasicMaterial
+              map={softBokehTexture("#ffae3c")}
+              transparent
+              opacity={(isNight ? 0.42 : 0.2) + Math.sin(t * 5.3) * 0.04}
+              blending={THREE.AdditiveBlending}
+              depthWrite={false}
+              toneMapped={false}
+            />
+          </mesh>
+        )}
         {typeof tearStartFrame === "number" && facing === "front" && (
           <Tear startFrame={tearStartFrame} width={width} height={baseHeight} centerY={centerY} />
         )}
       </group>
 
-      {reflect && reflTexture && !isGhost && (
+      {fakeReflection && reflTexture && !isGhost && (
         <group
           position={[0, -0.015, 0.04]}
           rotation={[0, 0, -swayZ]}

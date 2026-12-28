@@ -2412,7 +2412,7 @@ function drawStrap(ctx: CanvasRenderingContext2D, outline: string, from: Pt, to:
   ctx.stroke();
 }
 
-/** The one canonical radio, with a soft amber glow while it is switched on */
+/** The one canonical radio (its dial halo is a real additive plane, see CutoutCharacter25D) */
 function drawCarriedRadio(
   ctx: CanvasRenderingContext2D,
   outline: string,
@@ -2420,11 +2420,6 @@ function drawCarriedRadio(
   cy: number,
   view: "front" | "back" | "side"
 ): void {
-  const glow = ctx.createRadialGradient(cx, cy - 6, 6, cx, cy - 6, view === "side" ? 52 : 92);
-  glow.addColorStop(0, view === "back" ? "rgba(255,184,72,0.32)" : "rgba(255,184,72,0.55)");
-  glow.addColorStop(1, "rgba(255,160,48,0)");
-  ctx.fillStyle = glow;
-  ctx.fillRect(cx - 92, cy - 98, 184, 184);
   drawRadioTua(ctx, { x: cx, y: cy, width: RADIO_TUA.spriteWidth, view, line: 4.6, ink: outline });
 }
 
@@ -2492,7 +2487,8 @@ function drawUmbrellaCanopy(
   ctx: CanvasRenderingContext2D,
   outline: string,
   cx: number,
-  halfW: number
+  halfW: number,
+  glow?: string
 ): void {
   const y = 112;
   const top = 18;
@@ -2514,6 +2510,14 @@ function drawUmbrellaCanopy(
   );
   ctx.fillStyle = "rgba(255,255,255,0.18)";
   ctx.fill(p2d(`M ${cx - halfW * 0.72} ${y - 30} Q ${cx - halfW * 0.5} ${top + 14} ${cx - 14} ${top + 8} Q ${cx - halfW * 0.45} ${top + 30} ${cx - halfW * 0.72} ${y - 30} Z`));
+  if (glow) {
+    // stylized subsurface: lamp light soaking through the thin fabric near the rim
+    const wrap = ctx.createLinearGradient(0, y - 40, 0, y);
+    wrap.addColorStop(0, `${glow}00`);
+    wrap.addColorStop(1, `${glow}55`);
+    ctx.fillStyle = wrap;
+    ctx.fillRect(cx - halfW, y - 40, halfW * 2, 40);
+  }
   ctx.restore();
   setupStroke(ctx, outline, 3.0);
   ctx.beginPath();
@@ -2787,7 +2791,8 @@ function drawChibiBase(
   blink: boolean,
   gait: number,
   running: boolean,
-  mouthOpen: boolean
+  mouthOpen: boolean,
+  canopyGlow?: string
 ): void {
   const pal = derivePalette(def, outfit);
   const backView = facing === "back";
@@ -2829,7 +2834,7 @@ function drawChibiBase(
     drawArmsAndProp(ctx, def, outfit, pal, expression, prop, armPose, false, true, half, swing, running);
     drawHairBackView(ctx, def, pal);
     drawAccessory(ctx, def, pal, false, true);
-    if (wearsUmbrella) drawUmbrellaCanopy(ctx, outline, 286, 176);
+    if (wearsUmbrella) drawUmbrellaCanopy(ctx, outline, 286, 176, canopyGlow);
     ctx.restore();
     return;
   }
@@ -2960,7 +2965,7 @@ function drawChibiBase(
   drawAccessory(ctx, def, pal, sideProfile, false);
 
   if (wearsUmbrella) {
-    drawUmbrellaCanopy(ctx, outline, domeCx, sideProfile ? 168 : 176);
+    drawUmbrellaCanopy(ctx, outline, domeCx, sideProfile ? 168 : 176, canopyGlow);
   }
 
   ctx.restore();
@@ -3023,11 +3028,50 @@ function getCacheKey(
     options.rimSide ?? "",
     options.rimColor ?? "",
     options.goldSilhouette ? "gold" : "",
+    options.shade ? `${options.shade.side}${options.shade.color}${options.shade.strength}` : "",
+    options.canopyGlow ?? "",
     blurRounded,
   ].join("|");
 }
 
 const MAX_CACHED_SPRITES = 180;
+
+/**
+ * Thin gradient over the side turned away from the key light. Only solid pixels
+ * are shaded, so soft glows (radio dial) never turn into dark discs.
+ */
+function shadeStandee(
+  ctx: CanvasRenderingContext2D,
+  shade: NonNullable<CharacterRenderOptions["shade"]>
+): void {
+  const W = SPRITE_CANVAS_W;
+  const H = SPRITE_CANVAS_H;
+  const strength = Math.max(0, Math.min(0.24, shade.strength));
+  const n = parseInt(shade.color.slice(1), 16);
+  const tone = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  const image = ctx.getImageData(0, 0, W, H);
+  const d = image.data;
+  const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
+  for (let y = 0; y < H; y++) {
+    const vertical = shade.side === "bottom" ? clamp01((y / H - 0.46) / 0.44) : 0;
+    for (let x = 0; x < W; x++) {
+      const i = (y * W + x) * 4;
+      if (d[i + 3] < 170) continue;
+      const amount =
+        strength *
+        (shade.side === "right"
+          ? clamp01((x / W - 0.47) / 0.25)
+          : shade.side === "left"
+            ? clamp01((0.53 - x / W) / 0.25)
+            : vertical);
+      if (amount <= 0) continue;
+      d[i] += (tone[0] - d[i]) * amount;
+      d[i + 1] += (tone[1] - d[i + 1]) * amount;
+      d[i + 2] += (tone[2] - d[i + 2]) * amount;
+    }
+  }
+  ctx.putImageData(image, 0, 0);
+}
 
 /** Keep sprite memory bounded on long renders (oldest entry is dropped first) */
 function remember(cache: Map<string, HTMLCanvasElement>, key: string, canvas: HTMLCanvasElement): void {
@@ -3091,7 +3135,8 @@ export function renderChibiSpriteCanvas(
     blink,
     options.gait ?? 0,
     Boolean(options.running),
-    Boolean(options.mouthOpen)
+    Boolean(options.mouthOpen),
+    options.canopyGlow
   );
   artCtx.restore();
 
@@ -3104,6 +3149,10 @@ export function renderChibiSpriteCanvas(
     artCtx.fillStyle = gold;
     artCtx.fillRect(0, 0, SPRITE_CANVAS_W, SPRITE_CANVAS_H);
     artCtx.restore();
+  }
+
+  if (options.shade && !options.goldSilhouette) {
+    shadeStandee(artCtx, options.shade);
   }
 
   // Finishing pass: one-sided rim light (behind) + unified #1b161e ink silhouette

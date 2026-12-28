@@ -1,6 +1,6 @@
 # Faktama Series 2.5D — Style Bible (Peta Indeks)
 
-Dokumen ini adalah peta indeks kanonis **Faktama Series 2.5D**. Seluruh aturan teknis dan kreatif telah dipecah menjadi 8 modul ringkas (`01`–`08`) di `reference/rules/` agar mudah dibaca agen AI maupun kontributor.
+Dokumen ini adalah peta indeks kanonis **Faktama Series 2.5D**. Seluruh aturan teknis dan kreatif telah dipecah menjadi 9 modul ringkas (`01`–`09`) di `reference/rules/` agar mudah dibaca agen AI maupun kontributor.
 
 ## Spesifikasi Inti & Anggaran Hardware
 | Parameter | Standar |
@@ -21,6 +21,7 @@ Dokumen ini adalah peta indeks kanonis **Faktama Series 2.5D**. Seluruh aturan t
 6. [06_audio_and_autosfx.md](rules/06_audio_and_autosfx.md) — VO (`-14 LUFS`), BGM manual `.mp3`, `AudioTrackLayer.tsx`, dan SOP `scripts/build_sfx.py`, mixing anti-hiss, radio analog.
 7. [07_cartoon_diorama_style.md](rules/07_cartoon_diorama_style.md) — Gaya **3D Cartoon Diorama**: ink outline `#1b161e`, primitif & tekstur kartun, komposisi 9:16, cahaya & pantulan.
 8. [08_motion_and_interactive_micro_animation.md](rules/08_motion_and_interactive_micro_animation.md) — *Action-reaction*, pose & gerak bibir, **Locomotion & Walk/Run Rules**, kamera sinematik, properti interaktif.
+9. [09_diorama_shading_shadows_and_pbr.md](rules/09_diorama_shading_shadows_and_pbr.md) — 11 teknik shading/PBR stylized, **bayangan terarah + contact AO wajib di setiap set**, bayangan siluet standee, checklist QA.
 
 ## Kontrak Data Episode
 - `episodes/<slug>/cast.json` — definisi tokoh & outfit cerita (anti-terkunci ke Naya/Raka).

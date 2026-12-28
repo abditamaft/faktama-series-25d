@@ -24,6 +24,182 @@ function makeCached(
   return tex;
 }
 
+// ---------------------------------------------------------------------------
+// Deterministic procedural noise (tileable value-noise fbm)
+// ---------------------------------------------------------------------------
+
+function hash2(ix: number, iy: number, seed: number): number {
+  let h = Math.imul(ix, 374761393) + Math.imul(iy, 668265263) + Math.imul(seed, 2246822519);
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+
+function valueNoise(u: number, v: number, period: number, seed: number): number {
+  const x = u * period;
+  const y = v * period;
+  const x0 = Math.floor(x);
+  const y0 = Math.floor(y);
+  const tx = x - x0;
+  const ty = y - y0;
+  const sx = tx * tx * (3 - 2 * tx);
+  const sy = ty * ty * (3 - 2 * ty);
+  const w = (i: number) => ((i % period) + period) % period;
+  const a = hash2(w(x0), w(y0), seed);
+  const b = hash2(w(x0 + 1), w(y0), seed);
+  const c = hash2(w(x0), w(y0 + 1), seed);
+  const d = hash2(w(x0 + 1), w(y0 + 1), seed);
+  return a + (b - a) * sx + (c - a) * sy + (a - b - c + d) * sx * sy;
+}
+
+/** Fractal noise in 0..1, seamless over u,v in [0,1) */
+export function fbm(u: number, v: number, period = 4, octaves = 4, seed = 7): number {
+  let sum = 0;
+  let amp = 0.5;
+  let norm = 0;
+  for (let o = 0; o < octaves; o++) {
+    sum += amp * valueNoise(u, v, period << o, seed + o * 101);
+    norm += amp;
+    amp *= 0.5;
+  }
+  return sum / norm;
+}
+
+/** Gentle fbm mottling painted over an existing canvas (cartoon clean: small amounts only) */
+export function noiseOverlay(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  amount = 0.14,
+  period = 6,
+  seed = 7
+): void {
+  const image = ctx.getImageData(0, 0, width, height);
+  const d = image.data;
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const k = 1 + (fbm(x / width, y / height, period, 4, seed) - 0.5) * amount * 2;
+      const i = (y * width + x) * 4;
+      d[i] *= k;
+      d[i + 1] *= k;
+      d[i + 2] *= k;
+    }
+  }
+  ctx.putImageData(image, 0, 0);
+}
+
+/** Data textures (bump / roughness / masks) stay linear */
+function makeData(
+  key: string,
+  size: number,
+  value: (u: number, v: number) => number,
+  repeatX = 1,
+  repeatY = 1,
+  overlay?: (ctx: CanvasRenderingContext2D) => void
+): THREE.CanvasTexture {
+  const tex = makeCached(
+    key,
+    () => {
+      const c = document.createElement("canvas");
+      c.width = size;
+      c.height = size;
+      const ctx = c.getContext("2d");
+      if (!ctx) return c;
+      const image = ctx.createImageData(size, size);
+      for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) {
+          const g = Math.round(Math.max(0, Math.min(1, value(x / size, y / size))) * 255);
+          const i = (y * size + x) * 4;
+          image.data[i] = g;
+          image.data[i + 1] = g;
+          image.data[i + 2] = g;
+          image.data[i + 3] = 255;
+        }
+      }
+      ctx.putImageData(image, 0, 0);
+      overlay?.(ctx);
+      return c;
+    },
+    { wrap: true, repeatX, repeatY }
+  );
+  tex.colorSpace = THREE.NoColorSpace;
+  return tex;
+}
+
+export type SurfaceKind = "wood" | "tile" | "asphalt" | "plaster";
+
+/** Height map for `bumpMap` (mid grey = flat, dark = grooves) */
+export function bumpTexture(kind: SurfaceKind, repeatX = 1, repeatY = 1): THREE.CanvasTexture {
+  const grain: Record<SurfaceKind, [number, number]> = {
+    wood: [8, 0.18],
+    tile: [10, 0.08],
+    asphalt: [28, 0.55],
+    plaster: [12, 0.35],
+  };
+  const [period, amount] = grain[kind];
+  return makeData(
+    `bump_${kind}_${repeatX}_${repeatY}`,
+    256,
+    (u, v) => 0.62 + (fbm(u, kind === "wood" ? v * 4 : v, period, 4, 31) - 0.5) * amount,
+    repeatX,
+    repeatY,
+    (ctx) => {
+      ctx.fillStyle = "#1c1c1c";
+      if (kind === "wood") {
+        // same plank seams / butt joints as woodPlankTexture (scaled 512 -> 256)
+        const ph = 256 / 6;
+        for (let i = 0; i < 6; i++) {
+          ctx.fillRect(0, i * ph, 256, 3);
+          ctx.fillRect((((i * 193 + 90) % 420) + 46) / 2, i * ph, 3, ph);
+        }
+      } else if (kind === "tile") {
+        for (const at of [0, 128, 254]) {
+          ctx.fillRect(at, 0, 3, 256);
+          ctx.fillRect(0, at, 256, 3);
+        }
+      } else if (kind === "asphalt") {
+        for (const at of [0, 64, 128, 192]) {
+          ctx.fillRect(at, 0, 2, 256);
+          ctx.fillRect(0, at, 256, 2);
+        }
+      }
+    }
+  );
+}
+
+/** 1 = standing water, 0 = dry. Same field drives roughness AND planar reflection. */
+function wetness(u: number, v: number, seed: number): number {
+  const n = fbm(u, v * 1.3, 5, 4, seed);
+  const t = Math.max(0, Math.min(1, (n - 0.49) / 0.085));
+  return t * t * (3 - 2 * t);
+}
+
+/** dry 0.9 vs wet 0.12 (use with material roughness = 1) */
+export function roughnessTexture(seed = 5): THREE.CanvasTexture {
+  return makeData(`rough_${seed}`, 256, (u, v) => 0.9 - 0.78 * wetness(u, v, seed));
+}
+
+export function puddleMaskTexture(seed = 5): THREE.CanvasTexture {
+  return makeData(`puddle_${seed}`, 256, (u, v) => wetness(u, v, seed));
+}
+
+/** Ambient-occlusion strip: dark at one edge, fading out */
+export function creviceTexture(): THREE.CanvasTexture {
+  return makeCached("crevice_ao", () => {
+    const c = document.createElement("canvas");
+    c.width = 16;
+    c.height = 128;
+    const ctx = c.getContext("2d");
+    if (!ctx) return c;
+    const g = ctx.createLinearGradient(0, 0, 0, 128);
+    g.addColorStop(0, "rgba(8,6,16,0.85)");
+    g.addColorStop(0.35, "rgba(8,6,16,0.38)");
+    g.addColorStop(1, "rgba(8,6,16,0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 16, 128);
+    return c;
+  });
+}
+
 function paintDiamondTiles(
   ctx: CanvasRenderingContext2D,
   size: number,
@@ -173,6 +349,7 @@ export function woodPlankTexture(
 
       ctx.fillStyle = baseHex;
       ctx.fillRect(0, 0, 512, 512);
+      noiseOverlay(ctx, 512, 512, 0.16, 7, 11);
 
       const plankCount = 6;
       const ph = 512 / plankCount;
@@ -239,6 +416,7 @@ export function wallPlasterTexture(
     g.addColorStop(1.0, bottomHex);
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, 512, 512);
+    noiseOverlay(ctx, 512, 512, 0.13, 5, 23);
 
     // Faint vertical paint brush tone stripes (cartoon charm)
     ctx.fillStyle = "rgba(0,0,0,0.035)";
@@ -381,11 +559,12 @@ export function asphaltWetTexture(isNight: boolean): THREE.CanvasTexture {
       const ctx = c.getContext("2d");
       if (!ctx) return c;
 
-      ctx.fillStyle = isNight ? "#1a2238" : "#5a5352";
+      ctx.fillStyle = isNight ? "#3a4a72" : "#6e6462";
       ctx.fillRect(0, 0, 512, 512);
+      noiseOverlay(ctx, 512, 512, 0.24, 24, 41);
 
       // Subtle glossy horizontal bands simulating wet concrete/tile paving
-      ctx.strokeStyle = isNight ? "#0d1322" : "#3a3432";
+      ctx.strokeStyle = isNight ? "#202b48" : "#463e3c";
       ctx.lineWidth = 4;
       for (let i = 0; i <= 4; i++) {
         const pos = i * 128;
@@ -479,6 +658,7 @@ export function rustedSignTexture(
     g.addColorStop(1, is2026 ? "#2a3c47" : "#1c5443");
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, W, H);
+    noiseOverlay(ctx, W, H, 0.13, 8, 57);
 
     if (is2026) {
       // Rust only at the edges so the lettering stays clean
