@@ -220,9 +220,9 @@ export const NpcFigure: React.FC<NpcFigureProps> = ({ npc, mood }) => {
   const desat =
     layer === "background" ? 0.56 : layer === "behind_glass" ? 0.48 : 0.34;
   const defaultOpacity =
-    layer === "behind_glass" ? 0.72 : layer === "background" ? 0.84 : 0.94;
+    layer === "background" ? 0.9 : 1;
   const defaultBlur =
-    layer === "background" ? 2.2 : layer === "behind_glass" ? 1.4 : 0;
+    layer === "background" ? 2.2 : 0;
   const renderOrderBase =
     layer === "behind_glass" ? 2 : layer === "background" ? 2 : 3;
 
@@ -260,13 +260,16 @@ export const NpcFigure: React.FC<NpcFigureProps> = ({ npc, mood }) => {
     };
   }, [npc, desat, layer]);
 
-  // Deterministic talking alternation (`datar` <-> `bicara_O`)
-  let expression: CharacterExpression = "datar";
-  if (npc.action === "idle_talk") {
-    const cadence = 10 + Math.round(seeded01(npc.seed * 4.3) * 14);
-    const phase = Math.floor((frame + npc.seed * 7) / cadence) % 3;
-    expression = phase === 1 ? "bicara_O" : "datar";
-  }
+  // Small lip movement while talking (never a wide "O")
+  const expression: CharacterExpression = npc.action === "idle_talk" ? "senyum" : "datar";
+  const talkPhase = 40 + Math.round(seeded01(npc.seed * 4.3) * 30);
+  const talkRanges: [number, number][] | undefined =
+    npc.action === "idle_talk"
+      ? Array.from({ length: 8 }, (_, i): [number, number] => [
+          i * talkPhase + (npc.seed % 9),
+          i * talkPhase + (npc.seed % 9) + Math.round(talkPhase * 0.55),
+        ])
+      : undefined;
 
   // Deterministic position offset for walk_across / seated_wait
   const speed = npc.walkSpeed ?? 0.65;
@@ -306,6 +309,7 @@ export const NpcFigure: React.FC<NpcFigureProps> = ({ npc, mood }) => {
     <CutoutCharacter25D
       profile={definition}
       expression={expression}
+      talkRanges={talkRanges}
       facing={npc.facing}
       heldProp={npc.heldProp ?? "none"}
       mood={mood}

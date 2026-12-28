@@ -21,3 +21,28 @@ Setiap set **dilarang tampak kosong seperti kubus polos**. Pasang minimal **8–
 - Setiap set wajib *mood-switchable* (`golden_hour` ↔ `midnight_teal`) lewat prop `mood` dan dapat dikontrol via `setOptions` (mis. `era: "2023" | "2026"`, `radioOn`, `crackStartFrame`).
 - Jangan memakai `EffectComposer`, raytracing, atau SSR berat.
 
+## 4. Prop Scale & Grip Consistency (wajib)
+*Hero prop* (benda cerita yang muncul di lebih dari satu shot) punya **satu definisi kanonis** di `src/props/`, dan semua tampilan (sprite dibawa, properti 3D set, insert close-up) digambar dari definisi itu.
+
+Setiap hero prop wajib menetapkan:
+- rasio aspek tetap dan ukuran kanonis (`spriteWidth`, `worldWidth`, `widthRatioToHead`);
+- detail ikon yang jumlah dan posisinya tidak berubah;
+- panel untuk `front`, `back`, dan `side`.
+
+Dilarang memendekkan, memipihkan, atau mengubah jumlah tombol antar scene. Ukuran di layar boleh berubah **hanya** karena perspektif atau kamera close-up.
+
+**Aturan genggam:**
+- Benda kecil atau ber-handle: **satu tangan pada handle**.
+- Benda sedang/besar tanpa handle: **wajib dua tangan**.
+- Tali menggantung melengkung mengikuti gravitasi, tidak pernah mencuat ke atas.
+
+### Kanon Episode 1: `radio_tua` (`src/props/radioTua.ts`)
+| Atribut | Nilai |
+|---|---|
+| Bentuk | persegi panjang horizontal, rasio **1.55 : 1** (tebal 56/155 lebar) |
+| Ukuran dibawa | `spriteWidth` 120 px ≈ 0.8× lebar bahu, `widthRatioToHead` 0.57 (lebar wajah) |
+| Ikon tetap | handle atas, kisi speaker garis (kiri), jendela dial kuning `FM · MHz` 88–108 (kanan), **2 tombol bulat**, antena teleskopik kanan |
+| Belakang | bodi kayu polos, tutup baterai, 4 sekrup, *spill* amber samar |
+| 3D set | `RadioTua3D` (meja kamar) |
+
+Cincin gelombang suara hanya boleh muncul di insert radio dan **sudah pudar sebelum cut** ke wajah tokoh.

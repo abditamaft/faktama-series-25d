@@ -12,6 +12,11 @@ const inter = loadInter("normal", {
   subsets: ["latin"],
 });
 
+const playfairNormal = loadPlayfairDisplay("normal", {
+  weights: ["700"],
+  subsets: ["latin"],
+});
+
 const playfairItalic = loadPlayfairDisplay("italic", {
   weights: ["600", "700"],
   subsets: ["latin"],
@@ -19,4 +24,5 @@ const playfairItalic = loadPlayfairDisplay("italic", {
 
 export const FONT_SANS = `${plusJakarta.fontFamily}, ${inter.fontFamily}, system-ui, sans-serif`;
 export const FONT_SANS_THIN = `${inter.fontFamily}, ${plusJakarta.fontFamily}, system-ui, sans-serif`;
+export const FONT_SERIF = `${playfairNormal.fontFamily}, Georgia, serif`;
 export const FONT_SERIF_ITALIC = `${playfairItalic.fontFamily}, Georgia, serif`;

@@ -2,6 +2,7 @@ import React, { useEffect, useMemo } from "react";
 import { ThreeCanvas } from "@remotion/three";
 import { useVideoConfig } from "remotion";
 import * as THREE from "three";
+import { DioramaLightContext, DioramaLightRig, type SetLighting } from "../sets/dioramaLighting";
 import type { MoodPreset } from "../types/scene";
 import { MOOD_THEMES, type MoodTheme } from "./mood";
 
@@ -35,7 +36,7 @@ const SKY_FRAG = /* glsl */ `
   }
 `;
 
-/** Soft multi-layer atmospheric dusk bloom (NO hard flat circle!) */
+/** Low dusk sun: a small soft disc inside a gentle halo (never a blown-out blob) */
 function makeSunBloomCanvas(coreHex: string, glowHex: string): HTMLCanvasElement {
   const c = document.createElement("canvas");
   c.width = 512;
@@ -43,16 +44,19 @@ function makeSunBloomCanvas(coreHex: string, glowHex: string): HTMLCanvasElement
   const ctx = c.getContext("2d");
   if (!ctx) return c;
 
-  // Wide diffused atmospheric haze
-  const g1 = ctx.createRadialGradient(256, 256, 8, 256, 256, 256);
-  g1.addColorStop(0.0, "rgba(255, 246, 218, 0.95)");
-  g1.addColorStop(0.14, coreHex);
-  g1.addColorStop(0.28, glowHex);
-  g1.addColorStop(0.54, "rgba(240, 173, 112, 0.34)");
-  g1.addColorStop(0.8, "rgba(185, 117, 126, 0.10)");
-  g1.addColorStop(1.0, "rgba(185, 117, 126, 0.0)");
-  ctx.fillStyle = g1;
+  const halo = ctx.createRadialGradient(256, 256, 30, 256, 256, 256);
+  halo.addColorStop(0.0, `${glowHex}a8`);
+  halo.addColorStop(0.35, `${glowHex}55`);
+  halo.addColorStop(1.0, `${glowHex}00`);
+  ctx.fillStyle = halo;
   ctx.fillRect(0, 0, 512, 512);
+  const disc = ctx.createRadialGradient(256, 256, 24, 256, 256, 46);
+  disc.addColorStop(0, `${coreHex}d8`);
+  disc.addColorStop(1, `${coreHex}00`);
+  ctx.fillStyle = disc;
+  ctx.beginPath();
+  ctx.arc(256, 256, 46, 0, Math.PI * 2);
+  ctx.fill();
   return c;
 }
 
@@ -97,29 +101,9 @@ const SoftSunBloom: React.FC<{ mood: MoodTheme }> = ({ mood }) => {
 
   return (
     <group position={mood.sunPosition}>
-      {/* Wide warm horizon glow spilling behind Naya's shoulder */}
       <mesh>
-        <planeGeometry args={[13.5, 10.5]} />
-        <meshBasicMaterial
-          map={bloomTex}
-          transparent
-          opacity={0.78}
-          blending={THREE.AdditiveBlending}
-          depthWrite={false}
-          fog={false}
-        />
-      </mesh>
-      {/* Softer mid bloom core */}
-      <mesh position={[0, 0, 0.05]}>
-        <planeGeometry args={[6.2, 6.2]} />
-        <meshBasicMaterial
-          map={bloomTex}
-          transparent
-          opacity={0.86}
-          blending={THREE.AdditiveBlending}
-          depthWrite={false}
-          fog={false}
-        />
+        <planeGeometry args={[7.4, 7.4]} />
+        <meshBasicMaterial map={bloomTex} transparent depthWrite={false} fog={false} toneMapped={false} />
       </mesh>
     </group>
   );
@@ -129,6 +113,8 @@ export interface ToonWorldProps {
   mood: MoodPreset;
   children: React.ReactNode;
   overlay?: React.ReactNode;
+  /** Per-set key light, shadows, fog and grading (null = plain mood lighting) */
+  lighting?: SetLighting | null;
   /** Optional viewport dimensions for lightweight split-screen panes */
   widthOverride?: number;
   heightOverride?: number;
@@ -138,7 +124,8 @@ export interface ToonWorldProps {
  * Lightweight 3D Toon World wrapper tailored for RTX 3050 4GB VRAM:
  * - Full nostalgic dusk sky dome gradient (`golden_hour`) & deep abyss (`midnight_teal`)
  * - Soft multi-layer atmospheric sun bloom (no hard circle edge)
- * - Directional key shadow (1024×1024) + mood-synced rim lighting
+ * - Per-set shadow key light (see sets/dioramaLighting) + mood-synced rim lighting
+ * - ACES tone mapping; standees stay unlit and tone-map free
  * - Thin CSS atmospheric glow & vignette (zero heavy postprocessing passes)
  */
 export const ToonWorld: React.FC<ToonWorldProps> = ({
@@ -147,6 +134,7 @@ export const ToonWorld: React.FC<ToonWorldProps> = ({
   overlay,
   widthOverride,
   heightOverride,
+  lighting = null,
 }) => {
   const video = useVideoConfig();
   const width = widthOverride ?? video.width;
@@ -174,40 +162,39 @@ export const ToonWorld: React.FC<ToonWorldProps> = ({
           powerPreference: "high-performance",
           preserveDrawingBuffer: true,
           alpha: false,
+          toneMapping: THREE.ACESFilmicToneMapping,
+          toneMappingExposure: lighting?.exposure ?? 1.05,
         }}
       >
         <color attach="background" args={[mood.backgroundColor]} />
-        <fog attach="fog" args={[mood.fogColor, mood.fogNear, mood.fogFar]} />
+        <fog
+          attach="fog"
+          args={[
+            lighting?.fog.color ?? mood.fogColor,
+            lighting?.fog.near ?? mood.fogNear,
+            lighting?.fog.far ?? mood.fogFar,
+          ]}
+        />
 
         <SkyDome mood={mood} />
         <SoftSunBloom mood={mood} />
 
-        {/* Three-point stylized toon lighting */}
+        {/* Fill + rim from the mood; the shadow-casting key belongs to the set */}
         <hemisphereLight
-          args={[mood.hemiSky, mood.hemiGround, mood.hemiIntensity]}
+          args={[mood.hemiSky, mood.hemiGround, mood.hemiIntensity * (lighting?.fill ?? 1)]}
         />
-        <directionalLight
-          position={mood.keyPosition}
-          color={mood.keyColor}
-          intensity={mood.keyIntensity}
-          castShadow
-          shadow-mapSize-width={1024}
-          shadow-mapSize-height={1024}
-          shadow-camera-near={0.5}
-          shadow-camera-far={24}
-          shadow-camera-left={-5}
-          shadow-camera-right={5}
-          shadow-camera-top={5}
-          shadow-camera-bottom={-3}
-          shadow-bias={-0.0005}
-        />
+        {lighting ? (
+          <DioramaLightRig lighting={lighting} />
+        ) : (
+          <directionalLight position={mood.keyPosition} color={mood.keyColor} intensity={mood.keyIntensity} />
+        )}
         <directionalLight
           position={mood.rimPosition}
           color={mood.rimColor}
-          intensity={mood.rimIntensity}
+          intensity={mood.rimIntensity * (lighting?.rim ?? 1)}
         />
 
-        {children}
+        <DioramaLightContext.Provider value={lighting}>{children}</DioramaLightContext.Provider>
       </ThreeCanvas>
 
       {/* Lightweight CSS atmospheric haze & warm/cool depth bloom */}

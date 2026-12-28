@@ -97,6 +97,18 @@ export const AudioTrackLayer: React.FC<AudioTrackLayerProps> = ({
     return Math.max(0, Math.min(1, targetVol * fadeInGain * fadeOutGain));
   };
 
+  const speech = audio.speech ?? [];
+  /** 1 during silence, `duck` while narration speaks (8-frame ramps) */
+  const speechGain = (frame: number, duck: number): number => {
+    let amount = 0;
+    for (const [a, b] of speech) {
+      if (frame < a - 8 || frame > b + 8) continue;
+      const near = frame < a ? (frame - (a - 8)) / 8 : frame > b ? (b + 8 - frame) / 8 : 1;
+      amount = Math.max(amount, near);
+    }
+    return 1 - (1 - duck) * amount;
+  };
+
   return (
     <>
       {bgmConfig && (
@@ -131,7 +143,17 @@ export const AudioTrackLayer: React.FC<AudioTrackLayerProps> = ({
           >
             <Audio
               src={resolveAudioSrc(event.src)}
-              volume={event.volume ?? 0.65}
+              volume={(local) => {
+                const base = event.volume ?? 0.65;
+                const fadeIn = event.fadeInFrames ?? 0;
+                const fadeOut = event.fadeOutFrames ?? 0;
+                const gainIn = fadeIn > 0 ? Math.min(1, (local + 1) / fadeIn) : 1;
+                const gainOut =
+                  fadeOut > 0 && dur ? Math.min(1, Math.max(0, (dur - local) / fadeOut)) : 1;
+                const gainDuck =
+                  event.duck === undefined ? 1 : speechGain(start + local, event.duck);
+                return Math.max(0, Math.min(1, base * gainIn * gainOut * gainDuck));
+              }}
             />
           </Sequence>
         );

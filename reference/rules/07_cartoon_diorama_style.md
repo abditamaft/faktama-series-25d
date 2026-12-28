@@ -1,28 +1,41 @@
-# 07 — Gaya Visual "3D Cartoon Diorama" (Acuan `reference/frames/`)
+# 07 — Gaya Visual "3D Cartoon Diorama"
 
-Seluruh set 3D, properti, dan *diegetic insert* **Faktama Series 2.5D** mengikuti gaya **Stage 3D Kartun Diorama sederhana** yang menyatu 1:1 dengan karakter 2D standee ber-outline hitam tegas — **bukan** lukisan anime detail dan **bukan** kotak 3D polos.
+Seluruh set, properti, dan *diegetic insert* adalah **panggung kartun 3D sederhana (Three.js)** yang menyatu dengan karakter 2D standee ber-outline tegas — **bukan** lukisan anime, **bukan** kotak 3D polos, **bukan** latar PNG/AI. Frame referensi hanya dipakai sebagai acuan lokal saat bekerja dan **tidak pernah di-commit**.
 
-## 1. Ink Outline Wajib (`src/sets/cartoonPrimitives.tsx`)
-- Setiap furnitur, dinding, pintu, kusen, meja, kursi, tiang, rak, papan, cangkir, dan radio wajib dibungkus **outline hitam `#1b161e` tegas**.
-- Gunakan helper `InkBox`, `InkCylinder`, dan `InkPanel` (berbasis `Edges` tipis-tegas / border gelap deterministik) agar beban GPU tetap ringan di **RTX 3050 4GB VRAM** (`--gl=angle`).
+## 1. Ink Outline Wajib `#1b161e` (`src/sets/cartoonPrimitives.tsx`)
+| Helper | Dipakai untuk |
+|---|---|
+| `InkBox`, `InkCylinder`, `InkPanel` | furnitur, kusen, tiang, rak (outline `<Edges threshold={18}>`) |
+| `InkShape` | bidang 2D datar: atap, bukit, tirai, kap lampu, sapu |
+| `InkSphere` | lampion, pot, tombol (outline *backface hull*) |
+| `InkCard` | papan, kalender, poster bertekstur |
+| `Glow`, `LightPoolCone`, `ContactShadow` | pendar lampu, kerucut cahaya, bayangan kontak |
 
-## 2. CanvasTexture 2D Kartun Berpola (`src/sets/cartoonTextures.ts`)
-Gunakan tekstur vektor 2D bersih, cached, dan 100% deterministik (hindari noise foto-realistis atau label kecil berantakan):
-- **`diamondTileTexture`**: keramik motif belah ketupat oranye-krem (`01_v2_ruang_tamu_lampu`, `05_v2_ruang_gelap_sorot`), mendukung opsi *night-tint* biru-indigo gelap.
-- **`woodPlankTexture`**: papan kayu bergaris lurus tebal hangat untuk meja, teras kedai, dan jembatan stasiun.
-- **`wallPlasterTexture`**: dinding gradasi polos + 2–3 garis retak zigzag vektor (`#594836` / gelap).
-- **`minimarketShelfTexture`**: kotak-kotak produk persegi warna-warni polos (merah, biru, kuning, oranye, ungu, hijau) **tanpa tulisan rumit** (`02_v2_minimarket_refleksi`).
-- **`rustedSignTexture`** & **`asphaltWetTexture`**: bidang datar bertekstur karat/basah ringan + garis outline tegas.
-- **`softBokehTexture`**: lingkaran gradasi radial lembut (dilarang poligon segi-8 tajam untuk bokeh!).
+## 2. CanvasTexture Deterministik & Ter-cache (`src/sets/cartoonTextures.ts`)
+- `diamondTileTexture`: keramik belah ketupat oranye-krem; varian malam tetap hangat (hanya digelapkan).
+- `windowGoboTexture`: cahaya kisi jendela yang menyalakan motif ubin.
+- `doorSpillTexture`: trapesium amber, sempit di pintu dan melebar ke kamera.
+- `woodPlankTexture`, `wallPlasterTexture` (+ retak zigzag), `minimarketShelfTexture` (kotak warna polos).
+- `rustedSignTexture`: margin teks lega, 4 baut, border tinta.
+- `asphaltWetTexture`, `verticalReflectionTexture`, `softBokehTexture` (gradasi radial, bukan poligon), `tearTexture`.
 
-## 3. Lighting Dual-Tone, Contact Shadow & Lantai Reflektif
-- **Pool / Cone Sorot Hangat:** ruangan malam wajib memiliki lingkaran/kerucut sorot lampu lembut (`LightPoolCone` / `SpotLight` hemat) yang jatuh ke ubin bermotif agar punya kedalaman (bukan hitam kosong).
-- **Door Spill & Gobo Lattice:** celah pintu memancarkan trapesium amber terang; kisi jendela memproyeksikan cahaya biru miring yang tetap terbaca saat kamera zoom.
-- **Bayangan Kontak Wajib:** setiap karakter (`CutoutCharacter25D`) dan furnitur utama memiliki **elips bayangan kontak gelap lembut** tepat di bawah kaki/alas.
-- **Pantulan Lantai Ringan:** `MinimarketSet` dan `JembatanStasiunSet` (2026) menambahkan *flipped vertical reflection texture* buram sehingga cahaya neon dan kuning terpantul memanjang tanpa SSR/FBO mahal.
+## 3. Komposisi 9:16
+Lebar terlihat sempit. Di dinding belakang (jarak kamera ±7,5) hanya sekitar **x −1,4 … +1,4**. Properti cerita (kalender, saklar, pintu, papan) wajib berada di rentang itu. Ruang vertikal berlimpah: manfaatkan untuk lampu, atap, dan jam.
 
-## 4. Larangan Keras
-- Dilarang memakai gambar PNG ilustrasi anime detail sebagai pengganti panggung 3D.
-- Dilarang menanam NPC mati di dalam file set (`src/sets/*.tsx`).
-- Dilarang meninggalkan kotak 3D polos tanpa outline `#1b161e` atau tanpa pola tekstur kartun.
-- Seluruh `DiegeticInsertSet` digambar tajam dengan gaya 2D/Canvas ber-outline tebal (gagang cangkir, 4 baut papan, tangan kartun pemegang HP, jarum radio terpisah dari huruf).
+- Papan nama tidak boleh terpotong tepi; papan jembatan 2026 digantung cukup tinggi agar payung tidak menutupi teks.
+- Insert (`DiegeticInsertSet`) ditulis dalam koordinat layar `1080×1920`; kamera baku `from [0,1.05,4.05]`, `lookAt [0,1.05,0]`, `fov 38`. Isi penting di `x 90–990`, `y 200–1500`.
+
+## 4. Karakter Menyatu dengan Set
+- Sprite dirender **unlit** (`meshBasicMaterial`, `toneMapped={false}`) supaya warna kartun tidak pucat; suasana diberi lewat *tint* multiply, *self-shading* tipis, dan bayangan siluet (modul `09`). Set 3D sendiri memakai ACES.
+- Outline tinta dan **rim light tipis satu sisi** (`rimSide`) dibakar ke sprite. Tidak ada halo keliling.
+- Aura lembut hanya untuk bayangan kenangan (`opacity` rendah + `tintColor`, atau `ghost: "gold"`). NPC tidak pernah beraura.
+- Pakaian konsisten di semua `facing` (flanel tetap kotak-kotak, termasuk lengan).
+
+## 5. Cahaya & Lantai
+- Malam: kolam cahaya lampu hangat di lantai bermotif + cahaya dingin dari jendela/bulan.
+- Bayangan terarah, contact AO, dan pantulan genangan planar: lihat modul `09`.
+
+## 6. Larangan
+- NPC ditanam di file set (NPC hanya dari `shot.npcs[]`).
+- Bidang 3D polos tanpa outline atau tekstur.
+- `Math.random()` / `Date.now()` pada apa pun yang dirender.

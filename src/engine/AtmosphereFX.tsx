@@ -21,9 +21,9 @@ const RainLayer: React.FC<{
         x0: hash01(i * 1.13),
         y0: hash01(i * 2.71),
         speed: 0.032 + hash01(i * 3.17) * 0.024,
-        len: 48 + hash01(i * 5.03) * 62,
-        opacity: 0.16 + hash01(i * 7.19) * 0.28,
-        strokeW: 1.5 + hash01(i * 9.41) * 1.4,
+        len: 40 + hash01(i * 5.03) * 54,
+        opacity: 0.2 + hash01(i * 7.19) * 0.3,
+        strokeW: 1.2 + hash01(i * 9.41) * 1.1,
       })),
     [count]
   );
@@ -60,6 +60,33 @@ const RainLayer: React.FC<{
     </svg>
   );
 };
+
+/** Little crown splashes where rain and running feet hit the ground */
+const SplashLayer: React.FC<{
+  intensity: number;
+  frame: number;
+  width: number;
+  height: number;
+}> = ({ intensity, frame, width, height }) => (
+  <svg width={width} height={height} style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
+    {Array.from({ length: Math.round(16 * intensity) }, (_, i) => {
+      const cycle = 12 + Math.floor(hash01(i * 2.1) * 10);
+      const shifted = frame + Math.floor(hash01(i * 7.7) * cycle);
+      const life = (shifted % cycle) / cycle;
+      const round = Math.floor(shifted / cycle);
+      const x = hash01(i * 3.3 + round * 1.7) * width;
+      const y = height * (0.74 + hash01(i * 5.9 + round * 2.3) * 0.22);
+      const r = 6 + life * 26;
+      return (
+        <g key={i} opacity={(1 - life) * 0.75} stroke="#cfe4ff" strokeWidth={2.4} fill="none" strokeLinecap="round">
+          <ellipse cx={x} cy={y} rx={r} ry={r * 0.28} />
+          <path d={`M ${x - 7} ${y - 3} q -5 ${-12 * (1 - life)} ${-11} ${-4}`} />
+          <path d={`M ${x + 7} ${y - 3} q 5 ${-12 * (1 - life)} 11 ${-4}`} />
+        </g>
+      );
+    })}
+  </svg>
+);
 
 const PetalsLayer: React.FC<{
   intensity: number;
@@ -296,6 +323,16 @@ export const AtmosphereFX: React.FC<AtmosphereFXProps> = ({ effects, mood }) => 
                 key={`${fx.type}-${i}`}
                 intensity={intensity}
                 color={fx.color ?? "#b8d9ff"}
+                frame={frame}
+                width={width}
+                height={height}
+              />
+            );
+          case "splashes":
+            return (
+              <SplashLayer
+                key={`${fx.type}-${i}`}
+                intensity={intensity}
                 frame={frame}
                 width={width}
                 height={height}

@@ -7,6 +7,7 @@ import { KamarRakaSet } from "./KamarRakaSet";
 import { KedaiNayaSet } from "./KedaiNayaSet";
 import { MidnightVoidSet } from "./MidnightVoidSet";
 import { MinimarketSet } from "./MinimarketSet";
+import { TokoRadioSet } from "./TokoRadioSet";
 import type { SetProps } from "./types";
 
 export const SET_REGISTRY: Record<SetId, React.FC<SetProps>> = {
@@ -16,5 +17,6 @@ export const SET_REGISTRY: Record<SetId, React.FC<SetProps>> = {
   minimarket: MinimarketSet,
   kedai_naya: KedaiNayaSet,
   jembatan_stasiun: JembatanStasiunSet,
+  toko_radio: TokoRadioSet,
   diegetic_insert: DiegeticInsertSet,
 };

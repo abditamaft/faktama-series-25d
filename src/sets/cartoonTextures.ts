@@ -24,11 +24,222 @@ function makeCached(
   return tex;
 }
 
+// ---------------------------------------------------------------------------
+// Deterministic procedural noise (tileable value-noise fbm)
+// ---------------------------------------------------------------------------
+
+function hash2(ix: number, iy: number, seed: number): number {
+  let h = Math.imul(ix, 374761393) + Math.imul(iy, 668265263) + Math.imul(seed, 2246822519);
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+
+function valueNoise(u: number, v: number, period: number, seed: number): number {
+  const x = u * period;
+  const y = v * period;
+  const x0 = Math.floor(x);
+  const y0 = Math.floor(y);
+  const tx = x - x0;
+  const ty = y - y0;
+  const sx = tx * tx * (3 - 2 * tx);
+  const sy = ty * ty * (3 - 2 * ty);
+  const w = (i: number) => ((i % period) + period) % period;
+  const a = hash2(w(x0), w(y0), seed);
+  const b = hash2(w(x0 + 1), w(y0), seed);
+  const c = hash2(w(x0), w(y0 + 1), seed);
+  const d = hash2(w(x0 + 1), w(y0 + 1), seed);
+  return a + (b - a) * sx + (c - a) * sy + (a - b - c + d) * sx * sy;
+}
+
+/** Fractal noise in 0..1, seamless over u,v in [0,1) */
+export function fbm(u: number, v: number, period = 4, octaves = 4, seed = 7): number {
+  let sum = 0;
+  let amp = 0.5;
+  let norm = 0;
+  for (let o = 0; o < octaves; o++) {
+    sum += amp * valueNoise(u, v, period << o, seed + o * 101);
+    norm += amp;
+    amp *= 0.5;
+  }
+  return sum / norm;
+}
+
+/** Gentle fbm mottling painted over an existing canvas (cartoon clean: small amounts only) */
+export function noiseOverlay(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  amount = 0.14,
+  period = 6,
+  seed = 7
+): void {
+  const image = ctx.getImageData(0, 0, width, height);
+  const d = image.data;
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const k = 1 + (fbm(x / width, y / height, period, 4, seed) - 0.5) * amount * 2;
+      const i = (y * width + x) * 4;
+      d[i] *= k;
+      d[i + 1] *= k;
+      d[i + 2] *= k;
+    }
+  }
+  ctx.putImageData(image, 0, 0);
+}
+
+/** Data textures (bump / roughness / masks) stay linear */
+function makeData(
+  key: string,
+  size: number,
+  value: (u: number, v: number) => number,
+  repeatX = 1,
+  repeatY = 1,
+  overlay?: (ctx: CanvasRenderingContext2D) => void
+): THREE.CanvasTexture {
+  const tex = makeCached(
+    key,
+    () => {
+      const c = document.createElement("canvas");
+      c.width = size;
+      c.height = size;
+      const ctx = c.getContext("2d");
+      if (!ctx) return c;
+      const image = ctx.createImageData(size, size);
+      for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) {
+          const g = Math.round(Math.max(0, Math.min(1, value(x / size, y / size))) * 255);
+          const i = (y * size + x) * 4;
+          image.data[i] = g;
+          image.data[i + 1] = g;
+          image.data[i + 2] = g;
+          image.data[i + 3] = 255;
+        }
+      }
+      ctx.putImageData(image, 0, 0);
+      overlay?.(ctx);
+      return c;
+    },
+    { wrap: true, repeatX, repeatY }
+  );
+  tex.colorSpace = THREE.NoColorSpace;
+  return tex;
+}
+
+export type SurfaceKind = "wood" | "tile" | "asphalt" | "plaster";
+
+/** Height map for `bumpMap` (mid grey = flat, dark = grooves) */
+export function bumpTexture(kind: SurfaceKind, repeatX = 1, repeatY = 1): THREE.CanvasTexture {
+  const grain: Record<SurfaceKind, [number, number]> = {
+    wood: [8, 0.18],
+    tile: [10, 0.08],
+    asphalt: [28, 0.55],
+    plaster: [12, 0.35],
+  };
+  const [period, amount] = grain[kind];
+  return makeData(
+    `bump_${kind}_${repeatX}_${repeatY}`,
+    256,
+    (u, v) => 0.62 + (fbm(u, kind === "wood" ? v * 4 : v, period, 4, 31) - 0.5) * amount,
+    repeatX,
+    repeatY,
+    (ctx) => {
+      ctx.fillStyle = "#1c1c1c";
+      if (kind === "wood") {
+        // same plank seams / butt joints as woodPlankTexture (scaled 512 -> 256)
+        const ph = 256 / 6;
+        for (let i = 0; i < 6; i++) {
+          ctx.fillRect(0, i * ph, 256, 3);
+          ctx.fillRect((((i * 193 + 90) % 420) + 46) / 2, i * ph, 3, ph);
+        }
+      } else if (kind === "tile") {
+        for (const at of [0, 128, 254]) {
+          ctx.fillRect(at, 0, 3, 256);
+          ctx.fillRect(0, at, 256, 3);
+        }
+      } else if (kind === "asphalt") {
+        for (const at of [0, 64, 128, 192]) {
+          ctx.fillRect(at, 0, 2, 256);
+          ctx.fillRect(0, at, 256, 2);
+        }
+      }
+    }
+  );
+}
+
+/** 1 = standing water, 0 = dry. Same field drives roughness AND planar reflection. */
+function wetness(u: number, v: number, seed: number): number {
+  const n = fbm(u, v * 1.3, 5, 4, seed);
+  const t = Math.max(0, Math.min(1, (n - 0.49) / 0.085));
+  return t * t * (3 - 2 * t);
+}
+
+/** dry 0.9 vs wet 0.12 (use with material roughness = 1) */
+export function roughnessTexture(seed = 5): THREE.CanvasTexture {
+  return makeData(`rough_${seed}`, 256, (u, v) => 0.9 - 0.78 * wetness(u, v, seed));
+}
+
+export function puddleMaskTexture(seed = 5): THREE.CanvasTexture {
+  return makeData(`puddle_${seed}`, 256, (u, v) => wetness(u, v, seed));
+}
+
+/** Ambient-occlusion strip: dark at one edge, fading out */
+export function creviceTexture(): THREE.CanvasTexture {
+  return makeCached("crevice_ao", () => {
+    const c = document.createElement("canvas");
+    c.width = 16;
+    c.height = 128;
+    const ctx = c.getContext("2d");
+    if (!ctx) return c;
+    const g = ctx.createLinearGradient(0, 0, 0, 128);
+    g.addColorStop(0, "rgba(8,6,16,0.85)");
+    g.addColorStop(0.35, "rgba(8,6,16,0.38)");
+    g.addColorStop(1, "rgba(8,6,16,0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 16, 128);
+    return c;
+  });
+}
+
+function paintDiamondTiles(
+  ctx: CanvasRenderingContext2D,
+  size: number,
+  cream: string,
+  orange: string,
+  grout: string
+): void {
+  const step = size / 2;
+  const diamond = (cx: number, cy: number, r: number, fill: string) => {
+    ctx.fillStyle = fill;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - r);
+    ctx.lineTo(cx + r, cy);
+    ctx.lineTo(cx, cy + r);
+    ctx.lineTo(cx - r, cy);
+    ctx.closePath();
+    ctx.fill();
+  };
+  for (let row = 0; row < 2; row++) {
+    for (let col = 0; col < 2; col++) {
+      const x = col * step;
+      const y = row * step;
+      const even = (row + col) % 2 === 0;
+      ctx.fillStyle = even ? cream : orange;
+      ctx.fillRect(x, y, step, step);
+      const cx = x + step / 2;
+      const cy = y + step / 2;
+      diamond(cx, cy, step * 0.43, even ? orange : cream);
+      diamond(cx, cy, step * 0.22, even ? cream : orange);
+      diamond(cx, cy, step * 0.08, grout);
+      ctx.strokeStyle = grout;
+      ctx.lineWidth = size / 80;
+      ctx.strokeRect(x, y, step, step);
+    }
+  }
+}
+
 /**
- * Classic orange-cream diamond ceramic floor tile matching reference frames
- * (`01_v2_ruang_tamu_lampu`, `05_v2_ruang_gelap_sorot`, `12_v2_hujan_genangan_malam`).
- * Night mode keeps the unmistakable diamond motif tinted deep slate-blue so warm
- * spotlight pools reveal the warm ceramic tone underneath!
+ * Orange-cream diamond ceramic floor tile. Night mode keeps the warm ceramic
+ * hue (only darkened) so lamp pools read as real light on patterned tiles.
  */
 export function diamondTileTexture(
   isNight: boolean,
@@ -39,67 +250,81 @@ export function diamondTileTexture(
   return makeCached(
     key,
     () => {
-      const size = 512;
       const c = document.createElement("canvas");
-      c.width = size;
-      c.height = size;
+      c.width = 512;
+      c.height = 512;
       const ctx = c.getContext("2d");
       if (!ctx) return c;
-
-      const cream = isNight ? "#c8b29b" : "#f4e3c6";
-      const orange = isNight ? "#8f5130" : "#e37e3c";
-      const orangeAlt = isNight ? "#7b4328" : "#d96c30";
-      const grout = isNight ? "#1a1418" : "#5e3d28";
-
-      const cells = 2;
-      const step = size / cells;
-
-      for (let r = 0; r < cells; r++) {
-        for (let col = 0; col < cells; col++) {
-          const x = col * step;
-          const y = r * step;
-          const isEven = (r + col) % 2 === 0;
-          const bg = isEven ? orange : orangeAlt;
-          ctx.fillStyle = bg;
-          ctx.fillRect(x, y, step, step);
-
-          // Inner cream border ring
-          const cx = x + step / 2;
-          const cy = y + step / 2;
-          ctx.fillStyle = cream;
-          ctx.beginPath();
-          ctx.moveTo(cx, y + 26);
-          ctx.lineTo(x + step - 26, cy);
-          ctx.lineTo(cx, y + step - 26);
-          ctx.lineTo(x + 26, cy);
-          ctx.closePath();
-          ctx.fill();
-
-          // Inner diamond cutout + center dot
-          ctx.fillStyle = bg;
-          ctx.beginPath();
-          ctx.moveTo(cx, y + 66);
-          ctx.lineTo(x + step - 66, cy);
-          ctx.lineTo(cx, y + step - 66);
-          ctx.lineTo(x + 66, cy);
-          ctx.closePath();
-          ctx.fill();
-
-          ctx.fillStyle = cream;
-          ctx.beginPath();
-          ctx.arc(cx, cy, 18, 0, Math.PI * 2);
-          ctx.fill();
-
-          // Crisp tile grout ink line
-          ctx.strokeStyle = grout;
-          ctx.lineWidth = 6;
-          ctx.strokeRect(x, y, step, step);
-        }
-      }
+      paintDiamondTiles(
+        ctx,
+        512,
+        isNight ? "#c9a58a" : "#fbe8c4",
+        isNight ? "#8c4a34" : "#e8773a",
+        isNight ? "#24151a" : "#6a3a22"
+      );
       return c;
     },
     { wrap: true, repeatX, repeatY }
   );
+}
+
+/** Moonlight through a window grille, falling on the patterned floor */
+export function windowGoboTexture(): THREE.CanvasTexture {
+  return makeCached("window_gobo", () => {
+    const c = document.createElement("canvas");
+    c.width = 512;
+    c.height = 512;
+    const ctx = c.getContext("2d");
+    if (!ctx) return c;
+    const tile = document.createElement("canvas");
+    tile.width = 256;
+    tile.height = 256;
+    const tctx = tile.getContext("2d");
+    if (!tctx) return c;
+    paintDiamondTiles(tctx, 256, "#eef6ff", "#8fb6ee", "#31507e");
+    const pattern = ctx.createPattern(tile, "repeat");
+    if (!pattern) return c;
+    ctx.fillStyle = pattern;
+    // Six slanted panes separated by the grille shadow
+    for (let row = 0; row < 2; row++) {
+      for (let col = 0; col < 3; col++) {
+        const y0 = 40 + row * 222;
+        const y1 = y0 + 190;
+        const x0 = 26 + col * 138;
+        const skew = 0.14;
+        ctx.beginPath();
+        ctx.moveTo(x0 + y0 * skew, y0);
+        ctx.lineTo(x0 + 110 + y0 * skew, y0);
+        ctx.lineTo(x0 + 110 + y1 * skew - 40, y1);
+        ctx.lineTo(x0 + y1 * skew - 40, y1);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+    return c;
+  });
+}
+
+/** Cartoon teardrop */
+export function tearTexture(): THREE.CanvasTexture {
+  return makeCached("tear", () => {
+    const c = document.createElement("canvas");
+    c.width = 64;
+    c.height = 96;
+    const ctx = c.getContext("2d");
+    if (!ctx) return c;
+    const path = new Path2D("M 32 6 C 46 34 56 50 56 66 C 56 80 45 90 32 90 C 19 90 8 80 8 66 C 8 50 18 34 32 6 Z");
+    ctx.fillStyle = "#a9e2ff";
+    ctx.fill(path);
+    ctx.strokeStyle = "#2f6d9c";
+    ctx.lineWidth = 6;
+    ctx.stroke(path);
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.ellipse(22, 60, 6, 12, 0.3, 0, Math.PI * 2);
+    ctx.fill();
+    return c;
+  });
 }
 
 /**
@@ -124,6 +349,7 @@ export function woodPlankTexture(
 
       ctx.fillStyle = baseHex;
       ctx.fillRect(0, 0, 512, 512);
+      noiseOverlay(ctx, 512, 512, 0.16, 7, 11);
 
       const plankCount = 6;
       const ph = 512 / plankCount;
@@ -190,6 +416,7 @@ export function wallPlasterTexture(
     g.addColorStop(1.0, bottomHex);
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, 512, 512);
+    noiseOverlay(ctx, 512, 512, 0.13, 5, 23);
 
     // Faint vertical paint brush tone stripes (cartoon charm)
     ctx.fillStyle = "rgba(0,0,0,0.035)";
@@ -332,11 +559,12 @@ export function asphaltWetTexture(isNight: boolean): THREE.CanvasTexture {
       const ctx = c.getContext("2d");
       if (!ctx) return c;
 
-      ctx.fillStyle = isNight ? "#1a2238" : "#5a5352";
+      ctx.fillStyle = isNight ? "#3a4a72" : "#6e6462";
       ctx.fillRect(0, 0, 512, 512);
+      noiseOverlay(ctx, 512, 512, 0.24, 24, 41);
 
       // Subtle glossy horizontal bands simulating wet concrete/tile paving
-      ctx.strokeStyle = isNight ? "#0d1322" : "#3a3432";
+      ctx.strokeStyle = isNight ? "#202b48" : "#463e3c";
       ctx.lineWidth = 4;
       for (let i = 0; i <= 4; i++) {
         const pos = i * 128;
@@ -408,7 +636,8 @@ export function verticalReflectionTexture(
 }
 
 /**
- * Rusted signboard texture with crisp dark border & clean readable typography.
+ * Station signboard: thick ink border, 4 corner bolts, generous text margins.
+ * 2023 = one line "JALUR 3"; 2026 = 3 lines on weathered metal.
  */
 export function rustedSignTexture(
   is2026: boolean,
@@ -416,84 +645,85 @@ export function rustedSignTexture(
 ): THREE.CanvasTexture {
   const key = `rusted_sign_${is2026 ? "2026" : "2023"}_${detailed ? "det" : "std"}`;
   return makeCached(key, () => {
+    const W = 1024;
+    const H = detailed ? 660 : 440;
     const c = document.createElement("canvas");
-    c.width = 768;
-    c.height = detailed ? 384 : 256;
+    c.width = W;
+    c.height = H;
     const ctx = c.getContext("2d");
     if (!ctx) return c;
 
-    ctx.fillStyle = is2026 ? "#212e36" : "#1d5242";
-    ctx.fillRect(0, 0, c.width, c.height);
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, is2026 ? "#44606c" : "#2c7a62");
+    g.addColorStop(1, is2026 ? "#2a3c47" : "#1c5443");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+    noiseOverlay(ctx, W, H, 0.13, 8, 57);
 
-    // Subtle horizontal metal shading bands (clean cartoon look!)
-    ctx.fillStyle = is2026 ? "rgba(88, 52, 34, 0.24)" : "rgba(255, 240, 200, 0.06)";
-    ctx.fillRect(0, 0, c.width, 32);
     if (is2026) {
-      // Corner rust chips (no weird floating overlapping boxes!)
-      ctx.fillStyle = "rgba(104, 52, 30, 0.42)";
-      ctx.beginPath();
-      ctx.ellipse(c.width - 70, 22, 95, 36, -0.2, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.beginPath();
-      ctx.ellipse(76, c.height - 20, 84, 34, 0.15, 0, Math.PI * 2);
-      ctx.fill();
+      // Rust only at the edges so the lettering stays clean
+      ctx.fillStyle = "#8a4a2a";
+      for (const [x, y, rx, ry] of [
+        [960, 30, 120, 44],
+        [70, H - 24, 140, 40],
+        [1000, H - 120, 40, 90],
+        [24, 90, 34, 70],
+        [520, 14, 90, 20],
+      ]) {
+        ctx.beginPath();
+        ctx.ellipse(x, y, rx, ry, 0.1, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
 
-    // Crisp outer ink border + inner trim
     ctx.strokeStyle = "#1b161e";
-    ctx.lineWidth = 14;
-    ctx.strokeRect(7, 7, c.width - 14, c.height - 14);
-    ctx.strokeStyle = is2026 ? "#7c888c" : "#f0d69c";
-    ctx.lineWidth = 7;
-    ctx.strokeRect(22, 22, c.width - 44, c.height - 44);
+    ctx.lineWidth = 24;
+    ctx.strokeRect(12, 12, W - 24, H - 24);
+    ctx.strokeStyle = is2026 ? "#b9c6c9" : "#f4dca0";
+    ctx.lineWidth = 8;
+    ctx.strokeRect(40, 40, W - 80, H - 80);
 
-    // Four clean corner bolts
     for (const [bx, by] of [
-      [48, 48],
-      [c.width - 48, 48],
-      [48, c.height - 48],
-      [c.width - 48, c.height - 48],
+      [78, 78],
+      [W - 78, 78],
+      [78, H - 78],
+      [W - 78, H - 78],
     ]) {
-      ctx.fillStyle = "#525860";
+      ctx.fillStyle = "#aab2b8";
       ctx.beginPath();
-      ctx.arc(bx, by, 10, 0, Math.PI * 2);
+      ctx.arc(bx, by, 18, 0, Math.PI * 2);
       ctx.fill();
       ctx.strokeStyle = "#1b161e";
-      ctx.lineWidth = 3.5;
+      ctx.lineWidth = 7;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(bx - 9, by);
+      ctx.lineTo(bx + 9, by);
       ctx.stroke();
     }
 
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
+    const line = (text: string, y: number, size: number, color: string) => {
+      ctx.font = `900 ${size}px system-ui, sans-serif`;
+      ctx.lineWidth = Math.max(6, size * 0.1);
+      ctx.strokeStyle = "#1b161e";
+      ctx.lineJoin = "round";
+      ctx.strokeText(text, W / 2, y, W - 190);
+      ctx.fillStyle = color;
+      ctx.fillText(text, W / 2, y, W - 190);
+    };
 
     if (!is2026) {
-      ctx.fillStyle = "#fff5d8";
-      ctx.font = "900 84px system-ui, sans-serif";
-      ctx.fillText("JALUR 3", c.width / 2, c.height / 2 + 4);
-    } else if (detailed) {
-      ctx.fillStyle = "#dce6ea";
-      ctx.font = "900 94px system-ui, sans-serif";
-      ctx.fillText("JALUR 3", c.width / 2, 114);
-      ctx.fillStyle = "#6e7c82";
-      ctx.fillRect(140, 174, c.width - 280, 6);
-      ctx.fillStyle = "#f28172";
-      ctx.font = "900 44px system-ui, sans-serif";
-      ctx.fillText("DITUTUP PERMANEN", c.width / 2, 238);
-      ctx.fillStyle = "#f7d2c8";
-      ctx.font = "800 48px system-ui, sans-serif";
-      ctx.fillText("SEJAK 2023", c.width / 2, 306);
+      line("JALUR 3", H / 2 + 4, detailed ? 210 : 180, "#fff5d8");
     } else {
-      ctx.fillStyle = "#dce6ea";
-      ctx.font = "900 66px system-ui, sans-serif";
-      ctx.fillText("JALUR 3", c.width / 2, 86);
-      ctx.fillStyle = "#f28172";
-      ctx.font = "800 28px system-ui, sans-serif";
-      ctx.fillText("DITUTUP PERMANEN", c.width / 2, 148);
-      ctx.fillStyle = "#f7d2c8";
-      ctx.font = "800 32px system-ui, sans-serif";
-      ctx.fillText("SEJAK 2023", c.width / 2, 192);
+      const k = H / 660;
+      line("JALUR 3", 176 * k, 170 * k, "#eef4f6");
+      ctx.fillStyle = "#1b161e";
+      ctx.fillRect(130, 288 * k, W - 260, 10);
+      line("DITUTUP PERMANEN", 392 * k, 84 * k, "#ff8a76");
+      line("SEJAK 2023", 512 * k, 92 * k, "#ffd9cf");
     }
-
     return c;
   });
 }
@@ -563,7 +793,7 @@ export function contactShadowTexture(): THREE.CanvasTexture {
   });
 }
 
-/** Crisp doorway volumetric warm trapezoid spill (`04_v2_door_spill_kembangapi`) */
+/** Warm trapezoid of door light on the floor: narrow at the door, wide toward camera */
 export function doorSpillTexture(): THREE.CanvasTexture {
   return makeCached("door_spill", () => {
     const c = document.createElement("canvas");
@@ -571,19 +801,16 @@ export function doorSpillTexture(): THREE.CanvasTexture {
     c.height = 512;
     const ctx = c.getContext("2d");
     if (!ctx) return c;
-
-    const g = ctx.createLinearGradient(0, 0, 512, 0);
-    g.addColorStop(0.0, "rgba(255, 214, 120, 0.85)");
-    g.addColorStop(0.42, "rgba(255, 178, 78, 0.42)");
-    g.addColorStop(0.85, "rgba(255, 162, 64, 0.12)");
-    g.addColorStop(1.0, "rgba(255, 160, 64, 0.0)");
-
+    const g = ctx.createLinearGradient(0, 0, 0, 512);
+    g.addColorStop(0.0, "rgba(255, 214, 120, 1)");
+    g.addColorStop(0.55, "rgba(255, 176, 76, 0.62)");
+    g.addColorStop(1.0, "rgba(255, 150, 60, 0.0)");
     ctx.fillStyle = g;
     ctx.beginPath();
-    ctx.moveTo(0, 162);
-    ctx.lineTo(512, 20);
-    ctx.lineTo(512, 492);
-    ctx.lineTo(0, 352);
+    ctx.moveTo(168, 0);
+    ctx.lineTo(344, 0);
+    ctx.lineTo(505, 512);
+    ctx.lineTo(60, 512);
     ctx.closePath();
     ctx.fill();
     return c;
@@ -645,7 +872,7 @@ export function calendarTexture(): THREE.CanvasTexture {
 
     ctx.fillStyle = "#594836";
     ctx.font = "700 26px system-ui, sans-serif";
-    ctx.fillText("KAMIS • MALAM", 128, 260);
+    ctx.fillText("KAMIS • MALAM", 128, 260, 220);
     return c;
   });
 }
@@ -695,35 +922,64 @@ export function wallClockTexture(): THREE.CanvasTexture {
   });
 }
 
-/** Minimarket bright clean fascia sign */
+/** Minimarket fascia: red-yellow-blue bands, big centered name with safe margins */
 export function minimarketSignTexture(): THREE.CanvasTexture {
   return makeCached("minimarket_sign_24jam", () => {
     const c = document.createElement("canvas");
     c.width = 1024;
-    c.height = 224;
+    c.height = 288;
     const ctx = c.getContext("2d");
     if (!ctx) return c;
 
-    ctx.fillStyle = "#15528a";
-    ctx.fillRect(0, 0, 1024, 224);
-    ctx.fillStyle = "#e04638";
-    ctx.fillRect(0, 134, 1024, 32);
+    ctx.fillStyle = "#d93a2f";
+    ctx.fillRect(0, 0, 1024, 288);
     ctx.fillStyle = "#f7c244";
-    ctx.fillRect(0, 166, 1024, 58);
-
+    ctx.fillRect(0, 176, 1024, 46);
+    ctx.fillStyle = "#1b62ad";
+    ctx.fillRect(0, 222, 1024, 66);
     ctx.strokeStyle = "#1b161e";
-    ctx.lineWidth = 16;
-    ctx.strokeRect(8, 8, 1008, 208);
+    ctx.lineWidth = 18;
+    ctx.strokeRect(9, 9, 1006, 270);
 
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "900 72px system-ui, sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText("MINIMARKET 24 JAM", 512, 74);
+    ctx.font = "900 78px system-ui, sans-serif";
+    ctx.lineJoin = "round";
+    ctx.lineWidth = 12;
+    ctx.strokeStyle = "#1b161e";
+    ctx.strokeText("MINIMARKET 24 JAM", 512, 96, 920);
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText("MINIMARKET 24 JAM", 512, 96, 920);
+    ctx.font = "800 30px system-ui, sans-serif";
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText("KOPI  •  JAJAN  •  PAYUNG", 512, 257);
+    return c;
+  });
+}
 
-    ctx.fillStyle = "#1b161e";
-    ctx.font = "800 26px system-ui, sans-serif";
-    ctx.fillText("KOPI  •  JAJAN  •  KEBUTUHAN HARIAN", 512, 195);
+/** Old electronics shop sign for the 2023 radio flashback */
+export function radioShopSignTexture(): THREE.CanvasTexture {
+  return makeCached("radio_shop_sign", () => {
+    const c = document.createElement("canvas");
+    c.width = 1024;
+    c.height = 256;
+    const ctx = c.getContext("2d");
+    if (!ctx) return c;
+    ctx.fillStyle = "#2f6a5c";
+    ctx.fillRect(0, 0, 1024, 256);
+    ctx.strokeStyle = "#1b161e";
+    ctx.lineWidth = 18;
+    ctx.strokeRect(9, 9, 1006, 238);
+    ctx.strokeStyle = "#f3dfae";
+    ctx.lineWidth = 6;
+    ctx.strokeRect(30, 30, 964, 196);
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#fff1cc";
+    ctx.font = "900 112px system-ui, sans-serif";
+    ctx.fillText("TOKO RADIO", 512, 112, 900);
+    ctx.font = "700 36px system-ui, sans-serif";
+    ctx.fillText("servis  •  bekas  •  antik", 512, 196);
     return c;
   });
 }
