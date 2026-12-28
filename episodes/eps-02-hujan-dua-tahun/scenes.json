@@ -5,7 +5,7 @@
  "fps": 30,
  "width": 1080,
  "height": 1920,
- "durationInFrames": 4096,
+ "durationInFrames": 4141,
  "showWatermark": true,
  "hookTitle": {
   "kicker": "dua tahun lalu",
@@ -24,10 +24,10 @@
   "teaser": "sebelum ia hilang.",
   "label": "BERSAMBUNG KE EPISODE 3",
   "nextEpisode": 3,
-  "startFrame": 4022,
-  "endFrame": 4096,
+  "startFrame": 4061,
+  "endFrame": 4141,
   "fadeInFrames": 24,
-  "fadeOutFrames": 0
+  "fadeOutFrames": 22
  },
  "audio": {
   "enabled": true,
@@ -1138,7 +1138,6 @@
    ],
    "setOptions": {
     "era": "2026",
-    "openSky": true,
     "hideSign": true
    },
    "subtitles": [
@@ -1199,8 +1198,7 @@
    ],
    "setOptions": {
     "era": "2023",
-    "starry": true,
-    "openSky": true
+    "starry": true
    },
    "fx": {
     "flashes": [
@@ -2208,7 +2206,7 @@
      "expression": "datar",
      "outfit": "commute_2026",
      "armPose": "hand_reach",
-     "heldProp": "none"
+     "heldProp": "umbrella"
     }
    ],
    "npcs": [],
@@ -2332,8 +2330,8 @@
      "facing": "front",
      "expression": "kaget_tertahan",
      "outfit": "commute_2026",
-     "armPose": "hands_down",
-     "heldProp": "none",
+     "armPose": "hold_umbrella_radio",
+     "heldProp": "umbrella",
      "expressionKeyframes": [
       {
        "frame": 0,
@@ -3844,7 +3842,7 @@
   {
    "id": "s50_memperingatkannya",
    "startFrame": 4004,
-   "durationInFrames": 92,
+   "durationInFrames": 137,
    "setId": "kamar_raka",
    "mood": "golden_hour",
    "camera": {

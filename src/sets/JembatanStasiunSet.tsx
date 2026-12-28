@@ -305,10 +305,10 @@ export const JembatanStasiunSet: React.FC<SetProps> = ({ mood, options }) => {
       ))}
       {options?.openSky !== true && (
         <>
-        <InkBox args={[3.9, 0.16, 0.5]} position={[0, 3.58, -2.2]} color={is2026 ? "#2a3850" : "#6b3e24"} />
+        <InkBox args={[3.9, 0.16, 0.5]} position={[0, 3.58, -2.2]} color={is2026 ? "#4c362e" : "#6b3e24"} rim={rimTint} />
         <InkShape
           position={[0, 3.66, -1.94]}
-          color={is2026 ? "#40303e" : "#a85440"}
+          color={is2026 ? "#5e3c32" : "#a85440"}
           points={[[-2.05, 0], [2.05, 0], [1.6, 0.56], [-1.6, 0.56]]}
         />
         </>

@@ -2352,7 +2352,11 @@ function backArms(pose: ArmPose, prop: LegacyProp, swing: number, running: boole
   const lift = running ? 30 : 14;
   let left: Arm = { sh: L, elbow: [170, 440 - swing * 8], hand: [172, 494 - swing * lift] };
   let right: Arm = { sh: R, elbow: [342, 440 + swing * 8], hand: [340, 494 + swing * lift] };
-  if (pose === "hand_reach") right = { sh: R, elbow: [372, 424], hand: [416, 376] };
+  if (pose === "hand_reach") {
+    right = { sh: R, elbow: [372, 424], hand: [416, 376] };
+    if (prop === "umbrella") left = { sh: L, elbow: [152, 444], hand: [150, 426] };
+    return [left, right];
+  }
   if (pose === "hold_umbrella_radio") left = { sh: L, elbow: [162, 424], hand: [172, 450] };
   if (prop === "umbrella_closed") right = { sh: R, elbow: [350, 438], hand: [352, 474] };
   else if (prop === "umbrella" || pose === "hold_umbrella_radio")
@@ -2574,12 +2578,17 @@ function drawArmsAndProp(
 
   if (backView) {
     const arms = backArms(armPose, prop, swing, running);
+    const reachUmbrella = armPose === "hand_reach" && prop === "umbrella";
     for (const arm of arms) drawSleeveAndHand(ctx, def, outfit, outline, arm, false);
     if (prop === "umbrella_closed") drawClosedUmbrella(ctx, outline, arms[1].hand, -0.05);
     if (carriesRadio) {
       const [hx, hy] = arms[0].hand;
       drawStrap(ctx, outline, [306, 366], [hx + 34, hy + 18], 30);
       drawCarriedRadio(ctx, outline, hx, hy + HANDLE_DROP, "back");
+    } else if (reachUmbrella) {
+      // Reaching with right hand, umbrella in left hand: radio stays slung on the strap (rear view)
+      drawStrap(ctx, outline, [306, 366], [248, 480], 22);
+      drawCarriedRadio(ctx, outline, 224, 514, "back");
     }
     if (prop === "motor_key") drawMotorKey(ctx, outline, arms[1].hand[0], arms[1].hand[1]);
     for (const arm of arms) drawHandShape(ctx, def, outline, arm.hand);
@@ -2622,8 +2631,53 @@ function drawArmsAndProp(
     } else if (holdsRadio) {
       drawCarriedRadio(ctx, outline, 256, 470, "front");
     } else if (prop === "sketchbook") {
-      drawRoundedRect(ctx, 220, 424, 72, 62, 7, "#efe3cf", outline, 4.4);
-      drawRoundedRect(ctx, 220, 424, 14, 62, 4, "#8ea393", outline, 4.0);
+      // Detailed year-end pocket notebook: cream pages, warm cover, stitched spine, label & bookmark
+      drawRoundedRect(ctx, 224, 428, 70, 64, 7, "#fff7e6", outline, 4.0);
+      setupStroke(ctx, "#c8b698", 2.0);
+      ctx.beginPath();
+      ctx.moveTo(291, 434);
+      ctx.lineTo(291, 486);
+      ctx.moveTo(234, 489);
+      ctx.lineTo(288, 489);
+      ctx.stroke();
+      // Bookmark ribbon tail peeking beneath the notebook
+      drawFillStrokePath(
+        ctx,
+        p2d("M 268 486 L 278 486 L 278 504 L 273 498 L 268 504 Z"),
+        "#c86d4d",
+        outline,
+        3.2
+      );
+      // Warm cream-tan hardcover
+      drawRoundedRect(ctx, 218, 421, 74, 65, 7, "#f0dfc2", outline, 4.4);
+      // Stitched spine binding (sage-olive harmonizing with warm coat & scarf)
+      drawRoundedRect(ctx, 218, 421, 16, 65, 5, "#6f8c7a", outline, 4.0);
+      setupStroke(ctx, "#e8f0e6", 2.4);
+      for (const sy of [435, 453, 471]) {
+        ctx.beginPath();
+        ctx.moveTo(222, sy);
+        ctx.lineTo(230, sy);
+        ctx.stroke();
+      }
+      // Subtle vertical elastic closure strap on the right
+      drawRoundedRect(ctx, 279, 421, 6, 65, 2, "#8a5a44", outline, 2.2);
+      // Title label patch with neat ink lines
+      drawRoundedRect(ctx, 240, 434, 34, 22, 4, "#fffaf0", "#8a6d52", 2.4);
+      setupStroke(ctx, "#6e5542", 2.0);
+      ctx.beginPath();
+      ctx.moveTo(246, 442);
+      ctx.lineTo(268, 442);
+      ctx.moveTo(246, 449);
+      ctx.lineTo(262, 449);
+      ctx.stroke();
+      // Subtle cover note flourish underneath label
+      setupStroke(ctx, "#b89c7a", 2.0);
+      ctx.beginPath();
+      ctx.moveTo(242, 466);
+      ctx.lineTo(271, 466);
+      ctx.moveTo(242, 473);
+      ctx.lineTo(264, 473);
+      ctx.stroke();
     } else if (prop === "phone") {
       drawPhone(ctx, outline, carriesRadio ? 240 : 256, 446);
     } else if (prop === "cold_coffee") {
@@ -2845,6 +2899,7 @@ function drawChibiBase(
   };
 
   if (backView) {
+    const reachUmbrella = armPose === "hand_reach" && prop === "umbrella";
     if (gait > 0) {
       drawWalkingLegsBack(ctx, def, outfit, pal, gait);
       // hip sway + shoulder bob
@@ -2854,11 +2909,17 @@ function drawChibiBase(
       drawLegsAndBottom(ctx, def, outfit, pal, false, true);
     }
     drawTorsoAndOuter(ctx, def, outfit, pal, false, true);
-    if (wearsUmbrella) drawUmbrellaShaft(ctx, outline, [392, 426], 292);
+    if (wearsUmbrella)
+      drawUmbrellaShaft(
+        ctx,
+        outline,
+        reachUmbrella ? [150, 426] : [392, 426],
+        reachUmbrella ? 250 : 292
+      );
     drawArmsAndProp(ctx, def, outfit, pal, expression, prop, armPose, false, true, half, swing, running);
     drawHairBackView(ctx, def, pal);
     drawAccessory(ctx, def, pal, false, true);
-    if (wearsUmbrella) drawUmbrellaCanopy(ctx, outline, 286, 176, canopyGlow);
+    if (wearsUmbrella) drawUmbrellaCanopy(ctx, outline, reachUmbrella ? 250 : 286, 176, canopyGlow);
     ctx.restore();
     return;
   }

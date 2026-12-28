@@ -154,13 +154,13 @@ function drawFencePost(ctx: Ctx, frame: number, o: Opts): void {
 
   const half = zoom ? 300 : 190;
   const top = zoom ? 190 : 300;
-  box(ctx, 540 - half, top + 60, half * 2, 1900, 40, past ? "#3f7466" : "#6d4332", 18);
-  box(ctx, 540 - half - 44, top, half * 2 + 88, 96, 30, past ? "#d09a52" : "#4a5670", 18);
+  box(ctx, 540 - half, top + 60, half * 2, 1900, 40, past ? "#8a5a34" : "#6e4436", 18);
+  box(ctx, 540 - half - 44, top, half * 2 + 88, 96, 30, past ? "#c08a4a" : "#4a5670", 18);
   ctx.save();
   ctx.beginPath();
   ctx.roundRect(540 - half + 12, top + 110, half * 2 - 24, 1800, 28);
   ctx.clip();
-  // cat mengelupas (2026) atau kilap cat baru (2023)
+  // cat mengelupas (2026: cokelat pudar/tua di atas karat cokelat-kemerahan) atau kilap cat baru (2023)
   if (!past) {
     for (let i = 0; i < 26; i++) {
       const cx = 540 - half + rand(i + 3) * half * 2;
@@ -174,9 +174,9 @@ function drawFencePost(ctx: Ctx, frame: number, o: Opts): void {
         ctx.lineTo(cx + Math.cos(a) * r * 0.8, cy + Math.sin(a) * r);
       }
       ctx.closePath();
-      ink(ctx, i % 2 ? "#3f5874" : "#34495f", 7);
+      ink(ctx, i % 2 ? "#5e3e2f" : "#4a2f24", 7);
     }
-    ctx.fillStyle = "rgba(196,104,48,0.35)";
+    ctx.fillStyle = "rgba(172,68,34,0.42)";
     for (let i = 0; i < 12; i++) ctx.fillRect(540 - half + rand(i + 70) * half * 2, top + 130 + rand(i + 80) * 900, 12, 120 + rand(i) * 240);
   }
   ctx.fillStyle = "rgba(255,255,255,0.16)";
@@ -201,7 +201,7 @@ function drawFencePost(ctx: Ctx, frame: number, o: Opts): void {
       ctx.restore();
     }
     if (progress > 0) {
-      const p = scratch(ctx, m, 540, ys[i], h, progress, past ? "#fff6da" : lit > 0.3 ? "#ffd9a0" : "#c9824c");
+      const p = scratch(ctx, m, 540, ys[i], h, progress, past ? "#fff7e2" : lit > 0.3 ? "#ffd9a0" : "#c9824c");
       if (past && progress < 1) tip = p;
     }
   });
@@ -216,7 +216,7 @@ function drawFencePost(ctx: Ctx, frame: number, o: Opts): void {
       const [tx, ty] = tip as [number, number];
       for (let i = 0; i < 9; i++) {
         const life = (frame * 0.09 + i / 9) % 1;
-        ctx.fillStyle = i % 2 ? "#fff2c8" : "#7fc0ac";
+        ctx.fillStyle = i % 2 ? "#fff2c8" : "#b58352";
         ctx.fillRect(tx + (rand(i) - 0.5) * 120 * life, ty + life * 240, 11, 11);
       }
     }
