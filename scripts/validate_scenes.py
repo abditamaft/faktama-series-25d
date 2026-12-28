@@ -148,6 +148,7 @@ VALID_SHOE_STYLES = {"sneakers", "loafers", "boots"}
 
 VALID_MOTION_STYLES = {"calm", "walk_bob", "run_bob", "tremble", "impact_pop"}
 VALID_RIM_SIDES = {"left", "right", "top", "both"}
+VALID_ENDING_CARD_MODES = {"continue", "finale", "oneshot"}
 VALID_ARM_POSES = {
     "default_calm",
     "hold_prop",
@@ -699,6 +700,71 @@ def validate_episode(
         errors.append(
             f"Total shot frames ({expected_start}) != durationInFrames ({total_frames})."
         )
+
+    ending_card = data.get("endingCard")
+    if ending_card is not None:
+        if not isinstance(ending_card, dict):
+            errors.append("endingCard must be an object.")
+        else:
+            ec_mode = ending_card.get("mode")
+            if ec_mode not in VALID_ENDING_CARD_MODES:
+                errors.append(
+                    f"endingCard.mode invalid {ec_mode!r}. "
+                    f"Valid: {sorted(VALID_ENDING_CARD_MODES)}."
+                )
+            for str_key in ("teaserHighlight", "teaser", "label"):
+                if ending_card.get(str_key) is not None and not isinstance(
+                    ending_card.get(str_key), str
+                ):
+                    errors.append(f"endingCard.{str_key} must be a string.")
+            next_ep = ending_card.get("nextEpisode")
+            if next_ep is not None and (
+                not isinstance(next_ep, int) or isinstance(next_ep, bool) or next_ep <= 0
+            ):
+                errors.append("endingCard.nextEpisode must be a positive int.")
+            if (
+                ec_mode == "continue"
+                and not (ending_card.get("label") or "").strip()
+                and next_ep is None
+            ):
+                warnings.append(
+                    "endingCard mode 'continue' sebaiknya mengisi 'nextEpisode' atau 'label' "
+                    "(mis. 'BERSAMBUNG KE EPISODE 2')."
+                )
+            ec_start = ending_card.get("startFrame")
+            ec_end = ending_card.get("endFrame")
+            if ec_start is not None and (
+                not isinstance(ec_start, int)
+                or isinstance(ec_start, bool)
+                or ec_start < 0
+                or (total_frames and ec_start >= total_frames)
+            ):
+                errors.append(
+                    f"endingCard.startFrame {ec_start!r} outside [0, {total_frames})."
+                )
+            if ec_end is not None and (
+                not isinstance(ec_end, int)
+                or isinstance(ec_end, bool)
+                or ec_end <= 0
+                or (total_frames and ec_end > total_frames)
+            ):
+                errors.append(
+                    f"endingCard.endFrame {ec_end!r} outside (0, {total_frames}]."
+                )
+            if (
+                isinstance(ec_start, int)
+                and isinstance(ec_end, int)
+                and ec_end <= ec_start
+            ):
+                errors.append(
+                    f"endingCard.endFrame ({ec_end}) must be > startFrame ({ec_start})."
+                )
+            for fade_key in ("fadeInFrames", "fadeOutFrames"):
+                fval = ending_card.get(fade_key)
+                if fval is not None and (
+                    not isinstance(fval, int) or isinstance(fval, bool) or fval < 0
+                ):
+                    errors.append(f"endingCard.{fade_key} must be an integer >= 0.")
 
     audio = data.get("audio")
     if isinstance(audio, dict):

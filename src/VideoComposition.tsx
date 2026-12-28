@@ -17,6 +17,7 @@ import { AudioTrackLayer } from "./engine/AudioTrackLayer";
 import { CameraRig, OtsForegroundBlur } from "./engine/CameraRig";
 import { CutoutCharacter25D } from "./engine/CutoutCharacter25D";
 import { DualFontSubtitle, HookTitleCard } from "./engine/DualFontSubtitle";
+import { EndingCard } from "./engine/EndingCard";
 import { FONT_SANS } from "./engine/fonts";
 import { MOOD_THEMES } from "./engine/mood";
 import { ToonWorld } from "./engine/ToonWorld";
@@ -467,6 +468,10 @@ export const VideoComposition: React.FC<VideoCompositionProps> = ({
         </Sequence>
       ))}
       <EpisodeHookCard episode={episode} />
+      <EndingCard
+        config={episode.endingCard}
+        durationInFrames={episode.durationInFrames}
+      />
       <AudioTrackLayer
         audio={episode.audio}
         totalFrames={episode.durationInFrames}

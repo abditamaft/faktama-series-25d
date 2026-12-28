@@ -192,6 +192,29 @@ export interface HookTitleConfig {
   subRevealFrame?: number;
 }
 
+export type EndingCardMode = "continue" | "finale" | "oneshot";
+
+export interface EndingCardConfig {
+  /** Ending variant: continue (next episode), finale (series end), oneshot (standalone end) */
+  mode: EndingCardMode;
+  /** Optional hero highlight line (bold gold gradient above `teaser`, e.g. short hook phrase) */
+  teaserHighlight?: string;
+  /** Optional teaser (`continue`), closing line (`finale`), or short reflective line (`oneshot`) */
+  teaser?: string;
+  /** Optional explicit main label override (e.g. "BERSAMBUNG KE EPISODE 2" or "TAMAT") */
+  label?: string;
+  /** Used when mode === "continue" and `label` is omitted to produce `BERSAMBUNG KE EPISODE {nextEpisode}` */
+  nextEpisode?: number;
+  /** Global start frame (inclusive; defaults to ~75 frames before durationInFrames) */
+  startFrame?: number;
+  /** Global end frame (exclusive; defaults to durationInFrames) */
+  endFrame?: number;
+  /** Fade-in duration in frames (default 24) */
+  fadeInFrames?: number;
+  /** Fade-out duration in frames (default 18) */
+  fadeOutFrames?: number;
+}
+
 export interface LightingDimOutConfig {
   /** Shot-local frame when dim-out starts */
   startFrame: number;
@@ -352,6 +375,8 @@ export interface EpisodeData {
   storySlug?: string;
   /** Persistent episode-level Hook Title Card (can span across hard-cuts) */
   hookTitle?: HookTitleConfig;
+  /** Optional reusable Ending Card (`continue` | `finale` | `oneshot`) */
+  endingCard?: EndingCardConfig;
   /** Optional modular audio configuration */
   audio?: EpisodeAudioConfig;
   shots: ShotConfig[];

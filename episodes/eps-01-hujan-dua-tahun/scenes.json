@@ -5,7 +5,7 @@
   "fps": 30,
   "width": 1080,
   "height": 1920,
-  "durationInFrames": 4296,
+  "durationInFrames": 4341,
   "showWatermark": true,
   "hookTitle": {
     "kicker": "dua tahun lalu",
@@ -17,6 +17,17 @@
     "startFrame": 0,
     "subRevealFrame": 216,
     "endFrame": 383
+  },
+  "endingCard": {
+    "mode": "continue",
+    "teaserHighlight": "Jalur 3",
+    "teaser": "masih menunggu.",
+    "label": "BERSAMBUNG KE EPISODE 2",
+    "nextEpisode": 2,
+    "startFrame": 4232,
+    "endFrame": 4341,
+    "fadeInFrames": 24,
+    "fadeOutFrames": 22
   },
   "audio": {
     "enabled": true,
@@ -4528,7 +4539,7 @@
     {
       "id": "s41_ending_pullback",
       "startFrame": 4197,
-      "durationInFrames": 99,
+      "durationInFrames": 144,
       "mood": "midnight_teal",
       "setId": "jembatan_stasiun",
       "characters": [
