@@ -25,7 +25,7 @@ from typing import Any
 
 HEX_COLOR_RE = re.compile(r"^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$")
 
-VALID_MOODS = {"golden_hour", "midnight_teal"}
+VALID_MOODS = {"golden_hour", "midnight_teal", "overcast_day"}
 
 VALID_SETS = {
     "golden_field",

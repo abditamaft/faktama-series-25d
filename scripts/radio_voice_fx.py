@@ -19,7 +19,8 @@ import subprocess
 import sys
 
 FPS = 30
-NAYA_CLIPS = ("03_naya_sapa", "05_naya_tanya", "07_naya_janji", "10_naya_panggil")
+# Semua klip Naya memakai pola "NN_naya_*" (mis. 03_naya_sapa, 09_naya_bel)
+NAYA_CLIP_TAG = "_naya_"
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
@@ -28,7 +29,7 @@ def naya_ranges(words, pad=0.06):
     spans = {}
     for word in words:
         clip = word.get("clip")
-        if clip in NAYA_CLIPS:
+        if clip and NAYA_CLIP_TAG in clip:
             lo, hi = spans.get(clip, (word["startFrame"], word["endFrame"]))
             spans[clip] = (min(lo, word["startFrame"]), max(hi, word["endFrame"]))
     return sorted((max(0.0, a / FPS - pad), b / FPS + pad) for a, b in spans.values())

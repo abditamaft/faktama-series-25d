@@ -33,9 +33,9 @@ Python stdlib murni; `.wav` 44.1 kHz mono 16-bit ke `public/audio/sfx/`.
 5. Serah terima selalu menyertakan `git pull` dan `python scripts/build_sfx.py <scenes.json> --force`.
 
 ## 6. Pustaka Resep (`--list-recipes`)
-- **Ambience:** `rain_ambience` (`profile`), `wind_night`, `thunder_rumble` (`distance`), `radio_voice_bed`, `morning_birds`.
+- **Ambience:** `rain_ambience` (`profile`), `wind_night`, `thunder_rumble` (`distance`), `radio_voice_bed`, `morning_birds`, `train_rumble` (`distance`).
 - **Radio:** `radio_tune_on`, `radio_static`.
-- **Aksi & properti:** `glass_crack`, `metal_creak`, `metal_scratch` (`count`, `radio`), `splash_footsteps` (`pace`), `footsteps`, `door_slam`, `door_knock`, `teacup_clink`, `pour_liquid`, `clock_tick`, `phone_wake`, `phone_vibrate`, `page_flip`, `fireworks`.
+- **Aksi & properti:** `glass_crack`, `metal_creak`, `metal_scratch` (`count`, `radio`), `splash_footsteps` (`pace`), `footsteps`, `door_slam`, `door_knock`, `teacup_clink`, `pour_liquid`, `clock_tick`, `phone_wake`, `phone_vibrate`, `page_flip`, `fireworks`, `window_tap`, `wood_crack`, `cover_click`.
 - **Emosi & musikal:** `sub_impact`, `heartbeat`, `station_bell` (`distance`), `chime` (kotak musik), `tension_riser`, `notification`.
 
 ## 7. Larangan Media

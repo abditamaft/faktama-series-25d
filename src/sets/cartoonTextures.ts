@@ -846,7 +846,7 @@ export function moonGridTexture(colorHex: string): THREE.CanvasTexture {
 
 /** Crisp classic red-header torn wall calendar ("24 DES 2026") */
 export function calendarTexture(day = "24", caption = "KAMIS • MALAM"): THREE.CanvasTexture {
-  return makeCached(`calendar_${day}_des_2026`, () => {
+  return makeCached(`calendar_${day}_${caption}_des_2026`, () => {
     const c = document.createElement("canvas");
     c.width = 256;
     c.height = 320;

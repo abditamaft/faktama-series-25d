@@ -204,7 +204,9 @@ export const ToonWorld: React.FC<ToonWorldProps> = ({
           inset: 0,
           pointerEvents: "none",
           background:
-            moodId === "golden_hour"
+            moodId === "overcast_day"
+              ? "linear-gradient(180deg, rgba(226,232,240,0.10) 0%, rgba(150,160,172,0.04) 100%)"
+              : moodId === "golden_hour"
               ? "radial-gradient(ellipse at 32% 44%, rgba(255,224,174,0.18) 0%, rgba(240,173,112,0.06) 36%, rgba(78,46,79,0.08) 100%)"
               : "radial-gradient(circle at 50% 66%, rgba(44,108,210,0.10) 0%, rgba(4,8,24,0.0) 60%)",
         }}

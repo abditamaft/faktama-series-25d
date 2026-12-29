@@ -740,7 +740,70 @@ def morning_birds(duration, params, rng):
     return _finish(buf, peak=0.6, fade_in=0.2, fade_out=0.3)
 
 
+def train_rumble(duration, params, rng):
+    """Gemuruh kereta mendekat: derau rendah, ketukan sambungan rel, klakson samar."""
+    distance = min(1.0, max(0.0, float(params.get("distance", 0.5))))
+    n = len(_blank(duration))
+    body = _lowpass(_white(n, rng), 230.0 - 90.0 * distance, passes=2)
+    buf = [0.0] * n
+    for i, x in enumerate(body):
+        p = i / max(1, n - 1)
+        swell = 0.25 + 0.75 * min(1.0, p / 0.6)
+        buf[i] = x * 3.2 * swell
+    beat = 0.62
+    t = 0.3
+    while t < duration - 0.3:  # "jegeg... jegeg" di sambungan rel
+        for off in (0.0, 0.11):
+            _add_noise(buf, rng, t + off, 0.06, 0.55 * (1.0 - 0.55 * distance), lowpass=0.12, decay=7.0)
+            _add_tone(buf, t + off, 0.09, 92, 0.22 * (1.0 - 0.5 * distance), decay=5.0, freq_end=62)
+        t += beat
+    for f in (311.0, 370.0):  # klakson jauh dua nada
+        _add_tone(buf, duration * 0.18, min(1.4, duration * 0.3), f * _pitch(params),
+                  0.07 * (1.0 - 0.4 * distance), decay=1.2)
+    buf = _lowpass(buf, 1500.0 - 900.0 * distance, passes=1)
+    return _finish(buf, peak=0.85, fade_in=0.25, fade_out=0.45)
+
+
+def window_tap(duration, params, rng):
+    """Butir hujan mengetuk kaca jendela, makin rapat."""
+    buf = _blank(duration)
+    t = 0.04
+    k = 0
+    while t < duration - 0.08:
+        f = rng.uniform(1700, 3100) * _pitch(params)
+        _add_tone(buf, t, 0.035, f, rng.uniform(0.25, 0.6), decay=8.0, freq_end=f * 0.8)
+        _add_noise(buf, rng, t, 0.012, rng.uniform(0.15, 0.35), lowpass=0.7, decay=9.0)
+        k += 1
+        t += rng.uniform(0.06, 0.34) / (1.0 + k * 0.05)
+    return _finish(buf, peak=0.75, fade_out=0.05)
+
+
+def wood_crack(duration, params, rng):
+    """Papan kayu retak / patah."""
+    buf = _blank(duration)
+    for start, amp in ((0.01, 0.9), (0.09, 0.55), (0.21, 0.4)):
+        _add_noise(buf, rng, start, 0.07, amp, lowpass=0.45, decay=9.0)
+        _add_tone(buf, start, 0.18, 190 * _pitch(params), amp * 0.5, decay=6.0, freq_end=82)
+    _crackle(buf, rng, 40, 0.35, 0.02, min(duration, 0.55))
+    buf = _reverb(_lowpass(buf, 4200.0), mix=0.16, decay=0.6)
+    return _finish(buf, peak=0.9, fade_out=0.15)
+
+
+def cover_click(duration, params, rng):
+    """Klik kait tutup baterai lalu gesekan pendek."""
+    buf = _blank(duration)
+    for start, f in ((0.02, 1450), (duration * 0.55, 980)):
+        _add_noise(buf, rng, start, 0.018, 0.7, lowpass=0.6, decay=10.0)
+        _add_tone(buf, start, 0.05, f * _pitch(params), 0.35, decay=8.0)
+    _add_noise(buf, rng, 0.09, duration * 0.4, 0.2, lowpass=0.22, decay=1.5, highpass=True)
+    return _finish(buf, peak=0.8)
+
+
 RECIPES = {
+    "train_rumble": (train_rumble, 4.0, "ambience"),
+    "window_tap": (window_tap, 1.6, "sfx"),
+    "wood_crack": (wood_crack, 0.9, "sfx"),
+    "cover_click": (cover_click, 0.7, "sfx"),
     "rain_ambience": (rain_ambience, 12.0, "ambience"),
     "wind_night": (wind_night, 12.0, "ambience"),
     "thunder_rumble": (thunder_rumble, 4.0, "ambience"),

@@ -57,6 +57,15 @@ function nightBg(ctx: Ctx): void {
   glow(ctx, 880, 1480, 200, "rgba(255,190,96,0.2)");
 }
 
+function overcastBg(ctx: Ctx, frame: number): void {
+  ctx.fillStyle = vertical(ctx, [[0, "#8d98a8"], [0.55, "#c4cbd0"], [1, "#9a9690"]]);
+  ctx.fillRect(0, 0, 1080, 1920);
+  for (let i = 0; i < 9; i++) {
+    const x = ((rand(i + 3) * 1400 + frame * 0.5) % 1400) - 160;
+    glow(ctx, x, 120 + rand(i + 33) * 760, 190 + rand(i) * 140, "rgba(248,248,246,0.55)");
+  }
+}
+
 function starBg(ctx: Ctx, frame: number): void {
   ctx.fillStyle = vertical(ctx, [[0, "#0d1440"], [0.45, "#34346e"], [0.75, "#8a5a76"], [1, "#e09a6a"]]);
   ctx.fillRect(0, 0, 1080, 1920);
@@ -146,7 +155,10 @@ function hand(ctx: Ctx, x: number, y: number, skin: string, shade: string, sleev
 function drawFencePost(ctx: Ctx, frame: number, o: Opts): void {
   const past = o.era === "2023";
   const zoom = o.zoom === true;
+  const day = o.day === true && !past;
+  const brownFlakes = o.flakes === "brown";
   if (past) starBg(ctx, frame);
+  else if (day) overcastBg(ctx, frame);
   else nightBg(ctx);
   const rail = past ? "#8a5a34" : "#6e4436";
   for (const y of [560, 1420]) box(ctx, -40, y, 1160, 62, 14, rail, 12);
@@ -174,7 +186,7 @@ function drawFencePost(ctx: Ctx, frame: number, o: Opts): void {
         ctx.lineTo(cx + Math.cos(a) * r * 0.8, cy + Math.sin(a) * r);
       }
       ctx.closePath();
-      ink(ctx, i % 2 ? "#5e3e2f" : "#4a2f24", 7);
+      ink(ctx, brownFlakes ? (i % 2 ? "#a58a76" : "#8c7262") : i % 2 ? "#5e3e2f" : "#4a2f24", 7);
     }
     ctx.fillStyle = "rgba(172,68,34,0.42)";
     for (let i = 0; i < 12; i++) ctx.fillRect(540 - half + rand(i + 70) * half * 2, top + 130 + rand(i + 80) * 900, 12, 120 + rand(i) * 240);
@@ -230,7 +242,7 @@ function drawFencePost(ctx: Ctx, frame: number, o: Opts): void {
       const y = 1500 - arrive * (1500 - ys[0] - 20) + slide * (ys[2] - ys[0] - 30);
       hand(ctx, x, y, "#ecc4a7", "#d9ad8f", "#3f473e", false);
     }
-    rain(ctx, frame);
+    if (!day) rain(ctx, frame);
   }
 }
 
@@ -533,7 +545,7 @@ function drawPhone(ctx: Ctx, frame: number, o: Opts): void {
   } else {
     box(ctx, SCREEN.x - 10, 286, SCREEN.w + 20, 92, 0, "#7a2e26", 6);
     textAt(ctx, "WARTA KOTA  ·  ARSIP", left, 348, 40, "#fff3e0", 900);
-    const date = "26 Desember 2023";
+    const date = o.upperDate === true ? "26 DESEMBER 2023" : "26 Desember 2023";
     marker(ctx, date, left, 456, 46, 800, (frame - num(o.dateFrame, 1e9)) / 10);
     textAt(ctx, date, left, 456, 46, "#1b161e", 800);
     const head = ["Gangguan di Jalur Tiga —", "Malam 25 Desember —", "1 Penumpang Hilang"];

@@ -176,6 +176,36 @@ export function resolveSetLighting(
       };
     }
     case "jembatan_stasiun": {
+      if (mood === "overcast_day") {
+        // mendung: satu sumber langit yang lembut, bayangan tipis, tanpa pantulan genangan
+        const sky: Vec3 = [-2.6, 6, 2.4];
+        return {
+          key: { type: "sun", position: sky, target: [0, 0, -0.4], color: "#f2f5ff", intensity: 1.5 },
+          source: sky,
+          fill: 1.05,
+          rim: 0.7,
+          exposure: 1.04,
+          fog: { color: "#c6cdd4", near: 9.5, far: 24 },
+          catcher: { color: "#1c202a", opacity: 0.34, size: [6, 7], center: [0, 0.8], y: 0.012 },
+          shade: { color: "#2b3347", strength: 0.14 },
+          planarReflection: false,
+        };
+      }
+      if (options?.storm === true) {
+        // badai 25 Des 2023: cahaya dingin, lampu peron bisa padam
+        const moon: Vec3 = [-3.0, 6, 2.0];
+        return {
+          key: { type: "sun", position: moon, target: [0, 0, 0], color: "#9cb6ea", intensity: 1.5 },
+          source: moon,
+          fill: 0.85,
+          rim: 1,
+          exposure: 1.1,
+          fog: { color: "#0a1230", near: 9, far: 19 },
+          catcher: { color: "#03061a", opacity: 0.55, size: [6, 7], center: [0, 0.8], y: 0.012 },
+          shade: NIGHT_SHADE,
+          planarReflection: false,
+        };
+      }
       const is2026 = options?.era === "2026" || (options?.era !== "2023" && night);
       if (is2026) {
         return {

@@ -362,15 +362,21 @@ const GhostCup: React.FC<{ position: [number, number, number]; phase: number }> 
  * - 2026: rain-wet planks with stretched reflections, rusted fence, one dead and one
  *   flickering lamp, "JALUR 3 / DITUTUP PERMANEN / SEJAK 2023", moon and night town.
  *
- * options: era, foregroundFence, lampDieFrame, signScale, signY, hideSign, ghostCups.
+ * options: era, foregroundFence, lampDieFrame, signScale, signY, hideSign, ghostCups,
+ * brokenDeck (papan patah + seng darurat), archivePaper, clockTime,
+ * storm (badai malam 2023). Mood "overcast_day" = siang mendung 2026 tanpa hujan.
  */
 export const JembatanStasiunSet: React.FC<SetProps> = ({ mood, options }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = frame / fps;
 
+  const overcast = mood.id === "overcast_day";
   const is2026 =
-    options?.era === "2026" || (options?.era !== "2023" && mood.id === "midnight_teal");
+    options?.era === "2026" ||
+    (options?.era !== "2023" && (mood.id === "midnight_teal" || overcast));
+  const storm = options?.storm === true && !is2026;
+  const brokenDeck = options?.brokenDeck === true && is2026;
   const showForegroundBars = Boolean(options?.foregroundFence);
   const signScale = typeof options?.signScale === "number" ? (options.signScale as number) : 1;
   // 2026 sign hangs high enough to stay readable above Raka's umbrella
@@ -380,15 +386,22 @@ export const JembatanStasiunSet: React.FC<SetProps> = ({ mood, options }) => {
     typeof options?.lampDieFrame === "number" ? (options.lampDieFrame as number) : null;
 
   const plankTex = useMemo(
-    () => woodPlankTexture(is2026 ? "#3d4c6c" : "#b47446", INK_COLOR, 1, 3),
-    [is2026]
+    () =>
+      woodPlankTexture(
+        overcast ? "#8d7a6c" : is2026 ? "#3d4c6c" : storm ? "#4a4258" : "#b47446",
+        INK_COLOR,
+        1,
+        3
+      ),
+    [is2026, overcast, storm]
   );
   const signTex = useMemo(() => rustedSignTexture(is2026, false), [is2026]);
   // puddle pattern shared by the roughness map and the planar reflection
   const roughTex = useMemo(() => roughnessTexture(8), []);
   const maskTex = useMemo(() => puddleMaskTexture(8), []);
   const bumpTex = useMemo(() => bumpTexture("wood", 1, 3), []);
-  const clockTex = useMemo(() => wallClockTexture(), []);
+  const clockTime = typeof options?.clockTime === "string" ? options.clockTime : "22:14";
+  const clockTex = useMemo(() => wallClockTexture(clockTime), [clockTime]);
   const starry = options?.starry === true && !is2026;
   const thirdPost = options?.thirdPost === "scratched" || options?.thirdPost === "plain" ? options.thirdPost : null;
   const skyTex = useMemo(() => (starry ? starrySkyTexture() : null), [starry]);
@@ -401,7 +414,15 @@ export const JembatanStasiunSet: React.FC<SetProps> = ({ mood, options }) => {
 
   // Uneven electrical stutter; after lampDieFrame the lamp goes out
   let lampFlicker = 1;
-  if (is2026) {
+  if (overcast) {
+    lampFlicker = 0; // siang hari: lampu peron padam
+  } else if (storm) {
+    lampFlicker = 0.9 + Math.sin(t * 19) * 0.1;
+    if (lampDieFrame !== null) {
+      if (frame >= lampDieFrame) lampFlicker = 0;
+      else if (frame >= lampDieFrame - 16) lampFlicker = Math.floor(frame / 3) % 2 === 0 ? 1.2 : 0.1;
+    }
+  } else if (is2026) {
     const stutter = Math.sin(t * 23) + Math.sin(t * 7.3) * 0.8;
     lampFlicker = stutter > 1.15 ? 0.18 : 0.82 + Math.sin(t * 2.4) * 0.12;
     if (lampDieFrame !== null) {
@@ -411,10 +432,10 @@ export const JembatanStasiunSet: React.FC<SetProps> = ({ mood, options }) => {
   }
 
   const rail = is2026 ? "#8a4f38" : "#7b4a2a";
-  const iron = is2026 ? "#48566a" : "#59616c";
+  const iron = overcast ? "#6b737e" : is2026 ? "#48566a" : "#59616c";
   const signW = (is2026 ? 2.0 : 1.82) * signScale;
   const signH = signW / (1024 / 440);
-  const rimTint = is2026 ? "#8fb4ff" : "#ffc58a";
+  const rimTint = overcast ? "#e6ecf8" : is2026 ? "#8fb4ff" : storm ? "#8fb4ff" : "#ffc58a";
 
   return (
     <group>
@@ -430,8 +451,30 @@ export const JembatanStasiunSet: React.FC<SetProps> = ({ mood, options }) => {
           ))}
         </group>
       )}
-      <InkShape position={[0, -0.2, -10]} color={is2026 ? "#14244c" : starry ? "#3a3266" : "#c07c84"} points={HILLS_A} />
-      <InkShape position={[0, -0.55, -8.4]} color={is2026 ? "#0d1938" : starry ? "#2a2250" : "#8c5670"} points={HILLS_B} />
+      <InkShape position={[0, -0.2, -10]} color={overcast ? "#97a19c" : is2026 ? "#14244c" : storm ? "#141c3c" : starry ? "#3a3266" : "#c07c84"} points={HILLS_A} />
+      <InkShape position={[0, -0.55, -8.4]} color={overcast ? "#76837d" : is2026 ? "#0d1938" : storm ? "#0c122a" : starry ? "#2a2250" : "#8c5670"} points={HILLS_B} />
+
+      {/* Gumpalan awan mendung yang bergeser pelan */}
+      {overcast && (
+        <group>
+          {Array.from({ length: 11 }, (_, i) => (
+            <mesh
+              key={i}
+              position={[-4.6 + ((i * 2.35) % 9.2) + t * 0.05, 2.4 + ((i * 1.13) % 3.6), -9.7 + (i % 3) * 0.12]}
+            >
+              <planeGeometry args={[3.4 + (i % 3) * 0.9, 1.1 + (i % 2) * 0.4]} />
+              <meshBasicMaterial
+                map={softBokehTexture(i % 3 === 0 ? "#8e98a8" : "#f4f5f4")}
+                transparent
+                opacity={0.6}
+                depthWrite={false}
+                fog={false}
+                toneMapped={false}
+              />
+            </mesh>
+          ))}
+        </group>
+      )}
 
       {thirdPost && (
         <group>
@@ -440,6 +483,22 @@ export const JembatanStasiunSet: React.FC<SetProps> = ({ mood, options }) => {
               <ContactAO position={[0, 0.017, 0.06]} size={[0.34, 0.24]} />
               <InkBox args={[0.17, 1.22, 0.12]} position={[0, 0.61, 0]} color={is2026 ? "#6e4436" : "#8a5a34"} rim={rimTint} />
               <InkBox args={[0.23, 0.09, 0.17]} position={[0, 1.27, 0]} color={is2026 ? "#4a5670" : "#c08a4a"} rim={rimTint} />
+              {overcast && i === 2 && (
+                // serpihan cat cokelat pudar di sekitar guratan
+                <group position={[0, 0, 0.066]}>
+                  {[
+                    [-0.055, 0.95, 0.035],
+                    [0.058, 0.55, 0.028],
+                    [-0.05, 0.36, 0.03],
+                    [0.05, 1.08, 0.024],
+                  ].map(([fx, fy, r], k) => (
+                    <mesh key={k} position={[fx, fy, 0]} rotation={[0, 0, k * 0.9]}>
+                      <circleGeometry args={[r, 5]} />
+                      <meshBasicMaterial color="#a98a74" toneMapped={false} />
+                    </mesh>
+                  ))}
+                </group>
+              )}
               {i === 2 && typeof options?.glowFrame === "number" && (
                 <Glow
                   position={[0, 0.86, 0.1]}
@@ -458,7 +517,7 @@ export const JembatanStasiunSet: React.FC<SetProps> = ({ mood, options }) => {
           ))}
         </group>
       )}
-      {is2026 && (
+      {is2026 && !overcast && (
         <group>
           <mesh position={[-1.5, 4.6, -9.6]}>
             <circleGeometry args={[0.42, 32]} />
@@ -481,15 +540,51 @@ export const JembatanStasiunSet: React.FC<SetProps> = ({ mood, options }) => {
           map={plankTex}
           bumpMap={bumpTex}
           bumpScale={1.6}
-          roughnessMap={is2026 ? roughTex : null}
-          roughness={is2026 ? 1 : 0.9}
-          metalness={is2026 ? 0.2 : 0.02}
+          roughnessMap={is2026 && !overcast ? roughTex : null}
+          roughness={overcast ? 0.94 : is2026 ? 1 : 0.9}
+          metalness={is2026 && !overcast ? 0.2 : 0.02}
         />
       </mesh>
-      {is2026 && (
+      {is2026 && !overcast && (
         <PuddleReflector position={[0, -0.004, 0.9]} size={[5.8, 7.2]} mask={maskTex} strength={0.5} />
       )}
       {splashIntensity > 0 && <RainDeckRipples intensity={splashIntensity} frame={frame} />}
+      {/* Ujung selatan peron: papan patah, ditambal seng gelombang darurat */}
+      {brokenDeck && (
+        <group position={[0.62, 0.0, -0.55]} rotation={[0, -0.12, 0]}>
+          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.006, 0]} renderOrder={2}>
+            <planeGeometry args={[0.92, 0.5]} />
+            <meshBasicMaterial color="#130c12" />
+          </mesh>
+          {[
+            [-0.43, 0.1, 0.0],
+            [-0.4, -0.12, 0.3],
+            [0.42, -0.04, Math.PI],
+            [0.4, 0.15, Math.PI - 0.35],
+          ].map(([x, z, r], k) => (
+            <mesh key={k} rotation={[-Math.PI / 2, 0, r]} position={[x, 0.014, z]} renderOrder={3}>
+              <circleGeometry args={[0.17, 3]} />
+              <meshBasicMaterial color={k % 2 ? "#8d7a6c" : "#a38d7a"} />
+            </mesh>
+          ))}
+          {/* lembar seng menutup separuh lubang, sedikit terangkat */}
+          <group position={[0.12, 0.045, 0.04]} rotation={[0.03, 0.2, 0.045]}>
+            <InkBox args={[0.56, 0.022, 0.46]} color={overcast ? "#aab3ba" : "#5d6a80"} rim={rimTint} />
+            {[-0.21, -0.105, 0, 0.105, 0.21].map((x) => (
+              <InkBox key={x} args={[0.04, 0.03, 0.45]} position={[x, 0.02, 0]} color={overcast ? "#c3cbd1" : "#74829a"} edgeWidth={0.7} />
+            ))}
+            {[
+              [-0.25, -0.2],
+              [0.25, -0.2],
+              [-0.25, 0.2],
+              [0.25, 0.2],
+            ].map(([x, z]) => (
+              <InkSphere key={`${x}${z}`} position={[x, 0.035, z]} radius={0.018} color="#8a4f38" />
+            ))}
+          </group>
+        </group>
+      )}
+
       {/* AO along the railing and at the feet of every post */}
       <CreviceAO position={[0, 0.014, -2.42]} size={[5.6, 0.42]} rotation={[-Math.PI / 2, 0, 0]} opacity={0.85} />
       {[-1.6, 1.6].map((x) => (
@@ -510,10 +605,10 @@ export const JembatanStasiunSet: React.FC<SetProps> = ({ mood, options }) => {
       ))}
       {options?.openSky !== true && (
         <>
-          <InkBox args={[3.9, 0.16, 0.5]} position={[0, 3.58, -2.2]} color={is2026 ? "#4c362e" : "#6b3e24"} rim={rimTint} />
+          <InkBox args={[3.9, 0.16, 0.5]} position={[0, 3.58, -2.2]} color={is2026 ? "#4c362e" : storm ? "#3a2830" : "#6b3e24"} rim={rimTint} />
           <InkShape
             position={[0, 3.66, -1.94]}
-            color={is2026 ? "#5e3c32" : "#a85440"}
+            color={is2026 ? "#5e3c32" : storm ? "#4a2c34" : "#a85440"}
             points={[[-2.05, 0], [2.05, 0], [1.6, 0.56], [-1.6, 0.56]]}
           />
         </>
@@ -529,8 +624,20 @@ export const JembatanStasiunSet: React.FC<SetProps> = ({ mood, options }) => {
         <InkBox args={[signW + 0.07, signH + 0.07, 0.06]} color={is2026 ? "#26333e" : "#4a2f1e"} rim={rimTint} />
         <mesh position={[0, 0, 0.034]}>
           <planeGeometry args={[signW, signH]} />
-          <meshBasicMaterial map={signTex} color={is2026 ? "#dce4f0" : "#ffffff"} toneMapped={false} />
+          <meshBasicMaterial map={signTex} color={overcast ? "#f4f2ee" : is2026 ? "#dce4f0" : storm ? "#93a2c4" : "#ffffff"} toneMapped={false} />
         </mesh>
+        {/* arsip petugas lama terselip di bingkai papan penutupan */}
+        {options?.archivePaper === true && (
+          <group position={[signW * 0.28, -signH / 2 - 0.02, 0.055]} rotation={[0, 0, -0.2]}>
+            <InkBox args={[0.26, 0.32, 0.008]} color="#e9d9ae" />
+            {[0.08, 0.02, -0.04, -0.1].map((y) => (
+              <mesh key={y} position={[-0.01, y, 0.008]}>
+                <planeGeometry args={[0.17, 0.014]} />
+                <meshBasicMaterial color="#5a4a3a" />
+              </mesh>
+            ))}
+          </group>
+        )}
       </group>
 
         </>
@@ -562,7 +669,7 @@ export const JembatanStasiunSet: React.FC<SetProps> = ({ mood, options }) => {
         <InkCylinder args={[0.19, 0.19, 0.07, 24]} rotation={[Math.PI / 2, 0, 0]} color={iron} rim={rimTint} />
         <mesh position={[0, 0, 0.042]}>
           <circleGeometry args={[0.165, 24]} />
-          <meshBasicMaterial map={clockTex} color={is2026 ? "#9aa8c0" : "#ffffff"} toneMapped={false} />
+          <meshBasicMaterial map={clockTex} color={overcast ? "#f2f2f0" : is2026 ? "#9aa8c0" : storm ? "#8796b8" : "#ffffff"} toneMapped={false} />
         </mesh>
       </group>
       <group position={[1.14, 0, -1.98]}>
@@ -590,10 +697,10 @@ export const JembatanStasiunSet: React.FC<SetProps> = ({ mood, options }) => {
       {/* Hanging station lamps (in 2026 the right-hand one is the assembly below).
           z = -2.02 puts the cords physically behind the beam's front face (-1.95). */}
       {(is2026 ? [-1.34] : [-1.34, 1.34]).map((x, i) => {
-        const dead = is2026 && i === 0;
+        const dead = (is2026 && i === 0) || overcast;
         const amount = dead ? 0 : lampFlicker;
         return (
-          <group key={x} position={[x, 3.18, -2.02]} rotation={[0, 0, Math.sin(t * 1.3 + i) * (is2026 ? 0.07 : 0.03)]}>
+          <group key={x} position={[x, 3.18, -2.02]} rotation={[0, 0, storm ? Math.sin(t * 3.4 + i * 2) * 0.2 : Math.sin(t * 1.3 + i) * (is2026 ? 0.07 : 0.03)]}>
             <InkBox args={[0.02, 0.36, 0.02]} position={[0, 0.2, 0]} color={INK_COLOR} />
             <InkShape
               color={is2026 ? "#35445c" : "#6a4128"}
@@ -643,7 +750,7 @@ export const JembatanStasiunSet: React.FC<SetProps> = ({ mood, options }) => {
           )}
         </group>
       )}
-      {!is2026 && <Glow position={[0, 2.2, -2.62]} size={[4.2, 2.6]} color="#ffd08a" opacity={0.18} />}
+      {!is2026 && !storm && <Glow position={[0, 2.2, -2.62]} size={[4.2, 2.6]} color="#ffd08a" opacity={0.18} />}
 
       {Array.isArray(options?.ghostCups) && (
         <>

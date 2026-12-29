@@ -14,7 +14,7 @@ import type {
   RimSide,
 } from "../characters/types";
 
-export type MoodPreset = "golden_hour" | "midnight_teal";
+export type MoodPreset = "golden_hour" | "midnight_teal" | "overcast_day";
 
 export type CameraPreset =
   | "eye_level"

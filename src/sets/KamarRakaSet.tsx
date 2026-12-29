@@ -38,7 +38,9 @@ const BACK_Z = -2.3;
  * folding chair, broom, hanging lamp and `#d8efff` floor cracks.
  *
  * options: radioOn, radioOnDesk, radioTakenFrame, umbrellaByDesk, doorOpenFrame,
- * crackHairlineFrame, crackStartFrame, crackExpandFrames.
+ * crackHairlineFrame, crackStartFrame, crackExpandFrames, radioIgniteFrame,
+ * rainWindow (kaca jendela berbutir hujan), calendarDay, calendarCaption, clockTime,
+ * hideLamp (latar bersih di belakang HookTitleCard).
  */
 export const KamarRakaSet: React.FC<SetProps> = ({ mood, options }) => {
   const frame = useCurrentFrame();
@@ -47,7 +49,14 @@ export const KamarRakaSet: React.FC<SetProps> = ({ mood, options }) => {
   const isNight = mood.id === "midnight_teal";
   // Pagi teduh tanpa hujan: jendela langit cerah, lampu padam, kalender 25 Des
   const morning = options?.morning === true && !isNight;
-  const radioGlowOn = options?.radioOn !== false;
+  const igniteAt =
+    typeof options?.radioIgniteFrame === "number" ? (options.radioIgniteFrame as number) : null;
+  // Dial menyala dengan dua kedipan singkat, lalu stabil
+  const radioGlowOn =
+    igniteAt === null
+      ? options?.radioOn !== false
+      : frame >= igniteAt && !(frame >= igniteAt + 3 && frame < igniteAt + 6) && !(frame >= igniteAt + 9 && frame < igniteAt + 11);
+  const rainWindow = options?.rainWindow === true && isNight;
   const radioTakenAt =
     typeof options?.radioTakenFrame === "number" ? (options.radioTakenFrame as number) : null;
   const radioOnDesk = options?.radioOnDesk !== false && (radioTakenAt === null || frame < radioTakenAt);
@@ -117,8 +126,16 @@ export const KamarRakaSet: React.FC<SetProps> = ({ mood, options }) => {
   const woodBump = useMemo(() => bumpTexture("wood", 1, 1), []);
   const goboTex = useMemo(() => windowGoboTexture(), []);
   const spillTex = useMemo(() => doorSpillTexture(), []);
-  const calTex = useMemo(() => calendarTexture(morning ? "25" : "24", morning ? "JUMAT • PAGI" : "KAMIS • MALAM"), [morning]);
-  const clockTex = useMemo(() => wallClockTexture(morning ? "07:10" : "22:14"), [morning]);
+  const calDay = typeof options?.calendarDay === "string" ? options.calendarDay : morning ? "25" : "24";
+  const calCaption =
+    typeof options?.calendarCaption === "string"
+      ? options.calendarCaption
+      : morning
+        ? "JUMAT • PAGI"
+        : "KAMIS • MALAM";
+  const clockTime = typeof options?.clockTime === "string" ? options.clockTime : morning ? "07:10" : "22:14";
+  const calTex = useMemo(() => calendarTexture(calDay, calCaption), [calDay, calCaption]);
+  const clockTex = useMemo(() => wallClockTexture(clockTime), [clockTime]);
   const crackTex = useMemo(() => {
     if (burst === null) return null;
     const tex = new THREE.CanvasTexture(createSharpCracksTexture("#d8efff", "#8cd0ff"));
@@ -223,7 +240,7 @@ export const KamarRakaSet: React.FC<SetProps> = ({ mood, options }) => {
       <group position={[0.1, 2.06, BACK_Z + 0.02]}>
         <mesh>
           <planeGeometry args={[0.96, 1.02]} />
-          <meshBasicMaterial color={isNight ? "#2f5fb6" : morning ? "#bfe4fb" : "#ffd68a"} toneMapped={false} />
+          <meshBasicMaterial color={rainWindow ? "#24406e" : isNight ? "#2f5fb6" : morning ? "#bfe4fb" : "#ffd68a"} toneMapped={false} />
         </mesh>
         {morning && (
           <group>
@@ -241,7 +258,34 @@ export const KamarRakaSet: React.FC<SetProps> = ({ mood, options }) => {
             ))}
           </group>
         )}
-        {isNight && (
+        {/* Malam hujan: butir air menempel dan meluncur di kaca */}
+        {rainWindow && (
+          <group>
+            {Array.from({ length: 46 }, (_, i) => {
+              const sliding = i % 4 === 0;
+              const x = -0.44 + ((i * 0.3713) % 0.88);
+              const base = (i * 0.2371) % 0.94;
+              const fall = sliding ? (base + t * (0.22 + (i % 5) * 0.05)) % 0.94 : base;
+              const y = 0.47 - fall;
+              const r = 0.008 + (i % 4) * 0.0035;
+              return (
+                <group key={`drop-${i}`} position={[x, y, 0.008]}>
+                  <mesh scale={[1, sliding ? 1.7 : 1.15, 1]}>
+                    <circleGeometry args={[r, 10]} />
+                    <meshBasicMaterial color="#bcd8ff" transparent opacity={0.85} toneMapped={false} />
+                  </mesh>
+                  {sliding && (
+                    <mesh position={[0, 0.055, 0]}>
+                      <planeGeometry args={[r * 0.7, 0.1]} />
+                      <meshBasicMaterial color="#9cc0f2" transparent opacity={0.4} toneMapped={false} />
+                    </mesh>
+                  )}
+                </group>
+              );
+            })}
+          </group>
+        )}
+        {isNight && !rainWindow && (
           <>
             <mesh position={[0.2, 0.24, 0.004]}>
               <circleGeometry args={[0.11, 24]} />
@@ -312,7 +356,7 @@ export const KamarRakaSet: React.FC<SetProps> = ({ mood, options }) => {
       </group>
 
       {/* Hanging lamp + warm pool on the patterned floor */}
-      <group position={[0.02, 3.12, -0.85]} rotation={[0, 0, Math.sin(t * 0.9) * 0.012]}>
+      <group visible={options?.hideLamp !== true} position={[0.02, 3.12, -0.85]} rotation={[0, 0, Math.sin(t * 0.9) * 0.012]}>
         <InkBox args={[0.02, 0.8, 0.02]} position={[0, 0.44, 0]} color={INK_COLOR} castShadow={false} />
         <InkShape
           position={[0, 0, 0]}

@@ -6,6 +6,7 @@ import { INK_COLOR } from "./cartoonPrimitives";
 import { rustedSignTexture, softBokehTexture } from "./cartoonTextures";
 import type { SetProps } from "./types";
 import { Eps02Insert, EPS02_INSERTS } from "./Eps02Inserts";
+import { Eps03Insert, EPS03_INSERTS } from "./Eps03Inserts";
 
 type InsertType =
   | "radio_closeup"
@@ -356,6 +357,9 @@ function drawNotification(ctx: Ctx): void {
  */
 export const DiegeticInsertSet: React.FC<SetProps> = (props) => {
   const type = String(props.options?.insertType);
+  if ((EPS03_INSERTS as readonly string[]).includes(type)) {
+    return <Eps03Insert options={props.options as Record<string, unknown>} />;
+  }
   return (EPS02_INSERTS as readonly string[]).includes(type) ? (
     <Eps02Insert options={props.options as Record<string, unknown>} />
   ) : (

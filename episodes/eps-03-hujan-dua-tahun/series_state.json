@@ -1,0 +1,46 @@
+{
+ "series": "Faktama Series 2.5D",
+ "storyArc": "Hujan di Dua Tahun",
+ "episode": 3,
+ "slug": "eps-03-hujan-dua-tahun",
+ "status": "eps03_ready_for_preview",
+ "seriesPlan": {
+  "minEpisodes": 6,
+  "maxEpisodes": 8,
+  "minDurationFrames": 3600,
+  "idealDuration": "02:05–02:25"
+ },
+ "timeline": {
+  "part1": "25 Desember 2026 pagi — kamar Raka, sambungan langsung Episode 2 (outfit morning_2026)",
+  "part2": "25 Desember 2026 siang–sore mendung, tanpa hujan — Jembatan Stasiun Jalur Tiga (outfit commute_2026, tanpa payung)",
+  "part3": "25 Desember 2026 pukul 21:55 — kamar Raka, hujan mulai turun (outfit commute_2026)"
+ },
+ "facts": [
+  "Raka sadar jarak waktunya tiga tahun (2023 → 2026), bukan dua: syok memotong satu tahun penuh dari ingatannya",
+  "radio_tua tidak pernah tersambung kabel; baterai berkarat dan stiker J3 / DES-23 berstempel kedai teh bukit ada di balik tutup belakang",
+  "Radio terkunci di siaran darurat pukul 22:00–22:20 setelah terbawa ke lapak bekas",
+  "Arsip petugas: badai 25 Desember membuat tanah ujung selatan ambles dan listrik padam saat kereta terakhir melintas",
+  "Ancaman bagi Naya adalah papan peron yang rapuh, bukan hantu",
+  "Malam 25 Desember 2026 radio menyala lima menit lebih awal (21:55)"
+ ],
+ "continuityMotifs": [
+  "radio_tua (prop kanonis, orientasi horizontal)",
+  "Guratan N, R, 23 di tiang pagar ketiga",
+  "Papan ujung selatan patah dan ditambal seng darurat",
+  "Bel peron dan gemuruh kereta terakhir",
+  "Jepit pita terakota Naya"
+ ],
+ "episode4Hooks": [
+  "Lanjut langsung dari 21:56: radio menyala lebih awal, Raka (commute_2026) memegang radio_tua di kamar",
+  "Sempatkah Raka memperingatkan Naya soal papan rapuh sebelum kereta terakhir melintas?"
+ ],
+ "production": {
+  "compositionId": "Eps03HujanDuaTahun",
+  "fps": 30,
+  "width": 1080,
+  "height": 1920,
+  "durationInFrames": 3843,
+  "vo": "public/vo/narasi_eps3_radio.mp3",
+  "bgm": "public/audio/bgm/bgm_eps03.mp3"
+ }
+}

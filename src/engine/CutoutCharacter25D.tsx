@@ -236,7 +236,9 @@ export const CutoutCharacter25D: React.FC<CutoutCharacter25DProps> = ({
 
   const effectiveRimSide: RimSide =
     lit?.rimSide ?? rimSide ?? (mood.rimPosition[0] < 0 ? "left" : "right");
-  const rimColor = ghost === "gold" ? "#fff0c4" : isNight ? "#a9c8f5" : "#ffe4ab";
+  const isOvercast = mood.id === "overcast_day";
+  const rimColor =
+    ghost === "gold" ? "#fff0c4" : isNight ? "#a9c8f5" : isOvercast ? "#e8eefa" : "#ffe4ab";
 
   const renderOptions: CharacterRenderOptions = {
     outfit: resolvedOutfit,
@@ -287,9 +289,11 @@ export const CutoutCharacter25D: React.FC<CutoutCharacter25DProps> = ({
 
   // Flat cartoon colors with a gentle mood multiply (deterministic, never washed out)
   const surfaceColor = useMemo(() => {
-    const base = new THREE.Color(ghost === "gold" ? "#ffffff" : isNight ? "#c6d0ea" : "#fff3e6");
+    const base = new THREE.Color(
+      ghost === "gold" ? "#ffffff" : isNight ? "#c6d0ea" : isOvercast ? "#eef0f4" : "#fff3e6"
+    );
     return base.multiply(new THREE.Color(tintColor));
-  }, [ghost, isNight, tintColor]);
+  }, [ghost, isNight, isOvercast, tintColor]);
   // Depth tint instead of receiveShadow: dims gently under canopies / passing posts
   const zone = lighting?.zoneTint ? lighting.zoneTint(position[0], t) : 1;
   const zonedColor = zone === 1 ? surfaceColor : surfaceColor.clone().multiplyScalar(zone);
