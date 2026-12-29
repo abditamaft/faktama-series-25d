@@ -157,6 +157,13 @@ const ScenePane: React.FC<ScenePaneProps> = ({
   const localFrame = useCurrentFrame();
   const mood = MOOD_THEMES[moodId];
   const SetComponent = SET_REGISTRY[setId];
+  const useDeckSplashes = setId === "jembatan_stasiun";
+  const splashFx = useDeckSplashes
+    ? atmosphere?.find((fx) => fx.type === "splashes")
+    : undefined;
+  const effectiveSetOptions = splashFx
+    ? { ...setOptions, splashIntensity: splashFx.intensity ?? 1 }
+    : setOptions;
 
   return (
     <ToonWorld
@@ -166,7 +173,11 @@ const ScenePane: React.FC<ScenePaneProps> = ({
       heightOverride={heightOverride}
       overlay={
         <>
-          <AtmosphereFX effects={atmosphere} mood={moodId} />
+          <AtmosphereFX
+            effects={atmosphere}
+            mood={moodId}
+            hideSplashes={useDeckSplashes}
+          />
           <OtsForegroundBlur
             enabled={Boolean(camera?.otsBlur)}
             side={camera?.otsBlurSide ?? "left"}
@@ -179,7 +190,7 @@ const ScenePane: React.FC<ScenePaneProps> = ({
       <SetComponent
         mood={mood}
         durationInFrames={durationInFrames}
-        options={setOptions}
+        options={effectiveSetOptions}
       />
 
       {npcs &&

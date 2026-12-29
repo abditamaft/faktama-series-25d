@@ -300,13 +300,19 @@ const FireworksLayer: React.FC<{
 export interface AtmosphereFXProps {
   effects?: AtmosphereConfig[];
   mood: MoodPreset;
+  /** Skip 2D screen-space splashes when the set renders floor-plane 3D ripples instead */
+  hideSplashes?: boolean;
 }
 
 /**
  * Deterministic SVG/Canvas-free modular atmosphere overlay.
  * Zero extra WebGL draw calls or VRAM cost on RTX 3050 4GB.
  */
-export const AtmosphereFX: React.FC<AtmosphereFXProps> = ({ effects, mood }) => {
+export const AtmosphereFX: React.FC<AtmosphereFXProps> = ({
+  effects,
+  mood,
+  hideSplashes = false,
+}) => {
   const frame = useCurrentFrame();
   const { width, height } = useVideoConfig();
 
@@ -329,6 +335,7 @@ export const AtmosphereFX: React.FC<AtmosphereFXProps> = ({ effects, mood }) => 
               />
             );
           case "splashes":
+            if (hideSplashes) return null;
             return (
               <SplashLayer
                 key={`${fx.type}-${i}`}

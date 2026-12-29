@@ -1,4 +1,5 @@
-import React, { useMemo } from "react";
+import React, { useEffect, useMemo, useRef } from "react";
+import { useFrame } from "@react-three/fiber";
 import { useCurrentFrame, useVideoConfig } from "remotion";
 import * as THREE from "three";
 import {
@@ -123,6 +124,207 @@ function scratchTexture(fresh: boolean): THREE.CanvasTexture {
   return tex;
 }
 
+function hash01(seed: number): number {
+  const x = Math.sin(seed * 127.1 + 311.7) * 43758.5453123;
+  return x - Math.floor(x);
+}
+
+/** Thin concentric ripple ring texture for wet deck rain impacts */
+function rippleRingTexture(): THREE.CanvasTexture {
+  const c = document.createElement("canvas");
+  c.width = 256;
+  c.height = 256;
+  const ctx = c.getContext("2d");
+  if (ctx) {
+    ctx.strokeStyle = "#dceeff";
+    ctx.lineCap = "round";
+    ctx.lineWidth = 10;
+    ctx.globalAlpha = 0.95;
+    ctx.beginPath();
+    ctx.arc(128, 128, 108, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.lineWidth = 4.5;
+    ctx.globalAlpha = 0.5;
+    ctx.beginPath();
+    ctx.arc(128, 128, 72, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+const DECK_RIPPLE_Z_MIN = -2.08;
+const DECK_RIPPLE_Z_MAX = 2.85;
+const DECK_RIPPLE_X_HALF = 2.38;
+
+/** Keep ripples strictly on open horizontal wood planks, never on bin/suitcase/bench/posts */
+function isDeckPropBlocked(x: number, z: number): boolean {
+  if (z < -1.66 && x > -1.6 && x < -1.08) return true; // trash bin
+  if (z < -1.84 && x > -1.28 && x < -0.68) return true; // suitcase
+  if (z < -1.62 && x > 0.56 && x < 1.72) return true; // bench
+  if (z < -1.96 && (Math.abs(x + 1.6) < 0.24 || Math.abs(x - 1.6) < 0.24)) return true; // canopy posts
+  if (z < -1.96 && (Math.abs(x + 0.66) < 0.2 || Math.abs(x - 0.66) < 0.2)) return true; // sign posts
+  return false;
+}
+
+function pickDeckPoint(slot: number, round: number): [number, number] {
+  for (let attempt = 0; attempt < 8; attempt++) {
+    const s = slot * 17.3 + round * 7.9 + attempt * 23.1;
+    const x = (hash01(s + 1.1) * 2 - 1) * DECK_RIPPLE_X_HALF;
+    // Slight power bias packs more small ripples cleanly toward the back railing
+    const zNorm = Math.pow(hash01(s + 4.7), 1.25);
+    const z = DECK_RIPPLE_Z_MIN + zNorm * (DECK_RIPPLE_Z_MAX - DECK_RIPPLE_Z_MIN);
+    if (!isDeckPropBlocked(x, z)) return [x, z];
+  }
+  return [((slot % 7) - 3) * 0.55, -0.4 + (round % 5) * 0.55];
+}
+
+/**
+ * 3D world-space rain ripples anchored flat on the wooden deck plane (y = 0.013,
+ * renderOrder = 2 < standees' 4). Automatically inherits camera zoom, pan, angle,
+ * and Dutch tilt; depth-tested behind railing/bin/suitcase/bench and strictly
+ * behind characters, umbrella, radio, shoes, and ghost Naya.
+ */
+const RainDeckRipples: React.FC<{ intensity: number; frame: number }> = ({
+  intensity,
+  frame,
+}) => {
+  const ringTex = useMemo(() => rippleRingTexture(), []);
+  useEffect(() => () => ringTex.dispose(), [ringTex]);
+
+  const count = Math.max(1, Math.round(34 * intensity));
+  const items = Array.from({ length: count }, (_, i) => {
+    const cycle = 22 + Math.floor(hash01(i * 2.13) * 10); // 22..31 frames (~0.73–1.03s)
+    const offset = Math.floor(hash01(i * 7.71) * cycle);
+    const shifted = frame + offset;
+    const round = Math.floor(shifted / cycle);
+    const u = (shifted % cycle) / cycle; // 0..1 across full drop -> impact -> fade
+    const [x, z] = pickDeckPoint(i, round);
+    const depthT = (z - DECK_RIPPLE_Z_MIN) / (DECK_RIPPLE_Z_MAX - DECK_RIPPLE_Z_MIN);
+    // Perspective-aware scale & subtle opacity: smaller & softer near back railing
+    const maxSize = 0.18 + depthT * 0.28;
+    const baseOpacity = 0.42 + depthT * 0.36;
+    const impactAt = 0.24;
+
+    if (u < impactAt) {
+      // Falling streak heading straight into the exact landing coordinate (x, 0.013, z)
+      const fallT = u / impactAt;
+      const dropH = (1 - fallT) * 1.15;
+      const streakLen = 0.24 + depthT * 0.12;
+      const drift = -0.14;
+      const tipY = 0.013 + dropH;
+      const cx = x + (streakLen * 0.5) * drift;
+      const cy = tipY + streakLen * 0.5;
+      return (
+        <mesh
+          key={i}
+          position={[cx, cy, z]}
+          rotation={[0, 0, Math.atan2(drift, 1)]}
+          renderOrder={2}
+        >
+          <planeGeometry args={[0.01 + depthT * 0.005, streakLen]} />
+          <meshBasicMaterial
+            color="#cde3ff"
+            transparent
+            opacity={baseOpacity * 0.58 * Math.min(1, fallT * 1.8)}
+            depthWrite={false}
+            toneMapped={false}
+          />
+        </mesh>
+      );
+    }
+
+    // Impact ripple expanding and fading at exact drop touchdown point
+    const life = (u - impactAt) / (1 - impactAt);
+    const eased = 1 - (1 - life) * (1 - life);
+    const size = maxSize * (0.22 + eased * 0.88);
+    const fade = Math.min(1, life / 0.12) * Math.pow(1 - life, 1.3);
+    const splashFade = life < 0.32 ? (1 - life / 0.32) * baseOpacity * 0.52 : 0;
+    const dropletOffset = size * 0.22 + life * 0.055;
+    const dropletY = 0.016 + Math.sin(Math.min(1, life / 0.32) * Math.PI) * (0.04 + depthT * 0.036);
+
+    return (
+      <group key={i}>
+        <mesh
+          position={[x, 0.013, z]}
+          rotation={[-Math.PI / 2, 0, 0]}
+          renderOrder={2}
+        >
+          <planeGeometry args={[size, size]} />
+          <meshBasicMaterial
+            map={ringTex}
+            transparent
+            opacity={baseOpacity * fade}
+            depthWrite={false}
+            toneMapped={false}
+          />
+        </mesh>
+        {splashFade > 0.01 &&
+          ([-1, 1] as const).map((side) => (
+            <mesh
+              key={side}
+              position={[x + side * dropletOffset, dropletY, z]}
+              rotation={[0, 0, side * -0.45]}
+              renderOrder={2}
+            >
+              <planeGeometry args={[0.009 + depthT * 0.005, 0.026 + depthT * 0.014]} />
+              <meshBasicMaterial
+                color="#dceeff"
+                transparent
+                opacity={splashFade}
+                depthWrite={false}
+                toneMapped={false}
+              />
+            </mesh>
+          ))}
+      </group>
+    );
+  });
+
+  return <group>{items}</group>;
+};
+
+const CANOPY_FRONT_Z = -1.95;
+const CANOPY_BOTTOM_Y = 3.5;
+
+/**
+ * Lamp cord for the forward-hanging 2026 right lamp: trims its top end to the
+ * exact screen-space ray passing under the canopy beam front lip (z = -1.95, y = 3.50)
+ * so the cord never cuts across the front face of the beam or sloped brown roof
+ * from any camera angle (no stencil buffer required).
+ */
+const LampCordToCanopy: React.FC<{ lampPos: [number, number, number]; shadeTopLocalY: number }> = ({
+  lampPos,
+  shadeTopLocalY,
+}) => {
+  const meshRef = useRef<THREE.Mesh>(null);
+  const startWorldY = lampPos[1] + shadeTopLocalY;
+
+  useFrame(({ camera }) => {
+    const mesh = meshRef.current;
+    if (!mesh) return;
+    const dz = CANOPY_FRONT_Z - camera.position.z;
+    const t = Math.abs(dz) > 0.001 ? (lampPos[2] - camera.position.z) / dz : 1;
+    const clipWorldY = camera.position.y + (CANOPY_BOTTOM_Y - camera.position.y) * t;
+    const h = Math.max(0, Math.min(0.6, clipWorldY - startWorldY));
+    mesh.visible = h > 0.005;
+    if (mesh.visible) {
+      mesh.scale.set(1, h, 1);
+      mesh.position.set(0, shadeTopLocalY + h * 0.5, 0);
+    }
+  });
+
+  return (
+    <mesh ref={meshRef} position={[0, shadeTopLocalY + 0.15, 0]} scale={[1, 0.3, 1]}>
+      <boxGeometry args={[0.02, 1, 0.02]} />
+      <meshBasicMaterial color={INK_COLOR} />
+    </mesh>
+  );
+};
+
 /** Gold memory teacup with its own steam (ending ghost) */
 const GhostCup: React.FC<{ position: [number, number, number]; phase: number }> = ({ position, phase }) => {
   const frame = useCurrentFrame();
@@ -194,6 +396,8 @@ export const JembatanStasiunSet: React.FC<SetProps> = ({ mood, options }) => {
     () => (thirdPost === "scratched" ? scratchTexture(!is2026) : null),
     [thirdPost, is2026]
   );
+  const splashIntensity =
+    typeof options?.splashIntensity === "number" ? (options.splashIntensity as number) : 0;
 
   // Uneven electrical stutter; after lampDieFrame the lamp goes out
   let lampFlicker = 1;
@@ -285,6 +489,7 @@ export const JembatanStasiunSet: React.FC<SetProps> = ({ mood, options }) => {
       {is2026 && (
         <PuddleReflector position={[0, -0.004, 0.9]} size={[5.8, 7.2]} mask={maskTex} strength={0.5} />
       )}
+      {splashIntensity > 0 && <RainDeckRipples intensity={splashIntensity} frame={frame} />}
       {/* AO along the railing and at the feet of every post */}
       <CreviceAO position={[0, 0.014, -2.42]} size={[5.6, 0.42]} rotation={[-Math.PI / 2, 0, 0]} opacity={0.85} />
       {[-1.6, 1.6].map((x) => (
@@ -305,12 +510,12 @@ export const JembatanStasiunSet: React.FC<SetProps> = ({ mood, options }) => {
       ))}
       {options?.openSky !== true && (
         <>
-        <InkBox args={[3.9, 0.16, 0.5]} position={[0, 3.58, -2.2]} color={is2026 ? "#4c362e" : "#6b3e24"} rim={rimTint} />
-        <InkShape
-          position={[0, 3.66, -1.94]}
-          color={is2026 ? "#5e3c32" : "#a85440"}
-          points={[[-2.05, 0], [2.05, 0], [1.6, 0.56], [-1.6, 0.56]]}
-        />
+          <InkBox args={[3.9, 0.16, 0.5]} position={[0, 3.58, -2.2]} color={is2026 ? "#4c362e" : "#6b3e24"} rim={rimTint} />
+          <InkShape
+            position={[0, 3.66, -1.94]}
+            color={is2026 ? "#5e3c32" : "#a85440"}
+            points={[[-2.05, 0], [2.05, 0], [1.6, 0.56], [-1.6, 0.56]]}
+          />
         </>
       )}
 
@@ -382,12 +587,13 @@ export const JembatanStasiunSet: React.FC<SetProps> = ({ mood, options }) => {
         <InkBox key={y} args={[6, 0.012, 0.012]} position={[0, y, -3.0]} rotation={[0, 0, i ? 0.03 : -0.022]} color={INK_COLOR} edgeWidth={0.6} />
       ))}
 
-      {/* Hanging station lamps (in 2026 the right-hand one is the assembly below) */}
+      {/* Hanging station lamps (in 2026 the right-hand one is the assembly below).
+          z = -2.02 puts the cords physically behind the beam's front face (-1.95). */}
       {(is2026 ? [-1.34] : [-1.34, 1.34]).map((x, i) => {
         const dead = is2026 && i === 0;
         const amount = dead ? 0 : lampFlicker;
         return (
-          <group key={x} position={[x, 3.18, -1.78]} rotation={[0, 0, Math.sin(t * 1.3 + i) * (is2026 ? 0.07 : 0.03)]}>
+          <group key={x} position={[x, 3.18, -2.02]} rotation={[0, 0, Math.sin(t * 1.3 + i) * (is2026 ? 0.07 : 0.03)]}>
             <InkBox args={[0.02, 0.36, 0.02]} position={[0, 0.2, 0]} color={INK_COLOR} />
             <InkShape
               color={is2026 ? "#35445c" : "#6a4128"}
@@ -410,8 +616,8 @@ export const JembatanStasiunSet: React.FC<SetProps> = ({ mood, options }) => {
       */}
       {is2026 && (
         <group position={BEAM_APEX}>
-          {/* cord up to the canopy, in front of the sign */}
-          <InkBox args={[0.02, 0.55, 0.02]} position={[0, 0.475, 0]} color={INK_COLOR} />
+          {/* cord trimmed right under the canopy beam lip so it never crosses the front of the roof */}
+          <LampCordToCanopy lampPos={BEAM_APEX} shadeTopLocalY={0.2} />
           <InkShape
             color="#35445c"
             points={[[-0.21, 0.05], [-0.08, 0.2], [0.08, 0.2], [0.21, 0.05]]}
