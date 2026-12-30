@@ -106,11 +106,11 @@ export const MOOD_THEMES: Record<MoodPreset, MoodTheme> = {
   // Siang/sore mendung tanpa hujan: langit pucat, cahaya rata dan lembut
   overcast_day: {
     id: "overcast_day",
-    skyHorizon: "#e4e6e6",
-    skyLow: "#cbd1d6",
-    skyMid: "#aeb8c2",
-    skyZenith: "#8d98a8",
-    fogColor: "#c8ced4",
+    skyHorizon: "#bcc3c8",
+    skyLow: "#9fa9b2",
+    skyMid: "#828e9c",
+    skyZenith: "#636f81",
+    fogColor: "#a3adb7",
     fogNear: 9,
     fogFar: 24,
     hemiSky: "#e9eef4",

@@ -52,6 +52,55 @@ export interface SetLighting {
 const NIGHT_SHADE = { color: "#0e1846", strength: 0.2 };
 const DUSK_SHADE = { color: "#6a2850", strength: 0.14 };
 
+/** Panggung insert 3D (rules/10): lampu kunci, bayangan, dan fog mengikuti set asalnya */
+function stageLighting(mood: MoodPreset, options: Record<string, unknown>): SetLighting | null {
+  const type = String(options.insertType);
+  const night = mood === "midnight_teal";
+  const noShade = { color: "#2b3347", strength: 0 };
+  if (type === "storm_train") {
+    const moon: Vec3 = [-2.6, 5.5, 2.2];
+    return {
+      key: { type: "sun", position: moon, target: [0, 0, -1], color: "#9cb6ea", intensity: 1.35 },
+      source: moon,
+      fill: 0.8,
+      rim: 1,
+      exposure: 1.12,
+      fog: { color: "#0b1432", near: 5, far: 34 },
+      catcher: { color: "#03061a", opacity: 0, size: [1, 1], center: [0, 0], y: -1 },
+      shade: noShade,
+      planarReflection: true,
+    };
+  }
+  if (type === "flea_market") {
+    const sun: Vec3 = [-2.0, 3.6, 2.0];
+    return {
+      key: { type: "spot", position: sun, target: [0, 0.8, 0], color: "#ffd9a4", intensity: 1.7, angle: 0.62, penumbra: 0.7 },
+      source: sun,
+      fill: 0.66,
+      rim: 0.7,
+      exposure: 0.95,
+      fog: { color: "#c3a585", near: 3, far: 11 },
+      catcher: { color: "#2a1a10", opacity: 0.3, size: [6, 6], center: [0, 0], y: 0.006 },
+      shade: noShade,
+      planarReflection: false,
+    };
+  }
+  if (type === "fence_post" || type === "broken_plank" || type === "closure_archive") {
+    const base = resolveSetLighting("jembatan_stasiun", mood, { era: "2026" });
+    if (!base) return base;
+    // fokus peta bayangan ke area makro
+    const target: Vec3 = type === "fence_post" ? [0.36, 0.7, -2.34] : type === "broken_plank" ? [0.3, 0.2, -0.5] : [0, 1.3, -1.2];
+    const sky: Vec3 = [target[0] - 1.4, target[1] + 2.6, target[2] + 1.3];
+    return {
+      ...base,
+      key: { type: "spot", position: sky, target, color: "#f4f6ff", intensity: 1.9, angle: 0.72, penumbra: 0.9 },
+      source: sky,
+      planarReflection: false,
+    };
+  }
+  return resolveSetLighting("kamar_raka", mood, night ? { rainWindow: true } : { morning: true });
+}
+
 export function resolveSetLighting(
   setId: SetId,
   mood: MoodPreset,
@@ -185,7 +234,7 @@ export function resolveSetLighting(
           fill: 1.05,
           rim: 0.7,
           exposure: 1.04,
-          fog: { color: "#c6cdd4", near: 9.5, far: 24 },
+          fog: { color: "#a3adb7", near: 8.5, far: 21 },
           catcher: { color: "#1c202a", opacity: 0.34, size: [6, 7], center: [0, 0.8], y: 0.012 },
           shade: { color: "#2b3347", strength: 0.14 },
           planarReflection: false,
@@ -235,7 +284,8 @@ export function resolveSetLighting(
       };
     }
     case "diegetic_insert":
-      return null; // flat 2D inserts: no scene lights or shadows
+      // insert datar (Eps 1–2): tanpa lampu; panggung 3D: lampu mengikuti set asal
+      return options?.stage === "3d" ? stageLighting(mood, options) : null;
     default: {
       // Any NEW set automatically gets directional shadows + contact AO until it
       // defines its own entry above (see rules/09).

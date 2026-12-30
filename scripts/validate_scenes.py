@@ -26,6 +26,7 @@ from typing import Any
 HEX_COLOR_RE = re.compile(r"^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$")
 
 VALID_MOODS = {"golden_hour", "midnight_teal", "overcast_day"}
+VALID_LOOKDEV = {"unified3d"}
 
 VALID_SETS = {
     "golden_field",
@@ -706,6 +707,21 @@ def validate_episode(
         errors.append(
             f"Total shot frames ({expected_start}) != durationInFrames ({total_frames})."
         )
+
+    # rules/10: NO FLAT CUTAWAY pada episode unified3d
+    lookdev = data.get("lookdev")
+    if lookdev is not None and lookdev not in VALID_LOOKDEV:
+        errors.append(f"Unknown lookdev {lookdev!r}. Valid: {sorted(VALID_LOOKDEV)}.")
+    if lookdev == "unified3d":
+        for shot in shots:
+            panes = [shot] + [
+                pane
+                for key in ("left", "right")
+                if isinstance(pane := (shot.get("splitScreen") or {}).get(key), dict)
+            ]
+            for pane in panes:
+                if pane.get("setId") == "diegetic_insert" and (pane.get("setOptions") or {}).get("stage") != "3d":
+                    errors.append(f"[{shot.get('id')}] insert datar dilarang (rules/10): pakai setOptions.stage='3d'.")
 
     ending_card = data.get("endingCard")
     if ending_card is not None:

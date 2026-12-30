@@ -23,7 +23,7 @@ Tujuan: kedalaman dan bayangan nyata **tanpa** keluar dari gaya *3D Cartoon Dior
 | 07 | Planar reflection | `PuddleReflector` dengan `puddleMaskTexture(seed)` — **hanya** tampak di genangan; seed sama dengan roughness | 512×768, strength 0.3–0.5 |
 | 08 | Fresnel rim | prop `rim` pada `InkBox/InkCylinder/InkSphere` (`pow(1 - dot(N,V), 4.0)`) | strength 0.6 |
 | 09 | Distance fog | `fog` per set di `resolveSetLighting` | near ≥ 9 (tokoh tidak berkabut), far 19–30 |
-| 10 | Emissive bloom | **Halo aditif lokal** (`Glow`, `SssGlow`, `Layer additive`). `UnrealBloomPass` tidak dipakai: rawan glitch dengan cutout transparan dan menambah pass penuh | opacity 0.15–0.8 |
+| 10 | Emissive bloom | Halo aditif lokal (`Glow`, `SssGlow`) **plus** `UnrealBloomPass` via `PostFx.tsx` pada episode `unified3d` (lihat `10_unified_3d_lookdev.md`) | halo 0.15–0.8; bloom 0.32 |
 | 11 | ACES tone mapping | `ToonWorld`: `ACESFilmicToneMapping`; color map `SRGBColorSpace`, data map (bump/roughness/mask) `NoColorSpace` | exposure 1.05–1.22 |
 
 ## C. Bayangan & Shading Karakter 2D
@@ -35,6 +35,7 @@ Tujuan: kedalaman dan bayangan nyata **tanpa** keluar dari gaya *3D Cartoon Dior
 - Jangan menggambar pendar lembut di canvas sprite (outline tinta membungkusnya jadi cakram gelap); pakai bidang aditif 3D (contoh: halo dial radio).
 
 ## D. Checklist QA Tiap Set
+- [ ] Lolos `10_unified_3d_lookdev.md`: tidak ada cutaway 2D datar, dressing 3 lapis, sumbu kendaraan sejajar rel, lembar *still* §5.
 - [ ] Bayangan tokoh berbentuk siluet (rambut, kaki, payung), **tidak persegi**, arahnya sesuai sumber cahaya.
 - [ ] Furnitur melempar bayangan; kaki tidak "ngambang".
 - [ ] Tidak ada *shadow acne* / bercak berkedip pada dinding dan meja.

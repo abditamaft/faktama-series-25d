@@ -2,6 +2,7 @@
  "title": "Hujan di Dua Tahun — Episode 3",
  "series": "Faktama Series 2.5D",
  "storySlug": "hujan_dua_tahun",
+ "lookdev": "unified3d",
  "fps": 30,
  "width": 1080,
  "height": 1920,
@@ -857,7 +858,8 @@
    "setOptions": {
     "morning": true,
     "radioOn": false,
-    "hideLamp": true
+    "hideLamp": true,
+    "dressing": "rich"
    },
    "durationInFrames": 112,
    "subtitles": [
@@ -924,7 +926,8 @@
    ],
    "setOptions": {
     "morning": true,
-    "radioOn": false
+    "radioOn": false,
+    "dressing": "rich"
    },
    "durationInFrames": 120,
    "subtitles": [
@@ -984,7 +987,8 @@
    ],
    "setOptions": {
     "morning": true,
-    "radioOn": false
+    "radioOn": false,
+    "dressing": "rich"
    },
    "durationInFrames": 68,
    "subtitles": [
@@ -1007,22 +1011,24 @@
     "framingPreset": "prop_insert_macro",
     "from": [
      0,
-     1.02,
-     4.05
+     1.46,
+     3.32
     ],
     "lookAt": [
-     0,
-     1.02,
-     0
+     0.02,
+     1.4,
+     1.7
     ],
-    "fov": 38,
-    "dollyPercent": 2
+    "fov": 36,
+    "dollyPercent": 6
    },
    "characters": [],
    "npcs": [],
    "atmosphere": [],
    "setOptions": {
-    "insertType": "ribbon_photo"
+    "insertType": "ribbon_photo",
+    "stage": "3d",
+    "dof": 16
    },
    "durationInFrames": 55,
    "subtitles": [
@@ -1050,16 +1056,16 @@
     "framingPreset": "prop_insert_macro",
     "from": [
      0,
-     1.02,
-     4.05
+     1.47,
+     3.52
     ],
     "lookAt": [
-     0,
-     1.02,
-     0
+     0.02,
+     1.4,
+     1.7
     ],
-    "fov": 38,
-    "dollyPercent": 2
+    "fov": 36,
+    "dollyPercent": 5
    },
    "characters": [],
    "npcs": [],
@@ -1068,7 +1074,9 @@
     "insertType": "phone_news",
     "mode": "photo",
     "dateFrame": -20,
-    "upperDate": true
+    "upperDate": true,
+    "stage": "3d",
+    "dof": 16
    },
    "durationInFrames": 69,
    "subtitles": [
@@ -1096,16 +1104,16 @@
     "framingPreset": "prop_insert_macro",
     "from": [
      0,
-     1.02,
-     4.05
+     1.47,
+     3.46
     ],
     "lookAt": [
-     0,
-     1.02,
-     0
+     0.02,
+     1.41,
+     1.7
     ],
-    "fov": 38,
-    "dollyPercent": 2
+    "fov": 36,
+    "dollyPercent": 6
    },
    "characters": [],
    "npcs": [],
@@ -1114,7 +1122,9 @@
     "insertType": "phone_news",
     "mode": "article",
     "dateFrame": 30,
-    "upperDate": true
+    "upperDate": true,
+    "stage": "3d",
+    "dof": 16
    },
    "durationInFrames": 104,
    "subtitles": [
@@ -1179,7 +1189,8 @@
    ],
    "setOptions": {
     "morning": true,
-    "radioOn": false
+    "radioOn": false,
+    "dressing": "rich"
    },
    "durationInFrames": 60,
    "subtitles": [
@@ -1207,16 +1218,16 @@
     "framingPreset": "prop_insert_macro",
     "from": [
      0,
-     1.02,
-     4.05
+     1.66,
+     3.3
     ],
     "lookAt": [
      0,
-     1.02,
-     0
+     1.17,
+     1.58
     ],
-    "fov": 38,
-    "dollyPercent": 2
+    "fov": 36,
+    "dollyPercent": 5
    },
    "characters": [],
    "npcs": [],
@@ -1224,7 +1235,9 @@
    "setOptions": {
     "insertType": "calendar_jump",
     "mode": "two",
-    "hotFrame": 40
+    "hotFrame": 40,
+    "stage": "3d",
+    "dof": 14
    },
    "durationInFrames": 76,
    "subtitles": [
@@ -1252,16 +1265,16 @@
     "framingPreset": "prop_insert_macro",
     "from": [
      0,
-     1.02,
-     4.05
+     1.68,
+     3.36
     ],
     "lookAt": [
      0,
-     1.02,
-     0
+     1.17,
+     1.58
     ],
-    "fov": 38,
-    "dollyPercent": 2
+    "fov": 36,
+    "dollyPercent": 5
    },
    "characters": [],
    "npcs": [],
@@ -1269,7 +1282,9 @@
    "setOptions": {
     "insertType": "calendar_jump",
     "mode": "jump",
-    "hotFrame": 39
+    "hotFrame": 39,
+    "stage": "3d",
+    "dof": 14
    },
    "durationInFrames": 84,
    "subtitles": [
@@ -1297,16 +1312,16 @@
     "framingPreset": "prop_insert_macro",
     "from": [
      0,
-     1.02,
-     4.05
+     1.64,
+     3.34
     ],
     "lookAt": [
      0,
-     1.02,
-     0
+     1.18,
+     1.58
     ],
-    "fov": 38,
-    "dollyPercent": 2
+    "fov": 36,
+    "dollyPercent": 7
    },
    "characters": [],
    "npcs": [],
@@ -1314,7 +1329,9 @@
    "setOptions": {
     "insertType": "calendar_jump",
     "mode": "cut",
-    "hotFrame": 17
+    "hotFrame": 17,
+    "stage": "3d",
+    "dof": 14
    },
    "durationInFrames": 108,
    "subtitles": [
@@ -1391,7 +1408,8 @@
    ],
    "setOptions": {
     "morning": true,
-    "radioOn": false
+    "radioOn": false,
+    "dressing": "rich"
    },
    "durationInFrames": 81,
    "subtitles": [
@@ -1424,17 +1442,17 @@
    "camera": {
     "framingPreset": "prop_insert_macro",
     "from": [
-     0,
-     1.02,
-     4.05
+     0.82,
+     1.3,
+     0.02
     ],
     "lookAt": [
-     0,
-     1.02,
-     0
+     0.85,
+     1.07,
+     -1.74
     ],
     "fov": 38,
-    "dollyPercent": 2
+    "dollyPercent": 6
    },
    "characters": [],
    "npcs": [],
@@ -1442,7 +1460,9 @@
    "setOptions": {
     "insertType": "radio_desk",
     "variant": "morning",
-    "ringSocketAt": 24
+    "ringSocketAt": 24,
+    "stage": "3d",
+    "dof": 7
    },
    "durationInFrames": 61,
    "subtitles": [
@@ -1469,17 +1489,17 @@
    "camera": {
     "framingPreset": "prop_insert_macro",
     "from": [
-     0,
-     1.02,
-     4.05
+     0.9,
+     1.3,
+     -0.16
     ],
     "lookAt": [
-     0,
-     1.02,
-     0
+     0.9,
+     0.93,
+     -1.72
     ],
     "fov": 38,
-    "dollyPercent": 2
+    "dollyPercent": 6
    },
    "characters": [],
    "npcs": [],
@@ -1487,7 +1507,9 @@
    "setOptions": {
     "insertType": "radio_back",
     "mode": "open",
-    "openFrame": 7
+    "openFrame": 7,
+    "stage": "3d",
+    "dof": 9
    },
    "durationInFrames": 60,
    "subtitles": [
@@ -1506,17 +1528,17 @@
    "camera": {
     "framingPreset": "prop_insert_macro",
     "from": [
-     0,
-     1.02,
-     4.05
+     0.9,
+     1.13,
+     -0.86
     ],
     "lookAt": [
-     0,
-     1.02,
-     0
+     0.9,
+     0.975,
+     -1.72
     ],
     "fov": 38,
-    "dollyPercent": 2
+    "dollyPercent": 6
    },
    "characters": [],
    "npcs": [],
@@ -1524,7 +1546,9 @@
    "setOptions": {
     "insertType": "radio_back",
     "mode": "battery",
-    "hotFrame": 30
+    "hotFrame": 30,
+    "stage": "3d",
+    "dof": 9
    },
    "durationInFrames": 58,
    "subtitles": [
@@ -1585,7 +1609,8 @@
    "setOptions": {
     "morning": true,
     "radioOn": false,
-    "radioOnDesk": false
+    "radioOnDesk": false,
+    "dressing": "rich"
    },
    "durationInFrames": 59,
    "subtitles": [
@@ -1609,24 +1634,26 @@
    "camera": {
     "framingPreset": "prop_insert_macro",
     "from": [
-     0,
-     1.02,
-     4.05
+     0.9,
+     1.2,
+     0.64
     ],
     "lookAt": [
-     0,
-     1.02,
-     0
+     0.9,
+     1.11,
+     -0.75
     ],
     "fov": 38,
-    "dollyPercent": 2
+    "dollyPercent": 6
    },
    "characters": [],
    "npcs": [],
    "atmosphere": [],
    "setOptions": {
     "insertType": "radio_back",
-    "mode": "sticker"
+    "mode": "sticker",
+    "stage": "3d",
+    "dof": 16
    },
    "durationInFrames": 81,
    "subtitles": [
@@ -1653,17 +1680,17 @@
    "camera": {
     "framingPreset": "prop_insert_macro",
     "from": [
-     0,
-     1.02,
-     4.05
+     0.9,
+     1.19,
+     0.44
     ],
     "lookAt": [
-     0,
-     1.02,
-     0
+     0.9,
+     1.14,
+     -0.75
     ],
     "fov": 38,
-    "dollyPercent": 2
+    "dollyPercent": 5
    },
    "characters": [],
    "npcs": [],
@@ -1671,7 +1698,9 @@
    "setOptions": {
     "insertType": "radio_back",
     "mode": "code",
-    "codeFrame": 34
+    "codeFrame": 34,
+    "stage": "3d",
+    "dof": 16
    },
    "durationInFrames": 70,
    "subtitles": [
@@ -1693,17 +1722,17 @@
    "camera": {
     "framingPreset": "prop_insert_macro",
     "from": [
-     0,
-     1.02,
-     4.05
+     0.9,
+     1.18,
+     0.4
     ],
     "lookAt": [
-     0,
-     1.02,
-     0
+     0.91,
+     1.14,
+     -0.75
     ],
     "fov": 38,
-    "dollyPercent": 2
+    "dollyPercent": 5
    },
    "characters": [],
    "npcs": [],
@@ -1712,7 +1741,9 @@
     "insertType": "radio_back",
     "mode": "code",
     "codeFrame": -20,
-    "dateFrame": 10
+    "dateFrame": 10,
+    "stage": "3d",
+    "dof": 16
    },
    "durationInFrames": 60,
    "subtitles": [
@@ -1734,17 +1765,17 @@
    "camera": {
     "framingPreset": "prop_insert_macro",
     "from": [
-     0,
-     1.02,
-     4.05
+     0.93,
+     1.14,
+     0.4
     ],
     "lookAt": [
-     0,
-     1.02,
-     0
+     0.935,
+     1.11,
+     -0.75
     ],
     "fov": 38,
-    "dollyPercent": 2
+    "dollyPercent": 6
    },
    "characters": [],
    "npcs": [],
@@ -1752,7 +1783,9 @@
    "setOptions": {
     "insertType": "radio_back",
     "mode": "stamp",
-    "hotFrame": 26
+    "hotFrame": 26,
+    "stage": "3d",
+    "dof": 16
    },
    "durationInFrames": 70,
    "subtitles": [
@@ -1813,7 +1846,8 @@
    "setOptions": {
     "morning": true,
     "radioOn": false,
-    "radioOnDesk": false
+    "radioOnDesk": false,
+    "dressing": "rich"
    },
    "durationInFrames": 63,
    "subtitles": [
@@ -1840,17 +1874,17 @@
    "camera": {
     "framingPreset": "prop_insert_macro",
     "from": [
-     0,
-     1.02,
-     4.05
+     0.84,
+     1.26,
+     -0.14
     ],
     "lookAt": [
-     0,
-     1.02,
-     0
+     0.87,
+     1.05,
+     -1.74
     ],
     "fov": 38,
-    "dollyPercent": 2
+    "dollyPercent": 6
    },
    "characters": [],
    "npcs": [],
@@ -1860,7 +1894,9 @@
     "variant": "morning",
     "zoom": 1.08,
     "tag": "AKHIR 2023",
-    "tagFrame": 20
+    "tagFrame": 20,
+    "stage": "3d",
+    "dof": 8
    },
    "durationInFrames": 71,
    "subtitles": [
@@ -1888,23 +1924,24 @@
     "framingPreset": "prop_insert_macro",
     "from": [
      0,
-     1.02,
-     4.05
+     1.47,
+     2.36
     ],
     "lookAt": [
      0,
-     1.02,
+     1.12,
      0
     ],
     "fov": 38,
-    "dollyPercent": 2
+    "dollyPercent": 8
    },
    "characters": [],
    "npcs": [],
    "atmosphere": [],
    "setOptions": {
     "insertType": "flea_market",
-    "lockFrame": 50
+    "lockFrame": 50,
+    "stage": "3d"
    },
    "fx": {
     "grade": "memory"
@@ -1939,17 +1976,17 @@
    "camera": {
     "framingPreset": "prop_insert_macro",
     "from": [
-     0,
-     1.02,
-     4.05
+     0.99,
+     1.13,
+     -0.74
     ],
     "lookAt": [
-     0,
-     1.02,
-     0
+     0.98,
+     0.99,
+     -1.74
     ],
     "fov": 38,
-    "dollyPercent": 2
+    "dollyPercent": 8
    },
    "characters": [],
    "npcs": [],
@@ -1959,7 +1996,9 @@
     "variant": "morning",
     "focus": "dial",
     "zoom": 1.34,
-    "startFrame": 34
+    "stage": "3d",
+    "dof": 8,
+    "hudFrom": 34
    },
    "durationInFrames": 67,
    "subtitles": [
@@ -1986,17 +2025,17 @@
    "camera": {
     "framingPreset": "prop_insert_macro",
     "from": [
-     0,
-     1.02,
-     4.05
+     0.86,
+     1.3,
+     -0.12
     ],
     "lookAt": [
-     0,
-     1.02,
-     0
+     0.88,
+     1.1,
+     -1.74
     ],
     "fov": 38,
-    "dollyPercent": 2
+    "dollyPercent": 5
    },
    "characters": [],
    "npcs": [],
@@ -2005,8 +2044,10 @@
     "insertType": "radio_desk",
     "variant": "morning",
     "zoom": 1.06,
-    "startFrame": 0,
-    "rangeFrame": 4
+    "stage": "3d",
+    "dof": 8,
+    "hudFrom": 0,
+    "hudFull": 4
    },
    "durationInFrames": 90,
    "subtitles": [
@@ -2061,7 +2102,8 @@
    ],
    "setOptions": {
     "era": "2026",
-    "clockTime": "13:20"
+    "clockTime": "13:20",
+    "dressing": "rich"
    },
    "fx": {
     "fadeInFrames": 12
@@ -2126,7 +2168,8 @@
    ],
    "setOptions": {
     "era": "2026",
-    "clockTime": "13:20"
+    "clockTime": "13:20",
+    "dressing": "rich"
    },
    "durationInFrames": 78,
    "subtitles": [
@@ -2193,7 +2236,8 @@
    "setOptions": {
     "era": "2026",
     "clockTime": "13:20",
-    "brokenDeck": true
+    "brokenDeck": true,
+    "dressing": "rich"
    },
    "durationInFrames": 78,
    "subtitles": [
@@ -2256,7 +2300,8 @@
     "era": "2026",
     "clockTime": "13:20",
     "thirdPost": "scratched",
-    "hideSign": true
+    "hideSign": true,
+    "dressing": "rich"
    },
    "durationInFrames": 58,
    "subtitles": [
@@ -2283,17 +2328,17 @@
    "camera": {
     "framingPreset": "prop_insert_macro",
     "from": [
-     0,
-     1.02,
-     4.05
+     0.36,
+     0.83,
+     -1.12
     ],
     "lookAt": [
-     0,
-     1.02,
-     0
+     0.36,
+     0.73,
+     -2.34
     ],
     "fov": 38,
-    "dollyPercent": 2
+    "dollyPercent": 9
    },
    "characters": [],
    "npcs": [],
@@ -2308,7 +2353,9 @@
      23,
      38,
      52
-    ]
+    ],
+    "stage": "3d",
+    "dof": 14
    },
    "durationInFrames": 120,
    "subtitles": [
@@ -2337,24 +2384,25 @@
    "camera": {
     "framingPreset": "prop_insert_macro",
     "from": [
-     0,
-     1.02,
-     4.05
+     0.3,
+     2.5,
+     0.75
     ],
     "lookAt": [
-     0,
-     1.02,
-     0
+     0.3,
+     0.18,
+     -0.5
     ],
-    "fov": 38,
-    "dollyPercent": 2
+    "fov": 36,
+    "dollyPercent": 7
    },
    "characters": [],
    "npcs": [],
    "atmosphere": [],
    "setOptions": {
     "insertType": "broken_plank",
-    "mode": "break"
+    "mode": "break",
+    "stage": "3d"
    },
    "durationInFrames": 78,
    "subtitles": [
@@ -2386,24 +2434,25 @@
    "camera": {
     "framingPreset": "prop_insert_macro",
     "from": [
-     0,
-     1.02,
-     4.05
+     0.44,
+     2.14,
+     0.56
     ],
     "lookAt": [
-     0,
-     1.02,
-     0
+     0.4,
+     0.2,
+     -0.5
     ],
-    "fov": 38,
-    "dollyPercent": 2
+    "fov": 36,
+    "dollyPercent": 6
    },
    "characters": [],
    "npcs": [],
    "atmosphere": [],
    "setOptions": {
     "insertType": "broken_plank",
-    "mode": "patch"
+    "mode": "patch",
+    "stage": "3d"
    },
    "durationInFrames": 60,
    "subtitles": [
@@ -2431,16 +2480,16 @@
     "framingPreset": "prop_insert_macro",
     "from": [
      0,
-     1.02,
-     4.05
+     1.5,
+     0.52
     ],
     "lookAt": [
      0,
-     1.02,
-     0
+     1.36,
+     -2.16
     ],
-    "fov": 38,
-    "dollyPercent": 2
+    "fov": 36,
+    "dollyPercent": 6
    },
    "characters": [],
    "npcs": [],
@@ -2448,7 +2497,9 @@
    "setOptions": {
     "insertType": "closure_archive",
     "mode": "board",
-    "pullFrame": 44
+    "pullFrame": 44,
+    "stage": "3d",
+    "dof": 12
    },
    "durationInFrames": 104,
    "subtitles": [
@@ -2481,16 +2532,16 @@
     "framingPreset": "prop_insert_macro",
     "from": [
      0,
-     1.02,
-     4.05
+     1.36,
+     2.36
     ],
     "lookAt": [
      0,
-     1.02,
-     0
+     1.27,
+     0.6
     ],
-    "fov": 38,
-    "dollyPercent": 2
+    "fov": 36,
+    "dollyPercent": 6
    },
    "characters": [],
    "npcs": [],
@@ -2500,7 +2551,9 @@
     "mode": "paper",
     "dateFrame": 14,
     "stormFrame": 3,
-    "slumpFrame": 58
+    "slumpFrame": 58,
+    "stage": "3d",
+    "dof": 16
    },
    "durationInFrames": 86,
    "subtitles": [
@@ -2536,16 +2589,16 @@
     "framingPreset": "prop_insert_macro",
     "from": [
      0,
-     1.02,
-     4.05
+     1.55,
+     4.2
     ],
     "lookAt": [
      0,
-     1.02,
-     0
+     0.95,
+     -2.5
     ],
-    "fov": 38,
-    "dollyPercent": 2
+    "fov": 40,
+    "dollyPercent": 5
    },
    "characters": [],
    "npcs": [],
@@ -2555,7 +2608,8 @@
     "dieFrame": 20,
     "slumpFrame": 6,
     "trainFrame": 38,
-    "flashFrame": 4
+    "flashFrame": 4,
+    "stage": "3d"
    },
    "durationInFrames": 89,
    "subtitles": [
@@ -2622,7 +2676,8 @@
     "era": "2026",
     "clockTime": "13:20",
     "brokenDeck": true,
-    "archivePaper": true
+    "archivePaper": true,
+    "dressing": "rich"
    },
    "durationInFrames": 57,
    "subtitles": [
@@ -2662,7 +2717,8 @@
    ],
    "setOptions": {
     "era": "2023",
-    "starry": true
+    "starry": true,
+    "dressing": "rich"
    },
    "splitScreen": {
     "orientation": "vertical",
@@ -2709,7 +2765,8 @@
      "setOptions": {
       "era": "2023",
       "starry": true,
-      "hideSign": true
+      "hideSign": true,
+      "dressing": "rich"
      }
     },
     "right": {
@@ -2753,7 +2810,8 @@
      "setOptions": {
       "era": "2026",
       "clockTime": "16:40",
-      "hideSign": true
+      "hideSign": true,
+      "dressing": "rich"
      }
     }
    },
@@ -2822,7 +2880,8 @@
     "era": "2026",
     "clockTime": "16:40",
     "brokenDeck": true,
-    "archivePaper": true
+    "archivePaper": true,
+    "dressing": "rich"
    },
    "durationInFrames": 59,
    "subtitles": [
@@ -2849,17 +2908,17 @@
    "camera": {
     "framingPreset": "prop_insert_macro",
     "from": [
-     0,
-     1.02,
-     4.05
+     0.3,
+     2.86,
+     0.95
     ],
     "lookAt": [
-     0,
-     1.02,
-     0
+     0.3,
+     0.18,
+     -0.5
     ],
-    "fov": 38,
-    "dollyPercent": 2
+    "fov": 36,
+    "dollyPercent": 9
    },
    "characters": [],
    "npcs": [],
@@ -2867,7 +2926,8 @@
    "setOptions": {
     "insertType": "broken_plank",
     "mode": "danger",
-    "crackFrame": 26
+    "crackFrame": 26,
+    "stage": "3d"
    },
    "durationInFrames": 70,
    "subtitles": [
@@ -2931,7 +2991,8 @@
     "calendarDay": "25",
     "calendarCaption": "JUMAT • MALAM",
     "clockTime": "21:40",
-    "doorOpenFrame": 0
+    "doorOpenFrame": 0,
+    "dressing": "rich"
    },
    "fx": {
     "fadeInFrames": 10
@@ -2958,23 +3019,24 @@
    "camera": {
     "framingPreset": "prop_insert_macro",
     "from": [
-     0,
-     1.02,
-     4.05
+     0.1,
+     2.02,
+     -0.22
     ],
     "lookAt": [
-     0,
-     1.02,
-     0
+     0.1,
+     2.04,
+     -2.28
     ],
-    "fov": 38,
-    "dollyPercent": 2
+    "fov": 43,
+    "dollyPercent": 7
    },
    "characters": [],
    "npcs": [],
    "atmosphere": [],
    "setOptions": {
-    "insertType": "rain_window"
+    "insertType": "rain_window",
+    "stage": "3d"
    },
    "durationInFrames": 57,
    "subtitles": [
@@ -3002,16 +3064,16 @@
     "framingPreset": "prop_insert_macro",
     "from": [
      0,
-     1.02,
-     4.05
+     1.47,
+     3.5
     ],
     "lookAt": [
-     0,
-     1.02,
-     0
+     0.02,
+     1.4,
+     1.7
     ],
-    "fov": 38,
-    "dollyPercent": 2
+    "fov": 36,
+    "dollyPercent": 6
    },
    "characters": [],
    "npcs": [],
@@ -3019,7 +3081,9 @@
    "setOptions": {
     "insertType": "phone_lock",
     "time": "21:55",
-    "hotFrame": 34
+    "hotFrame": 34,
+    "stage": "3d",
+    "dof": 17
    },
    "durationInFrames": 94,
    "subtitles": [
@@ -3076,7 +3140,8 @@
     "rainWindow": true,
     "calendarDay": "25",
     "calendarCaption": "JUMAT • MALAM",
-    "clockTime": "21:55"
+    "clockTime": "21:55",
+    "dressing": "rich"
    },
    "durationInFrames": 72,
    "subtitles": [
@@ -3103,17 +3168,17 @@
    "camera": {
     "framingPreset": "prop_insert_macro",
     "from": [
-     0,
-     1.02,
-     4.05
+     0.99,
+     1.13,
+     -0.72
     ],
     "lookAt": [
-     0,
-     1.02,
-     0
+     0.98,
+     0.99,
+     -1.74
     ],
     "fov": 38,
-    "dollyPercent": 2
+    "dollyPercent": 7
    },
    "characters": [],
    "npcs": [],
@@ -3123,7 +3188,9 @@
     "variant": "night",
     "focus": "dial",
     "zoom": 1.3,
-    "igniteFrame": 14
+    "igniteFrame": 14,
+    "stage": "3d",
+    "dof": 8
    },
    "durationInFrames": 51,
    "subtitles": [
@@ -3180,7 +3247,8 @@
     "rainWindow": true,
     "calendarDay": "25",
     "calendarCaption": "JUMAT • MALAM",
-    "clockTime": "21:55"
+    "clockTime": "21:55",
+    "dressing": "rich"
    },
    "fx": {
     "flashes": [
@@ -3218,17 +3286,17 @@
    "camera": {
     "framingPreset": "prop_insert_macro",
     "from": [
-     0,
-     1.02,
-     4.05
+     0.82,
+     1.24,
+     -0.1
     ],
     "lookAt": [
-     0,
-     1.02,
-     0
+     0.86,
+     1.04,
+     -1.74
     ],
     "fov": 38,
-    "dollyPercent": 2
+    "dollyPercent": 6
    },
    "characters": [],
    "npcs": [],
@@ -3238,7 +3306,9 @@
     "variant": "night",
     "zoom": 1.08,
     "igniteFrame": 0,
-    "ringsAt": 3
+    "ringsAt": 3,
+    "stage": "3d",
+    "dof": 8
    },
    "durationInFrames": 72,
    "subtitles": [
@@ -3336,7 +3406,8 @@
     "era": "2023",
     "storm": true,
     "lampDieFrame": 60,
-    "signY": 2.95
+    "signY": 2.95,
+    "dressing": "rich"
    },
    "fx": {
     "staticNoise": {
@@ -3405,7 +3476,8 @@
     "rainWindow": true,
     "calendarDay": "25",
     "calendarCaption": "JUMAT • MALAM",
-    "clockTime": "21:55"
+    "clockTime": "21:55",
+    "dressing": "rich"
    },
    "durationInFrames": 66,
    "subtitles": [
@@ -3433,16 +3505,23 @@
     "framingPreset": "prop_insert_macro",
     "from": [
      0,
-     1.02,
-     4.05
+     1.36,
+     3.2
     ],
     "lookAt": [
      0,
-     1.02,
-     0
+     1.06,
+     -6
     ],
-    "fov": 38,
-    "dollyPercent": 2
+    "fov": 40,
+    "dollyPercent": 3,
+    "shake": [
+     {
+      "frame": 62,
+      "durationFrames": 30,
+      "strength": 0.35
+     }
+    ]
    },
    "characters": [],
    "npcs": [],
@@ -3451,7 +3530,8 @@
     "insertType": "storm_train",
     "mode": "bell",
     "bellFrame": 22,
-    "trainFrame": 42
+    "trainFrame": 42,
+    "stage": "3d"
    },
    "durationInFrames": 94,
    "subtitles": [
@@ -3513,7 +3593,8 @@
     "rainWindow": true,
     "calendarDay": "25",
     "calendarCaption": "JUMAT • MALAM",
-    "clockTime": "21:56"
+    "clockTime": "21:56",
+    "dressing": "rich"
    },
    "durationInFrames": 88,
    "subtitles": [
@@ -3580,7 +3661,8 @@
     "calendarDay": "25",
     "calendarCaption": "JUMAT • MALAM",
     "clockTime": "21:56",
-    "radioTakenFrame": 17
+    "radioTakenFrame": 17,
+    "dressing": "rich"
    },
    "lightingDimOut": {
     "startFrame": 34,

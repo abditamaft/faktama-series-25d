@@ -373,6 +373,8 @@ export interface EpisodeData {
   showWatermark?: boolean;
   /** Optional story-specific parametric cast definitions (overrides defaults) */
   cast?: Record<string, CharacterDefinition>;
+  /** "unified3d" = compositor bloom + ACES + grain (rules/10); wajib untuk episode baru */
+  lookdev?: "unified3d";
   /** Optional story-pack identifier (e.g. "hujan_dua_tahun") */
   storySlug?: string;
   /** Persistent episode-level Hook Title Card (can span across hard-cuts) */

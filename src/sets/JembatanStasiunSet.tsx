@@ -28,6 +28,7 @@ import {
   ShadowKeyLight,
   type ShadowLightSpec,
 } from "./dioramaLighting";
+import { BridgeDressing } from "./lookdev/dressing";
 import type { SetProps } from "./types";
 
 const HILLS_A: [number, number][] = [
@@ -365,6 +366,7 @@ const GhostCup: React.FC<{ position: [number, number, number]; phase: number }> 
  * options: era, foregroundFence, lampDieFrame, signScale, signY, hideSign, ghostCups,
  * brokenDeck (papan patah + seng darurat), archivePaper, clockTime,
  * storm (badai malam 2023). Mood "overcast_day" = siang mendung 2026 tanpa hujan.
+ * dressing: "rich" = set dressing 3 lapis (rules/10).
  */
 export const JembatanStasiunSet: React.FC<SetProps> = ({ mood, options }) => {
   const frame = useCurrentFrame();
@@ -464,7 +466,7 @@ export const JembatanStasiunSet: React.FC<SetProps> = ({ mood, options }) => {
             >
               <planeGeometry args={[3.4 + (i % 3) * 0.9, 1.1 + (i % 2) * 0.4]} />
               <meshBasicMaterial
-                map={softBokehTexture(i % 3 === 0 ? "#8e98a8" : "#f4f5f4")}
+                map={softBokehTexture(i % 3 === 0 ? "#5f6a7c" : "#c3cad2")}
                 transparent
                 opacity={0.6}
                 depthWrite={false}
@@ -598,6 +600,8 @@ export const JembatanStasiunSet: React.FC<SetProps> = ({ mood, options }) => {
       <ContactAO position={[-0.98, 0.016, -2.06]} size={[0.52, 0.3]} />
       <InkBox args={[5.8, 0.14, 0.16]} position={[0, -0.02, -2.7]} color={rail} />
       <InkBox args={[5.6, 0.014, 0.13]} position={[0, 0.004, -1.68]} color={is2026 ? "#8a7c4a" : "#f0c24b"} edgeWidth={1.0} />
+
+      {options?.dressing === "rich" && <BridgeDressing overcast={overcast} old={is2026} />}
 
       {/* Canopy posts, roof and beam */}
       {[-1.6, 1.6].map((x) => (

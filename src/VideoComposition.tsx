@@ -137,6 +137,7 @@ interface ScenePaneProps {
   widthOverride?: number;
   heightOverride?: number;
   overlayExtra?: React.ReactNode;
+  lookdev?: "unified3d";
 }
 
 const ScenePane: React.FC<ScenePaneProps> = ({
@@ -153,6 +154,7 @@ const ScenePane: React.FC<ScenePaneProps> = ({
   widthOverride,
   heightOverride,
   overlayExtra,
+  lookdev,
 }) => {
   const localFrame = useCurrentFrame();
   const mood = MOOD_THEMES[moodId];
@@ -169,6 +171,11 @@ const ScenePane: React.FC<ScenePaneProps> = ({
     <ToonWorld
       mood={moodId}
       lighting={resolveSetLighting(setId, moodId, setOptions)}
+      postFx={
+        lookdev === "unified3d"
+          ? { backgroundBlur: typeof setOptions?.dof === "number" ? setOptions.dof : 0 }
+          : null
+      }
       widthOverride={widthOverride}
       heightOverride={heightOverride}
       overlay={
@@ -183,6 +190,9 @@ const ScenePane: React.FC<ScenePaneProps> = ({
             side={camera?.otsBlurSide ?? "left"}
           />
           {overlayExtra}
+          {typeof setOptions?.hudFrom === "number" && (
+            <RangeHud from={setOptions.hudFrom} full={setOptions.hudFull as number | undefined} />
+          )}
         </>
       }
     >
@@ -267,6 +277,38 @@ const ScenePane: React.FC<ScenePaneProps> = ({
   );
 };
 
+/** Overlay tipis rentang siaran darurat (tipografi, bukan cutaway) */
+const RangeHud: React.FC<{ from: number; full?: number }> = ({ from, full }) => {
+  const frame = useCurrentFrame();
+  if (frame < from) return null;
+  const isFull = typeof full === "number" && frame >= full;
+  const k = interpolate(frame, [from, from + 8], [0, 1], { extrapolateRight: "clamp" });
+  const bar = isFull ? interpolate(frame, [full as number, (full as number) + 30], [0, 1], { extrapolateRight: "clamp" }) : 0;
+  return (
+    <div
+      style={{
+        position: "absolute",
+        top: 250,
+        left: 150,
+        right: 150,
+        padding: "26px 0 30px",
+        borderRadius: 36,
+        background: "rgba(12,10,20,0.6)",
+        textAlign: "center",
+        opacity: k,
+        fontFamily: FONT_SANS,
+        color: "#fffdf8",
+      }}
+    >
+      <div style={{ fontSize: 34, fontWeight: 700, letterSpacing: "0.14em", color: "#ffd36a" }}>SIARAN DARURAT</div>
+      <div style={{ fontSize: 92, fontWeight: 400, lineHeight: 1.15 }}>{isFull ? "22:00 – 22:20" : "22:00"}</div>
+      <div style={{ margin: "8px 80px 0", height: 8, borderRadius: 4, background: "rgba(255,253,248,0.35)" }}>
+        <div style={{ width: `${bar * 100}%`, height: 8, borderRadius: 4, background: "#ffd36a" }} />
+      </div>
+    </div>
+  );
+};
+
 const EraLabelBadge: React.FC<{ label?: string; color?: string; align: "left" | "right" }> = ({
   label,
   color,
@@ -297,7 +339,8 @@ const ShotRenderer: React.FC<{
   shot: ShotConfig;
   episodeCast?: Record<string, CharacterDefinition>;
   storySlug?: string;
-}> = ({ shot, episodeCast, storySlug }) => {
+  lookdev?: "unified3d";
+}> = ({ shot, episodeCast, storySlug, lookdev }) => {
   const { width, height } = useVideoConfig();
 
   if (shot.splitScreen) {
@@ -333,6 +376,7 @@ const ShotRenderer: React.FC<{
             camera={split.left.camera}
             atmosphere={split.left.atmosphere}
             setOptions={split.left.setOptions}
+            lookdev={lookdev}
             episodeCast={episodeCast}
             storySlug={storySlug}
             widthOverride={w1}
@@ -365,6 +409,7 @@ const ShotRenderer: React.FC<{
             camera={split.right.camera}
             atmosphere={split.right.atmosphere}
             setOptions={split.right.setOptions}
+            lookdev={lookdev}
             episodeCast={episodeCast}
             storySlug={storySlug}
             widthOverride={w2}
@@ -413,6 +458,7 @@ const ShotRenderer: React.FC<{
         camera={shot.camera}
         atmosphere={shot.atmosphere}
         setOptions={shot.setOptions}
+        lookdev={lookdev}
         episodeCast={episodeCast}
         storySlug={storySlug}
       />
@@ -475,6 +521,7 @@ export const VideoComposition: React.FC<VideoCompositionProps> = ({
             shot={shot}
             episodeCast={effectiveCast}
             storySlug={episode.storySlug}
+            lookdev={episode.lookdev}
           />
         </Sequence>
       ))}

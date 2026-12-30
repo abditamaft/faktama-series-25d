@@ -4,6 +4,7 @@ import { useVideoConfig } from "remotion";
 import * as THREE from "three";
 import { DioramaLightContext, DioramaLightRig, type SetLighting } from "../sets/dioramaLighting";
 import type { MoodPreset } from "../types/scene";
+import { PostFx, type PostFxConfig } from "./PostFx";
 import { MOOD_THEMES, type MoodTheme } from "./mood";
 
 const SKY_VERT = /* glsl */ `
@@ -115,6 +116,8 @@ export interface ToonWorldProps {
   overlay?: React.ReactNode;
   /** Per-set key light, shadows, fog and grading (null = plain mood lighting) */
   lighting?: SetLighting | null;
+  /** lookdev "unified3d": bloom + ACES + grain (+ DOF latar) */
+  postFx?: PostFxConfig | null;
   /** Optional viewport dimensions for lightweight split-screen panes */
   widthOverride?: number;
   heightOverride?: number;
@@ -135,6 +138,7 @@ export const ToonWorld: React.FC<ToonWorldProps> = ({
   widthOverride,
   heightOverride,
   lighting = null,
+  postFx = null,
 }) => {
   const video = useVideoConfig();
   const width = widthOverride ?? video.width;
@@ -195,6 +199,7 @@ export const ToonWorld: React.FC<ToonWorldProps> = ({
         />
 
         <DioramaLightContext.Provider value={lighting}>{children}</DioramaLightContext.Provider>
+        {postFx && <PostFx config={postFx} />}
       </ThreeCanvas>
 
       {/* Lightweight CSS atmospheric haze & warm/cool depth bloom */}

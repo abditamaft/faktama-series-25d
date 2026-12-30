@@ -26,6 +26,7 @@ import {
   woodPlankTexture,
 } from "./cartoonTextures";
 import { ContactAO, CreviceAO, SssGlow } from "./dioramaLighting";
+import { RoomDressing } from "./lookdev/dressing";
 import type { SetProps } from "./types";
 
 const BACK_Z = -2.3;
@@ -40,7 +41,7 @@ const BACK_Z = -2.3;
  * options: radioOn, radioOnDesk, radioTakenFrame, umbrellaByDesk, doorOpenFrame,
  * crackHairlineFrame, crackStartFrame, crackExpandFrames, radioIgniteFrame,
  * rainWindow (kaca jendela berbutir hujan), calendarDay, calendarCaption, clockTime,
- * hideLamp (latar bersih di belakang HookTitleCard).
+ * hideLamp (latar bersih di belakang HookTitleCard), dressing: "rich" (rules/10).
  */
 export const KamarRakaSet: React.FC<SetProps> = ({ mood, options }) => {
   const frame = useCurrentFrame();
@@ -454,6 +455,8 @@ export const KamarRakaSet: React.FC<SetProps> = ({ mood, options }) => {
           ]}
         />
       </group>
+
+      {options?.dressing === "rich" && <RoomDressing night={isNight} dust={options.noDust !== true} />}
 
       {/* Floor darkens to glossy navy as it breaks, then ice-white fractures */}
       {crackScale > 0 && (
