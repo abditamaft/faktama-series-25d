@@ -71,6 +71,20 @@ function stageLighting(mood: MoodPreset, options: Record<string, unknown>): SetL
       planarReflection: true,
     };
   }
+  if (type === "rain_window") {
+    const inside: Vec3 = [1.1, 2.3, 1.3];
+    return {
+      key: { type: "spot", position: inside, target: [0, 1.25, 0], color: "#ffd2a0", intensity: 1.7, angle: 0.62, penumbra: 0.8 },
+      source: inside,
+      fill: 0.8,
+      rim: 0.8,
+      exposure: 1.0,
+      fog: { color: "#0b1432", near: 4, far: 12 },
+      catcher: { color: "#03061a", opacity: 0, size: [1, 1], center: [0, 0], y: -1 },
+      shade: noShade,
+      planarReflection: false,
+    };
+  }
   if (type === "flea_market") {
     const sun: Vec3 = [-2.0, 3.6, 2.0];
     return {

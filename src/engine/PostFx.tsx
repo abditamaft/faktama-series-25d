@@ -1,6 +1,9 @@
 /**
  * PostFx — compositor lookdev "unified3d" (reference/rules/10_unified_3d_lookdev.md).
- * Urutan: render scene (HDR, MSAA) -> UnrealBloom -> ACES + sRGB (OutputPass) -> grain.
+ * Urutan: render scene (HDR, MSAA, fbm(worldPos)) -> GTAO -> UnrealBloom ->
+ * ACES + sRGB (OutputPass) -> grain.
+ * GTAO memakai depth prepass sendiri yang menghormati alpha, jadi standee karakter
+ * tidak menghasilkan kotak bayangan.
  * Bila shot meminta DOF latar, objek di dalam <Foreground> dirender tajam di atas
  * latar yang sudah diburamkan (tanpa depth pass, jadi sprite transparan aman).
  * Deterministik: satu-satunya sumber waktu adalah useCurrentFrame().
@@ -14,6 +17,8 @@ import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import { FullScreenQuad, Pass } from "three/examples/jsm/postprocessing/Pass.js";
 import { ShaderPass } from "three/examples/jsm/postprocessing/ShaderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
+import { GTAOPass } from "three/examples/jsm/postprocessing/GTAOPass.js";
+import { applyWorldNoise } from "./worldNoise";
 
 export interface PostFxConfig {
   bloom?: number;
@@ -22,6 +27,8 @@ export interface PostFxConfig {
   grain?: number;
   /** radius blur latar dalam piksel pada tinggi 1920; 0 = tanpa DOF */
   backgroundBlur?: number;
+  /** kekuatan GTAO (0 = mati) */
+  ao?: number;
 }
 
 export const LOOKDEV_DEFAULTS: Required<PostFxConfig> = {
@@ -30,6 +37,7 @@ export const LOOKDEV_DEFAULTS: Required<PostFxConfig> = {
   bloomThreshold: 1.02,
   grain: 0.03,
   backgroundBlur: 0,
+  ao: 0.85,
 };
 
 const FG_LAYER = 1;
@@ -59,7 +67,79 @@ const BLUR_SHADER = {
     }`,
 };
 
+/**
+ * Depth prepass untuk GTAO. Standee memakai alphaTest dari teksturnya; kaca, glow,
+ * hujan, garis tinta, dan reflektor tidak ikut menulis depth.
+ */
+class DepthPrepass {
+  readonly target: THREE.WebGLRenderTarget;
+  private cache = new Map<string, THREE.MeshBasicMaterial>();
+
+  constructor(width: number, height: number) {
+    this.target = new THREE.WebGLRenderTarget(width, height, {
+      depthTexture: new THREE.DepthTexture(width, height, THREE.UnsignedIntType),
+      minFilter: THREE.NearestFilter,
+      magFilter: THREE.NearestFilter,
+    });
+  }
+
+  private material(map: THREE.Texture | null, side: THREE.Side): THREE.MeshBasicMaterial {
+    const key = `${map?.uuid ?? "opaque"}_${side}`;
+    let m = this.cache.get(key);
+    if (!m) {
+      m = new THREE.MeshBasicMaterial({ map, alphaTest: map ? 0.5 : 0, side, colorWrite: false });
+      this.cache.set(key, m);
+    }
+    return m;
+  }
+
+  render(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera) {
+    const swapped: [THREE.Mesh, THREE.Material | THREE.Material[]][] = [];
+    const hidden: THREE.Object3D[] = [];
+    scene.traverse((o) => {
+      if (!o.visible) return;
+      const mesh = o as THREE.Mesh;
+      if ((o as THREE.Sprite).isSprite || (o as THREE.Line).isLine || (o as THREE.Points).isPoints) {
+        hidden.push(o);
+        return;
+      }
+      if (!mesh.isMesh) return;
+      const m = (Array.isArray(mesh.material) ? mesh.material[0] : mesh.material) as THREE.MeshBasicMaterial & {
+        isLineMaterial?: boolean;
+      };
+      const cutout = m.map && (m.alphaTest > 0 || (m.transparent && m.opacity >= 0.99 && m.blending === THREE.NormalBlending));
+      if (m.isLineMaterial || m.depthWrite === false || (m.transparent && !cutout)) {
+        hidden.push(o);
+        return;
+      }
+      swapped.push([mesh, mesh.material]);
+      mesh.material = this.material(cutout ? (m.map as THREE.Texture) : null, m.side);
+    });
+    hidden.forEach((o) => (o.visible = false));
+
+    const background = scene.background;
+    const shadowUpdate = renderer.shadowMap.autoUpdate;
+    scene.background = null;
+    renderer.shadowMap.autoUpdate = false;
+    renderer.setRenderTarget(this.target);
+    renderer.clear(true, true, false);
+    renderer.render(scene, camera);
+    renderer.shadowMap.autoUpdate = shadowUpdate;
+    scene.background = background;
+
+    hidden.forEach((o) => (o.visible = true));
+    swapped.forEach(([mesh, m]) => (mesh.material = m));
+  }
+
+  dispose() {
+    this.target.depthTexture?.dispose();
+    this.target.dispose();
+    this.cache.forEach((m) => m.dispose());
+  }
+}
+
 class ScenePass extends Pass {
+  depth: DepthPrepass | null = null;
   private rtA: THREE.WebGLRenderTarget;
   private rtB: THREE.WebGLRenderTarget;
   private quad: FullScreenQuad;
@@ -100,10 +180,12 @@ class ScenePass extends Pass {
   render(renderer: THREE.WebGLRenderer, _write: THREE.WebGLRenderTarget, read: THREE.WebGLRenderTarget) {
     const { scene, camera } = this;
     const autoClear = renderer.autoClear;
+    applyWorldNoise(scene);
     if (this.blur <= 0) {
       renderer.setRenderTarget(read);
       renderer.autoClear = true;
       renderer.render(scene, camera);
+      this.depth?.render(renderer, scene, camera);
       renderer.autoClear = autoClear;
       return;
     }
@@ -136,6 +218,8 @@ class ScenePass extends Pass {
     renderer.clearDepth();
     renderer.render(scene, camera);
     scene.background = background;
+    // saat DOF aktif, AO hanya untuk subjek tajam (latar sudah buram)
+    this.depth?.render(renderer, scene, camera);
     camera.layers.set(0);
     renderer.autoClear = autoClear;
   }
@@ -195,6 +279,20 @@ export const PostFx: React.FC<{ config: PostFxConfig }> = ({ config }) => {
     composer.setSize(size.width, size.height);
     const main = new ScenePass(scene, camera, size.width, size.height, cfg.backgroundBlur * (size.height / 1920));
     const clampPass = new ShaderPass(CLAMP_SHADER);
+    let gtao: GTAOPass | null = null;
+    if (cfg.ao > 0) {
+      const w = Math.max(1, Math.round(size.width / 2));
+      const h = Math.max(1, Math.round(size.height / 2));
+      main.depth = new DepthPrepass(w, h);
+      const depthTexture = main.depth.target.depthTexture!;
+      gtao = new GTAOPass(scene, camera, w, h, { depthTexture });
+      // hitung AO pada setengah resolusi (ramah RTX 3050 4GB)
+      const resize = gtao.setSize.bind(gtao);
+      gtao.setSize = (fw: number, fh: number) => resize(Math.max(1, Math.round(fw / 2)), Math.max(1, Math.round(fh / 2)));
+      gtao.updateGtaoMaterial({ radius: 0.2, distanceExponent: 1.4, thickness: 0.6, scale: 1.1, samples: 12, distanceFallOff: 1 });
+      gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, radiusExponent: 1, rings: 2, samples: 12 });
+      gtao.blendIntensity = cfg.ao;
+    }
     const bloom = new UnrealBloomPass(
       new THREE.Vector2(size.width / 2, size.height / 2),
       cfg.bloom,
@@ -204,16 +302,19 @@ export const PostFx: React.FC<{ config: PostFxConfig }> = ({ config }) => {
     const output = new OutputPass();
     const grain = new ShaderPass(GRAIN_SHADER);
     composer.addPass(main);
+    if (gtao) composer.addPass(gtao);
     composer.addPass(clampPass);
     composer.addPass(bloom);
     composer.addPass(output);
     composer.addPass(grain);
-    return { composer, main, clampPass, bloom, output, grain, target };
-  }, [gl, scene, camera, size.width, size.height, cfg.bloom, cfg.bloomRadius, cfg.bloomThreshold, cfg.backgroundBlur]);
+    return { composer, main, gtao, clampPass, bloom, output, grain, target };
+  }, [gl, scene, camera, size.width, size.height, cfg.bloom, cfg.bloomRadius, cfg.bloomThreshold, cfg.backgroundBlur, cfg.ao]);
 
   useEffect(
     () => () => {
+      stack.main.depth?.dispose();
       stack.main.dispose();
+      stack.gtao?.dispose();
       stack.clampPass.dispose();
       stack.bloom.dispose();
       stack.output.dispose();

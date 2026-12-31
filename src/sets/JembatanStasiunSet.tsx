@@ -28,7 +28,7 @@ import {
   ShadowKeyLight,
   type ShadowLightSpec,
 } from "./dioramaLighting";
-import { BridgeDressing } from "./lookdev/dressing";
+import { BridgeDressing, SignLamp } from "./lookdev/dressing";
 import type { SetProps } from "./types";
 
 const HILLS_A: [number, number][] = [
@@ -630,6 +630,9 @@ export const JembatanStasiunSet: React.FC<SetProps> = ({ mood, options }) => {
           <planeGeometry args={[signW, signH]} />
           <meshBasicMaterial map={signTex} color={overcast ? "#f4f2ee" : is2026 ? "#dce4f0" : storm ? "#93a2c4" : "#ffffff"} toneMapped={false} />
         </mesh>
+        {options?.dressing === "rich" && (
+          <SignLamp map={signTex} w={signW} h={signH} z={0.036} power={storm ? Math.min(1, lampFlicker) : 1} />
+        )}
         {/* arsip petugas lama terselip di bingkai papan penutupan */}
         {options?.archivePaper === true && (
           <group position={[signW * 0.28, -signH / 2 - 0.02, 0.055]} rotation={[0, 0, -0.2]}>

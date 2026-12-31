@@ -7,6 +7,7 @@ import React, { useMemo } from "react";
 import { useCurrentFrame } from "remotion";
 import * as THREE from "three";
 import { softBokehTexture, puddleMaskTexture } from "../cartoonTextures";
+import { Glow } from "../cartoonPrimitives";
 import { ContactAO, PuddleReflector } from "../dioramaLighting";
 import { Box, Cable, canvasTex, Card, Cyl, Emissive, hash, Litter, Scatter, Skyline, type V3 } from "./props";
 import { fabricMaps, gravelMaps, paperMaps, peeledPaintMaps, rustMaps, woodMaps } from "./textures";
@@ -56,6 +57,55 @@ const Drift: React.FC<{ count: number; center: V3; spread: V3; color: string; si
           <meshBasicMaterial map={map} transparent opacity={opacity} depthWrite={false} toneMapped={false} />
         </mesh>
       ))}
+    </group>
+  );
+};
+
+/**
+ * Papan JALUR 3 menyala: lapisan aditif dari tekstur papan (huruf putih ikut bloom,
+ * latar gelap nyaris tak berubah) + dua lampu sorot leher angsa di atas papan.
+ * Dipasang di dalam group papan; `power` 0 = listrik padam.
+ */
+export const SignLamp: React.FC<{
+  map: THREE.Texture;
+  w: number;
+  h: number;
+  z: number;
+  power?: number;
+  lamps?: boolean;
+  /** 0 untuk papan yang sudah diterangi penuh (makro), supaya huruf tidak meluber */
+  backlit?: number;
+}> = ({
+  map,
+  w,
+  h,
+  z,
+  power = 1,
+  lamps = true,
+  backlit = 0.12,
+}) => {
+  const on = power > 0.05;
+  return (
+    <group>
+      {on && backlit > 0 && (
+        <mesh position={[0, 0, z]}>
+          <planeGeometry args={[w, h]} />
+          <meshBasicMaterial map={map} color={[backlit * power, backlit * power, backlit * power]} transparent blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} />
+        </mesh>
+      )}
+      {lamps &&
+        [-0.26, 0.26].map((k) => (
+          <group key={k} position={[k * w, h / 2 - 0.012, z]}>
+            <Box args={[0.014, 0.014, 0.16]} position={[0, 0.055, 0.05]} color="#2c333f" metalness={0.7} roughness={0.35} />
+            <Box args={[0.105, 0.04, 0.07]} position={[0, 0.045, 0.13]} radius={0.012} color="#2c333f" metalness={0.7} roughness={0.35} />
+            <mesh position={[0, 0.018, 0.13]}>
+              <sphereGeometry args={[0.022, 14, 10]} />
+              {on ? <Emissive color="#ffdc9a" power={1.8 * power} /> : <meshStandardMaterial color="#4a5060" roughness={0.3} />}
+            </mesh>
+            {on && <Glow position={[0, -0.02, 0.15]} size={[0.3, 0.24]} color="#ffd48a" opacity={0.18 * power} />}
+          </group>
+        ))}
+      {on && <pointLight position={[0, h / 2 + 0.04, z + 0.22]} color="#ffd9a0" intensity={0.12 * power} distance={1.5} decay={1} />}
     </group>
   );
 };

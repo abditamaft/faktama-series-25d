@@ -289,12 +289,13 @@ export const Hand: React.FC<{ position: V3; rotation?: V3; side?: 1 | -1; sleeve
 };
 
 /** Ponsel fisik: bodi logam, layar emisif, pantulan kaca. Titik asal = pusat. */
-export const Phone: React.FC<{ screen: THREE.Texture; width?: number; position?: V3; rotation?: V3; power?: number }> = ({
+export const Phone: React.FC<{ screen: THREE.Texture; width?: number; position?: V3; rotation?: V3; power?: number; edge?: string }> = ({
   screen,
   width = 0.42,
   position,
   rotation,
   power = 1,
+  edge = "#8fbcff",
 }) => {
   const h = width * 1.96;
   const glare = useMemo(
@@ -312,6 +313,8 @@ export const Phone: React.FC<{ screen: THREE.Texture; width?: number; position?:
     []
   );
   const hdr = useMemo(() => new THREE.Color("#ffffff").multiplyScalar(power), [power]);
+  const sw = width * 0.9;
+  const sh = h * 0.93;
   return (
     <group position={position} rotation={rotation}>
       <Box args={[width, h, 0.035]} radius={0.016} color="#262b38" metalness={0.75} roughness={0.28} env="warm" rim="#cfe0ff" />
@@ -319,6 +322,20 @@ export const Phone: React.FC<{ screen: THREE.Texture; width?: number; position?:
         <planeGeometry args={[width * 0.9, h * 0.93]} />
         <meshBasicMaterial map={screen} color={hdr} toneMapped={false} />
       </mesh>
+      {(
+        [
+          [0, sh / 2 + 0.0025, sw + 0.008, 0.004],
+          [0, -sh / 2 - 0.0025, sw + 0.008, 0.004],
+          [-sw / 2 - 0.0025, 0, 0.004, sh],
+          [sw / 2 + 0.0025, 0, 0.004, sh],
+        ] as const
+      ).map(([x, y, ew, eh]) => (
+        <mesh key={`${x}_${y}`} position={[x, y, 0.0196]}>
+          <planeGeometry args={[ew, eh]} />
+          {/* garis tipis tepat di atas ambang bloom: layar memancar, teks tetap tajam */}
+          <Emissive color={edge} power={1.35} />
+        </mesh>
+      ))}
       <mesh position={[0, h * 0.44, 0.021]}>
         <capsuleGeometry args={[0.009, 0.05, 4, 10]} />
         <meshBasicMaterial color="#05070c" />

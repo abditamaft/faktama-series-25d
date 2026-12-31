@@ -21,7 +21,6 @@ import {
   canvasTex,
   Card,
   clamp01,
-  Corrosion,
   Cyl,
   ease,
   Emissive,
@@ -48,6 +47,7 @@ import {
   woodMaps,
   zincMaps,
 } from "./textures";
+import { SignLamp } from "./dressing";
 
 type Opts = Record<string, unknown>;
 const num = (v: unknown, d: number) => (typeof v === "number" ? v : d);
@@ -253,9 +253,9 @@ const PhoneStage: React.FC<SetProps> = (props) => {
       />
       <Foreground>
         <group position={[0.02, 1.43 + bob, 1.7]} rotation={[-0.04, -0.1, 0.035]}>
-          <Phone screen={screen} />
+          <Phone screen={screen} edge={night ? "#d4e4ff" : "#fff0da"} />
           <Hand position={[0.212, -0.2, 0]} sleeve={night ? "#3f473e" : "#3d6473"} scale={1.1} />
-          <Glow position={[0, 0.05, -0.08]} size={[0.9, 1.3]} color={night ? "#4f86e8" : "#ffe2bc"} opacity={night ? 0.22 : 0.08} />
+          <Glow position={[0, 0.05, -0.08]} size={[0.9, 1.3]} color={night ? "#4f86e8" : "#ffe2bc"} opacity={night ? 0.34 : 0.13} />
         </group>
         <Fill position={[-0.5, 1.8, 2.4]} color={night ? "#9fb8ff" : "#fff2e0"} intensity={night ? 0.45 : 0.55} />
       </Foreground>
@@ -1242,6 +1242,7 @@ const ArchiveStage: React.FC<SetProps> = (props) => {
               <planeGeometry args={[0.9, 0.39]} />
               <meshStandardMaterial map={sign} bumpMap={rust.bumpMap} bumpScale={1.5} roughness={0.42} metalness={0.25} envMap={envTexture("day")} envMapIntensity={0.5} emissive="#ffffff" emissiveMap={sign} emissiveIntensity={0.1} />
             </mesh>
+            <SignLamp map={sign} w={0.9} h={0.39} z={0.029} backlit={0} />
             {[
               [-0.45, 0.19],
               [0.45, 0.19],
@@ -1531,8 +1532,9 @@ const StationNightStage: React.FC<SetProps> = (props) => {
             <Box args={[0.95, 0.44, 0.06]} radius={0.015} color="#26333e" metalness={0.6} env="night" rim="#9dc0ff" />
             <mesh position={[0, 0, 0.034]}>
               <planeGeometry args={[0.9, 0.39]} />
-              <Emissive color="#c8d6f0" power={0.9} map={sign} />
+              <Emissive color="#c8d6f0" power={0.8} map={sign} />
             </mesh>
+            <SignLamp map={sign} w={0.9} h={0.39} z={0.037} />
           </group>
           <Rain3D frame={frame} count={700} box={{ x: [-2.4, 2.8], y: [0, 3.2], z: [-9, 2.4] }} opacity={0.42} />
         </group>
@@ -1589,69 +1591,165 @@ const StationNightStage: React.FC<SetProps> = (props) => {
 
 // ------------------------------------------------------------- jendela hujan
 
-const RainWindowStage: React.FC<SetProps> = (props) => {
+/**
+ * Jendela hujan sebagai sub-stage sendiri (rules/10 §1): dinding, kusen, ambang, tirai
+ * dan butir air tajam di foreground; kota malam di luar kaca diburamkan DOF.
+ */
+const RainWindowStage: React.FC<SetProps> = () => {
   const frame = useCurrentFrame();
-  const count = Math.min(110, 18 + Math.floor(frame * 1.8));
+  const count = Math.min(130, 30 + Math.floor(frame * 2));
+  const wall = plasterMaps("#4a3f52", 171, [2, 2]);
+  const wood = woodMaps("#7a4a30", 172);
+  const curtain = fabricMaps("#8a3f4a", 173, [3, 6]);
+  const sky = useMemo(
+    () =>
+      canvasTex(64, 256, (ctx, w, h) => {
+        const g = ctx.createLinearGradient(0, 0, 0, h);
+        g.addColorStop(0, "#050b1f");
+        g.addColorStop(0.6, "#10214a");
+        g.addColorStop(1, "#1d3566");
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, w, h);
+      }),
+    []
+  );
+  const rainBox = useMemo(() => ({ x: [-1, 1] as [number, number], y: [0.3, 2.6] as [number, number], z: [-1.1, -0.25] as [number, number] }), []);
   return (
     <group>
-      {/* lampu gantung & debu disembunyikan: kerucut cahayanya menutupi kaca pada sudut makro ini */}
-      <Room {...props} extra={{ rainWindow: true, calendarDay: "25", calendarCaption: "JUMAT • MALAM", clockTime: "21:50", hideLamp: true, noDust: true }} />
-      <pointLight position={[0.9, 2.3, -1.4]} color="#ffb46a" intensity={0.55} distance={2.6} decay={2} />
-      <pointLight position={[-0.8, 2.2, -1.6]} color="#7fa4ff" intensity={0.6} distance={2.4} decay={2} />
-      <group position={[0.1, 2.06, -2.232]}>
-        {/* kaca gelap + lampu kota buram di luar */}
-        <mesh position={[0, 0, -0.012]}>
-          <planeGeometry args={[0.96, 1.02]} />
-          <meshBasicMaterial color="#060e24" transparent opacity={0.9} depthWrite={false} />
+      {/* luar: langit malam, gedung berjendela, lampu kota, hujan */}
+      <mesh position={[0, 1.6, -3]}>
+        <planeGeometry args={[6, 7]} />
+        <meshBasicMaterial map={sky} fog={false} />
+      </mesh>
+      <group position={[0, 0.62, -1.9]} scale={0.5}>
+        <Skyline z={0} baseY={0} color="#131c3c" windows="#ffc46a" seed={174} width={4} />
+      </group>
+      {(
+        [
+          [-0.34, 1.22, "#ffb45a"],
+          [0.3, 1.34, "#69a6ff"],
+          [0.08, 1.12, "#ffd58a"],
+          [-0.12, 1.5, "#ff7a6a"],
+          [0.42, 1.14, "#ffb45a"],
+        ] as const
+      ).map(([x, y, c]) => (
+        <group key={`${x}${y}`} position={[x, y, -1.3]}>
+          <mesh>
+            <sphereGeometry args={[0.028, 12, 10]} />
+            <Emissive color={c} power={2.6} />
+          </mesh>
+          <Glow position={[0, 0, 0.04]} size={0.24} color={c} opacity={0.4} />
+        </group>
+      ))}
+      <Rain3D frame={frame} count={160} box={rainBox} slant={0.22} opacity={0.3} length={0.14} />
+
+      <Foreground>
+        {/* dinding dalam di sekeliling lubang jendela */}
+        {(
+          [
+            [[0.9, 2.6], [-0.72, 1.43]],
+            [[0.9, 2.6], [0.72, 1.43]],
+            [[0.54, 0.8], [0, 2.26]],
+            [[0.54, 0.8], [0, 0.6]],
+          ] as const
+        ).map(([size, p]) => (
+          <mesh key={`${p[0]}${p[1]}`} position={[p[0], p[1], -0.035]} receiveShadow>
+            <planeGeometry args={[size[0], size[1]]} />
+            <Pbr maps={wall} bump={2.5} />
+          </mesh>
+        ))}
+        {/* kusen & palang */}
+        {[-0.27, 0.27].map((x) => (
+          <Box key={x} args={[0.05, 0.9, 0.08]} position={[x, 1.43, 0]} radius={0.008} maps={wood} bump={2} rim="#ffc98a" />
+        ))}
+        {[1.005, 1.855].map((y) => (
+          <Box key={y} args={[0.59, 0.055, 0.08]} position={[0, y, 0]} radius={0.008} maps={wood} bump={2} rim="#ffc98a" />
+        ))}
+        <Box args={[0.02, 0.83, 0.03]} position={[0, 1.43, -0.008]} maps={wood} />
+        <Box args={[0.5, 0.02, 0.03]} position={[0, 1.47, -0.008]} maps={wood} />
+        {/* kaca: pantulan tipis */}
+        <mesh position={[0, 1.43, -0.004]}>
+          <planeGeometry args={[0.49, 0.81]} />
+          <meshStandardMaterial color="#24407a" transparent opacity={0.16} roughness={0.06} metalness={0.5} envMap={envTexture("night")} depthWrite={false} />
         </mesh>
-        <Glow position={[-0.22, -0.3, -0.008]} size={0.2} color="#ffb45a" opacity={0.34} />
-        <Glow position={[0.24, -0.18, -0.008]} size={0.18} color="#5f9cff" opacity={0.36} />
-        <Glow position={[0.05, -0.38, -0.008]} size={0.13} color="#ffd58a" opacity={0.3} />
-        <Box args={[0.035, 1.02, 0.012]} position={[0, 0, -0.004]} color="#2a1a18" />
-        <Box args={[0.96, 0.035, 0.012]} position={[0, 0, -0.004]} color="#2a1a18" />
+        {/* butir air menempel & meluncur */}
         {Array.from({ length: count }, (_, i) => {
           const slide = i % 6 === 0;
-          const x = (hash(i + 4) - 0.5) * 0.9;
-          const y = 0.48 - ((hash(i + 40) * 0.96 + (slide ? frame * (0.004 + (i % 4) * 0.0012) : 0)) % 0.96);
-          const r = 0.0045 + hash(i + 9) * 0.0085;
+          const x = (hash(i + 4) - 0.5) * 0.47;
+          const y = 1.83 - ((hash(i + 40) * 0.79 + (slide ? frame * (0.0035 + (i % 4) * 0.001) : 0)) % 0.79);
+          const r = 0.0035 + hash(i + 9) * 0.0065;
           return (
-            <group key={i} position={[x, y, 0]}>
-              <mesh scale={[1, slide ? 1.6 : 1.15, 0.6]} castShadow>
+            <group key={i} position={[x, y, 0.01]}>
+              <mesh scale={[1, slide ? 1.55 : 1.15, 0.5]}>
                 <sphereGeometry args={[r, 12, 10]} />
-                <meshStandardMaterial color="#3f66a8" transparent opacity={0.55} roughness={0.04} metalness={0.3} envMap={envTexture("night")} envMapIntensity={1.4} />
+                <meshStandardMaterial color="#8fb8f4" transparent opacity={0.6} roughness={0.04} metalness={0.35} envMap={envTexture("night")} envMapIntensity={1.8} />
               </mesh>
-              <mesh position={[-r * 0.3, r * 0.4, r * 0.62]}>
-                <circleGeometry args={[r * 0.2, 8]} />
-                <Emissive color="#dcebff" power={1.1} />
+              <mesh position={[-r * 0.3, r * 0.45, r * 0.55]}>
+                <circleGeometry args={[r * 0.24, 8]} />
+                <Emissive color="#e6f1ff" power={1.35} />
               </mesh>
               {slide && (
-                <mesh position={[0, 0.05, -0.004]}>
-                  <planeGeometry args={[r * 0.8, 0.09]} />
-                  <meshBasicMaterial color="#8fb4ee" transparent opacity={0.3} depthWrite={false} />
+                <mesh position={[0, 0.032, -0.003]}>
+                  <planeGeometry args={[r * 0.7, 0.06]} />
+                  <meshBasicMaterial color="#9fc2f6" transparent opacity={0.32} depthWrite={false} />
                 </mesh>
               )}
             </group>
           );
         })}
         {/* ketukan butir pada kaca, selaras SFX window_tap */}
-        {[
-          [3, -0.22, 0.18],
-          [12, 0.16, 0.3],
-          [21, -0.3, -0.16],
-          [28, 0.24, -0.04],
-          [36, -0.05, 0.28],
-          [44, 0.08, -0.22],
-        ].map(([at, x, y]) => {
+        {(
+          [
+            [3, -0.12, 1.55],
+            [12, 0.09, 1.66],
+            [21, -0.17, 1.27],
+            [28, 0.14, 1.36],
+            [36, -0.03, 1.72],
+            [44, 0.05, 1.19],
+          ] as const
+        ).map(([at, x, y]) => {
           const p = (frame - at) / 9;
           return p >= 0 && p < 1 ? (
-            <mesh key={at} position={[x, y, 0.02]}>
-              <ringGeometry args={[0.012 + p * 0.06, 0.018 + p * 0.064, 32]} />
-              <meshBasicMaterial color={[0.8, 0.9, 1.15]} transparent opacity={(1 - p) * 0.8} depthWrite={false} toneMapped={false} />
+            <mesh key={at} position={[x, y, 0.022]}>
+              <ringGeometry args={[0.007 + p * 0.034, 0.01 + p * 0.037, 32]} />
+              <meshBasicMaterial color={[0.85, 0.95, 1.2]} transparent opacity={(1 - p) * 0.85} depthWrite={false} toneMapped={false} />
             </mesh>
           ) : null;
         })}
-      </group>
-      <Corrosion position={[-0.42, 1.48, -2.2]} spread={0.03} seed={161} count={6} />
+        {/* ambang & barang kecil */}
+        <Box args={[0.66, 0.045, 0.17]} position={[0, 0.955, 0.055]} radius={0.01} maps={wood} bump={2} rim="#ffc98a" />
+        <group position={[-0.16, 0.98, 0.07]}>
+          <Cyl r={0.038} r2={0.029} h={0.058} position={[0, 0.029, 0]} maps={rustMaps("#a86a4a", 0.25, 175)} />
+          {Array.from({ length: 8 }, (_, i) => (
+            <mesh key={i} position={[(hash(i + 51) - 0.5) * 0.06, 0.078 + hash(i + 53) * 0.035, (hash(i + 55) - 0.5) * 0.04]} rotation={[0, 0, (hash(i + 57) - 0.5) * 1.4]} castShadow>
+              <coneGeometry args={[0.009, 0.064, 4]} />
+              <meshStandardMaterial color="#35603f" roughness={0.75} flatShading />
+            </mesh>
+          ))}
+        </group>
+        <group position={[0.15, 0.978, 0.075]}>
+          <Cyl r={0.03} r2={0.026} h={0.064} position={[0, 0.032, 0]} color="#e8dcc4" roughness={0.25} env="warm" rim="#fff2d8" />
+          <mesh position={[0.036, 0.034, 0]}>
+            <torusGeometry args={[0.018, 0.005, 8, 20]} />
+            <Pbr color="#e8dcc4" roughness={0.3} />
+          </mesh>
+        </group>
+        {[0, 1].map((i) => (
+          <Box key={i} args={[0.11 - i * 0.012, 0.018, 0.08]} position={[0.02, 0.987 + i * 0.019, 0.07]} rotation={[0, 0.18 - i * 0.3, 0]} maps={paperMaps(i ? "#3f6c9e" : "#7a2e26", 176)} />
+        ))}
+        <ContactAO position={[0, 0.979, 0.07]} size={[0.56, 0.13]} />
+        {/* tirai berlipat di kiri */}
+        {Array.from({ length: 5 }, (_, i) => (
+          <mesh key={i} position={[-0.36 + i * 0.022, 1.45, 0.045 + (i % 2) * 0.022]} rotation={[0, 0, (hash(i + 61) - 0.5) * 0.025]} castShadow>
+            <cylinderGeometry args={[0.016, 0.024, 1.02, 12]} />
+            <Pbr maps={curtain} bump={3} sss="#e07a5a" />
+          </mesh>
+        ))}
+        <Cyl r={0.008} h={0.82} position={[0, 1.965, 0.06]} rotation={[0, 0, Math.PI / 2]} color="#c9a26e" metalness={0.85} roughness={0.3} env="warm" />
+        {/* hangat dari dalam kamar, dingin dari kota */}
+        <pointLight position={[0.55, 1.75, 0.45]} color="#ffb46a" intensity={0.5} distance={1.9} decay={2} />
+        <pointLight position={[0, 1.4, -0.3]} color="#6f9cff" intensity={0.55} distance={1.4} decay={2} />
+      </Foreground>
     </group>
   );
 };

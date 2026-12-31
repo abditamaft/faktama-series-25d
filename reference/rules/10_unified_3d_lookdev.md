@@ -48,6 +48,11 @@ Setiap lokasi utama maupun *insert* baru wajib memenuhi kepadatan minimum (kalib
 |---|---|
 | Aktifkan pipeline | `"lookdev": "unified3d"` di `scenes.json` (**wajib untuk episode baru**) |
 | Bloom 0.32, ACES, grain, DOF latar, clamp firefly | `src/engine/PostFx.tsx` (DOF: `setOptions.dof` = radius blur px) |
+| Noise `fbm(worldPos)` semua material padat | `src/engine/worldNoise.ts` (otomatis di compositor) |
+| GTAO setengah resolusi (depth prepass hormati alpha) | `PostFx.tsx` (`ao`, default 0.85); contact AO tetap dipakai di kaki benda |
+| Bloom terkendali | Bloom memakai warna penuh piksel di atas ambang: beri HDR hanya pada elemen kecil (bohlam, garis tepi layar, headlight), jangan pada huruf/bidang besar |
+| Papan `JALUR 3` menyala | `SignLamp` di `dressing.tsx` (`backlit={0}` untuk angle makro) |
+| Ukur beban GPU lokal | `scripts/bench_render.ps1` |
 | Insert 3D | `setOptions.stage: "3d"` + `insertType` → `src/sets/lookdev/stages.tsx` |
 | Tekstur fbm/bump/roughness | `src/sets/lookdev/textures.ts` |
 | Prop 3D (radio, tangan, ponsel, baterai, bel, hujan) | `src/sets/lookdev/props.tsx` |

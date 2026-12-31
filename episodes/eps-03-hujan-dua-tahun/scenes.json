@@ -3019,16 +3019,16 @@
    "camera": {
     "framingPreset": "prop_insert_macro",
     "from": [
-     0.1,
-     2.02,
-     -0.22
+     0,
+     1.41,
+     1.74
     ],
     "lookAt": [
-     0.1,
-     2.04,
-     -2.28
+     0,
+     1.41,
+     0
     ],
-    "fov": 43,
+    "fov": 36,
     "dollyPercent": 7
    },
    "characters": [],
@@ -3036,7 +3036,8 @@
    "atmosphere": [],
    "setOptions": {
     "insertType": "rain_window",
-    "stage": "3d"
+    "stage": "3d",
+    "dof": 10
    },
    "durationInFrames": 57,
    "subtitles": [
